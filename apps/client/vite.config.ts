@@ -1,7 +1,9 @@
-import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
+// Imported (not read from disk) so it is a config dependency: a version bump restarts a running dev server,
+// and the page never shows a stale version.
+import pkg from "./package.json" with { type: "json" };
 
-const version = (JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string }).version;
+const version = pkg.version;
 
 export default defineConfig({
   // Relative base so the build can be served from any static host or itch.io-style subpath.

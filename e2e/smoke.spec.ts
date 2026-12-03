@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
 import { HUD_FIELDS, expect, test } from "./support/fixtures.ts";
+
+// The repo's VERSION file: a server that shows anything else is serving stale code.
+const REPO_VERSION = readFileSync("VERSION", "utf8").trim();
 
 test("boots clean: canvas, HUD, controls and version, no console errors", async ({ game, page }) => {
   await game.open();
@@ -11,6 +15,7 @@ test("boots clean: canvas, HUD, controls and version, no console errors", async 
     await expect(game.testId(`job-${job}-dec`)).toBeVisible();
   }
   const version = await page.evaluate(() => window.__game!.version);
+  expect(version, "the served game is not the version in the repo (stale server?)").toBe(REPO_VERSION);
   await expect(game.testId("version")).toHaveText(`Clanfall ${version}`);
   await game.expectHudMatchesState();
   expect((await game.call("stats")).boardChildren).toBe(36);

@@ -7,11 +7,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [0.1.1] - 2026-12-03
 - Fix: The game always shows the version it is actually running; a dev server left running across a version bump showed the old version.
-  - Symptom: TODO
-  - Cause: TODO
-  - Change: TODO
-  - Test: TODO
-  - Risk: TODO
+  - Symptom: a dev server started on 0.1.0 kept showing "Clanfall 0.1.0" (HUD and `window.__game.version`) after the bump to the next version.
+  - Cause: `apps/client/vite.config.ts` read `package.json` with `readFileSync` once at startup; Vite does not watch files read that way.
+  - Change: import `package.json` in the Vite config, which makes it a config dependency: a bump restarts the dev server. Smallest change that keeps the `__APP_VERSION__` define.
+  - Test: `e2e/smoke.spec.ts` now asserts the served version equals the repo `VERSION` (fails against a stale server); run green on desktop and mobile, also against the producer's running server on 5173.
+  - Risk: client build config only; no game rules touched. Wiki impact: none.
 
 ## [0.1.0] - 2026-12-03
 - Agent e2e testing. Playwright suite in `e2e/` on desktop (1280x720, mouse) and mobile (Pixel 7, touch): smoke, input, debug API, visual regression baselines, and a scripted 12-turn full-match playthrough on two seeds whose order log replays to the same hash in `tools/replay.ts`.
