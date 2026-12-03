@@ -5,6 +5,9 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-03
+- After each version the producer gets a link to play it.
+
 ## [1.2.0] - 2026-12-03
 - Wiki impact rule: every game version that affects the game updates `docs/wiki/`. Intent templates get a `## Wiki impact` section; `scripts/check-version.mjs` fails a game branch that has no such section, or changes no `docs/wiki/` file without `- Wiki impact: none, because <reason>` in its intent. Documented in AGENTS.md rule 8, `harness/README.md` and the `ship-feature` skill.
 
