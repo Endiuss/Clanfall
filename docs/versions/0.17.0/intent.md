@@ -1,44 +1,57 @@
-# Intent: v0.17.0 Movement and zone of control
+# Intent: v0.17.0 Bot ghost pool
 
 - Version: 0.17.0
 - Kind: feature
-- Date: 2026-12-03
-- Status: draft
+- Date: 2026-12-04
+- Status: questions-open
 - Approver: the producer (Andrei)
+- Test build: http://localhost:4300/v0.17.0/ (live once `tools/test-build.sh` has run)
+- Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
 
-Draft from the roadmap (`docs/PLAN.md`). Before work starts, the lead agent expands the ticket, lists the gaps
-in its logic as `OPEN` questions, asks the producer, records the dated answers and sets Status to `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. The version folder holds three files: this intent (what
+and why), `specs.md` (how) and `plan.md` (the work, derived from the two). Code starts only when the plan is `ready`.
+Every change to this file after `agreed` adds a dated line to the decisions log.
 
 ## Ticket
 
-Movement and zone of control: armies move one holding per turn, contested holdings stop producing, Frostmoon penalty outside home
+The game is fun with zero other players online. Three bot strategies (aggressive Levy, economy into big
+sites, patron-focused) play seeded runs on the server's rules and their snapshots enter the ghost pool, marked as
+bots. A nightly job keeps every round and record bracket stocked, drops ghosts older than 30 days or from an old
+rulesVersion, and an admin tool purges ghosts by run or account.
 
-Design target: `docs/design/GAMEPLAY.md`.
+## Why
+
+Cold start: async PvP must never wait for players.
 
 ## Scope
 
-- To expand before questions are asked.
+- Tools: bot strategies, pool filler job, purge tool
+- Server: bot flag, bracket coverage endpoint
 
 ## Out of scope
 
-- To expand.
-
-## Wiki impact
-
-- Pages: movement, contest
+- Bot difficulty tuning beyond coverage (0.20.0)
 
 ## Acceptance criteria
 
-1. Movement and zone of control: armies move one holding per turn, contested holdings stop producing, Frostmoon penalty outside home
+1. Coverage report meets the gate.
+2. Bots never issue invalid commands.
+3. Purge removes ghosts from matching immediately.
 
 ## Tests and gates
 
-- Tests: movement graph tests, contest property
-- Extra gates: statechart of army states
+- Tests: bot legality, pool coverage per bracket, purge tool tests
+- Extra gates: pool coverage report: every round 1 to 18 and record bracket has at least 50 ghosts
+- Standing gates: `npm run ci:full` (unit, property, mutation, Playwright desktop + mobile + perf), wiki drift test,
+  `tools/test-build.sh` link verified by e2e and sent to the producer.
+
+## Wiki impact
+
+- Pages: ghosts.md (bot section)
 
 ## Assets
 
-army banners, path arrows
+None.
 
 ## Questions
 
@@ -48,7 +61,10 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
+| 1 | Use bot ghosts only when no human ghost from the last 24 hours fits? Proposal: Yes. | OPEN |
+| 2 | Three bot strategies at launch (Levy rush, economy, patron focus)? Proposal: Yes. | OPEN |
 
 ## Decisions log
 
-- 2026-12-03: draft created from the roadmap row.
+- 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
+  questions asked in chat in one batch.

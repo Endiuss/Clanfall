@@ -1,44 +1,56 @@
-# Intent: v0.25.0 Art pass 2, life
+# Intent: v0.25.0 Art pass 2: units, effects, sound
 
 - Version: 0.25.0
 - Kind: feature
-- Date: 2026-12-03
-- Status: draft
+- Date: 2026-12-04
+- Status: questions-open
 - Approver: the producer (Andrei)
+- Test build: http://localhost:4300/v0.25.0/ (live once `tools/test-build.sh` has run)
+- Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
 
-Draft from the roadmap (`docs/PLAN.md`). Before work starts, the lead agent expands the ticket, lists the gaps
-in its logic as `OPEN` questions, asks the producer, records the dated answers and sets Status to `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. The version folder holds three files: this intent (what
+and why), `specs.md` (how) and `plan.md` (the work, derived from the two). Code starts only when the plan is `ready`.
+Every change to this file after `agreed` adds a dated line to the decisions log.
 
 ## Ticket
 
-Art pass 2, life: painted buildings (all tiers, both seasons), Spine characters and Thanes, Animate/particle VFX, UI skin, audio
+Battles come alive: every unit, monster and Thane animated in Spine with idle, walk, attack, hit and death;
+VFX for crits, Cleave, Burn, Poison, Chill, healing and Rising Frost; sound effects and two music tracks
+(settlement, battle), mutable.
 
-Design target: `docs/design/GAMEPLAY.md`.
+## Why
+
+Battles are what players watch every round.
 
 ## Scope
 
-- To expand before questions are asked.
+- Spine runtime integration
+- Audio system with settings
 
 ## Out of scope
 
-- To expand.
-
-## Wiki impact
-
-- Pages: wiki shows building and unit art
+- Nothing beyond the scope above.
 
 ## Acceptance criteria
 
-1. Art pass 2, life: painted buildings (all tiers, both seasons), Spine characters and Thanes, Animate/particle VFX, UI skin, audio
+1. Perf budget met.
+2. Every unit has the five animations.
+3. Audio can be muted and remembers the choice.
 
 ## Tests and gates
 
 - Tests: Spine load test, animation state tests
-- Extra gates: perf: 60 FPS desktop, >= 30 FPS mobile throttled with 100 animated units
+- Extra gates: perf: 60 FPS desktop, 30 FPS throttled mobile with 60 animated units
+- Standing gates: `npm run ci:full` (unit, property, mutation, Playwright desktop + mobile + perf), wiki drift test,
+  `tools/test-build.sh` link verified by e2e and sent to the producer.
+
+## Wiki impact
+
+- Pages: units.md (art)
 
 ## Assets
 
-buildings, characters, VFX, UI, audio
+Spine rigs, VFX sheets, audio.
 
 ## Questions
 
@@ -48,7 +60,10 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
+| 1 | Can you confirm the Spine licence (Essential or Professional) before this version? Proposal: Needed by 0.25.0. | OPEN |
+| 2 | Music and sound: licensed library packs or generated audio? Proposal: Licensed library packs with provenance. | OPEN |
 
 ## Decisions log
 
-- 2026-12-03: draft created from the roadmap row.
+- 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
+  questions asked in chat in one batch.

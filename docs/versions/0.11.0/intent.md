@@ -1,44 +1,58 @@
-# Intent: v0.11.0 Seasons and the Frostmoon
+# Intent: v0.11.0 Seasons and Hollowkin raids
 
 - Version: 0.11.0
 - Kind: feature
-- Date: 2026-12-03
-- Status: draft
+- Date: 2026-12-04
+- Status: questions-open
 - Approver: the producer (Andrei)
+- Test build: http://localhost:4300/v0.11.0/ (live once `tools/test-build.sh` has run)
+- Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
 
-Draft from the roadmap (`docs/PLAN.md`). Before work starts, the lead agent expands the ticket, lists the gaps
-in its logic as `OPEN` questions, asks the producer, records the dated answers and sets Status to `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. The version folder holds three files: this intent (what
+and why), `specs.md` (how) and `plan.md` (the work, derived from the two). Code starts only when the plan is `ready`.
+Every change to this file after `agreed` adds a dated line to the decisions log.
 
 ## Ticket
 
-Seasons and the Frostmoon: 12-month year, farms stop, double food upkeep, firewood, starvation removes villagers, warnings in turn report
+Runs gain rhythm. Rounds group into seasons of four: Thaw, Bloom, Harvest, Frostmoon, then the cycle repeats
+with Frostmoon odds and stronger raids (depends on Q3). Each season raises the shop's rarity odds. The first round
+of each season is a Hollowkin raid: a hand-made neutral board of Hollowkin creatures for that season and step. A
+raid never costs a Hearth or gives a Trophy, and pays 1 Silver per kill. At each season change the player levels
+the Longhearth (more income); clan skills join this choice in 0.14.0.
 
-Design target: `docs/design/GAMEPLAY.md`.
+## Why
+
+Seasons pace power spikes and the raids give a safe check of the board before PvP.
 
 ## Scope
 
-- To expand before questions are asked.
+- Core: season clock, raid board catalog, kill rewards, Longhearth level-up
+- Client: season banner, raid intro, level-up dialog, season tint
 
 ## Out of scope
 
-- To expand.
-
-## Wiki impact
-
-- Pages: seasons, Frostmoon
+- Clan skills (0.14.0)
 
 ## Acceptance criteria
 
-1. Seasons and the Frostmoon: 12-month year, farms stop, double food upkeep, firewood, starvation removes villagers, warnings in turn report
+1. Season odds apply from the first round of the new season.
+2. Each raid board is beatable by the reference board in tests.
+3. Raids never change Trophies or Hearths (property).
 
 ## Tests and gates
 
-- Tests: season schedule tests, starvation property, winter survival bot test
-- Extra gates: balance: a turtle bot survives 3 winters on 90% of seeds
+- Tests: season schedule, odds switch, raid boards load and are beatable by a reference board, raid never costs a Hearth
+- Extra gates: balance: reference bot clears Thaw and Bloom raids on 95% of seeds
+- Standing gates: `npm run ci:full` (unit, property, mutation, Playwright desktop + mobile + perf), wiki drift test,
+  `tools/test-build.sh` link verified by e2e and sent to the producer.
+
+## Wiki impact
+
+- Pages: seasons.md, hollowkin.md, raids/*.md (new)
 
 ## Assets
 
-snow overlay layer, winter palette
+Season tints for the board, Hollowkin creature marks (`unit.hollowkin.<id>`).
 
 ## Questions
 
@@ -48,7 +62,12 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
+| 1 | Season names Thaw, Bloom, Harvest, Frostmoon, four rounds each? Proposal: Yes. | OPEN |
+| 2 | Raid reward: 1 Silver per Hollowkin killed? Proposal: Yes. | OPEN |
+| 3 | After Frostmoon: repeat the four seasons with Frostmoon odds and harder raids, or one final 'Long Night' season? Proposal: Repeat; most runs end within four seasons anyway. | OPEN |
+| 4 | Season change before clans exist: the only level-up is the Longhearth (max level 3)? Proposal: Yes. | OPEN |
 
 ## Decisions log
 
-- 2026-12-03: draft created from the roadmap row.
+- 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
+  questions asked in chat in one batch.

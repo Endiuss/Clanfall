@@ -1,44 +1,54 @@
-# Intent: v0.23.0 Victory conditions
+# Intent: v0.23.0 Clans five and six
 
 - Version: 0.23.0
 - Kind: feature
-- Date: 2026-12-03
-- Status: draft
+- Date: 2026-12-04
+- Status: questions-open
 - Approver: the producer (Andrei)
+- Test build: http://localhost:4300/v0.23.0/ (live once `tools/test-build.sh` has run)
+- Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
 
-Draft from the roadmap (`docs/PLAN.md`). Before work starts, the lead agent expands the ticket, lists the gaps
-in its logic as `OPEN` questions, asks the producer, records the dated answers and sets Status to `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. The version folder holds three files: this intent (what
+and why), `specs.md` (how) and `plan.md` (the work, derived from the two). Code starts only when the plan is `ready`.
+Every change to this file after `agreed` adds a dated line to the decisions log.
 
 ## Ticket
 
-Victory conditions: Domination, Renown (Hall of Songs), Trade (Beacon harbor), Lore (Rune archive), 60-turn limit, tiebreaks, end screen
+Two more clans. Ashriders: a Thane on horseback, Beast and fast melee, rewards Thicket hexes. Frostkin: a Thane
+who spreads Chill, slow armored lines and towers, rewards Crag and Scree. Each gets three skills, two unique
+structures and a starting patron.
 
-Design target: `docs/design/GAMEPLAY.md`.
+## Why
+
+Replay variety for launch.
 
 ## Scope
 
-- To expand before questions are asked.
+- Catalog: 2 clans, 6 skills, 4 structures
 
 ## Out of scope
 
-- To expand.
-
-## Wiki impact
-
-- Pages: victory
+- Nothing beyond the scope above.
 
 ## Acceptance criteria
 
-1. Victory conditions: Domination, Renown (Hall of Songs), Trade (Beacon harbor), Lore (Rune archive), 60-turn limit, tiebreaks, end screen
+1. Balance gate green for six clans.
+2. Each clan finishes a bot run in e2e.
 
 ## Tests and gates
 
-- Tests: each victory reachable by a scripted bot; no simultaneous double win
-- Extra gates: e2e playthrough for each victory type
+- Tests: clan tests as in 0.14.0
+- Extra gates: balance lab thresholds for all six clans
+- Standing gates: `npm run ci:full` (unit, property, mutation, Playwright desktop + mobile + perf), wiki drift test,
+  `tools/test-build.sh` link verified by e2e and sent to the producer.
+
+## Wiki impact
+
+- Pages: clans/*.md (2 new); structures/*.md (4 new)
 
 ## Assets
 
-wonder placeholders, end screen
+Procedural crests and tokens.
 
 ## Questions
 
@@ -48,7 +58,9 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
+| 1 | Clan 5 and 6 identities: Ashriders (fast Beast riders, Thicket) and Frostkin (Chill control, Crag and Scree)? Proposal: Yes. | OPEN |
 
 ## Decisions log
 
-- 2026-12-03: draft created from the roadmap row.
+- 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
+  questions asked in chat in one batch.

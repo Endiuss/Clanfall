@@ -5,30 +5,35 @@ from Northgard or any other game is used as an input, reference image or style p
 
 ## 1. Art direction
 
+Redone 2026-12-04 for the auto-battler redesign (`docs/design/GAMEPLAY.md`): one small private hex board per
+player, a battlefield where two boards meet, and a lot of cards (structures and omens).
+
 | Item | Rule |
 | --- | --- |
-| View | Top-down 3/4 ("tabletop") view of a hex island, camera fixed, zoom 0.5x to 2x |
-| Style | Hand-painted, soft brush texture, slightly cartoonish proportions, readable silhouettes at 48 px |
-| Palette | Muted northern base (slate `#4a5560`, moss `#5d7a4a`, birch `#d9d2c0`, peat `#5a4636`, ice `#cfe3ea`); player 1 ember `#e07b39`, player 2 glacier `#4aa3d8`; neutral hollowkin violet `#7a5c9e` |
-| Seasons | Every tile and building has a Frostmoon variant (snow overlay layer, not a full repaint where possible) |
-| Fog | Painted cloud edge sprites over a darkened, desaturated map; explored-but-not-visible areas greyed |
-| UI | Carved-wood and parchment panels, rune-like but original glyphs, icons on a 64 px grid |
+| View | Top-down 3/4 ("tabletop") view of one hex settlement, front edge at the top; battle view shows two boards front to front |
+| Style | Hand-painted, soft brush texture, slightly cartoonish proportions; structures read at 56 px on a phone, units at 32 px |
+| Palette | Muted northern base (slate `#4a5560`, moss `#5d7a4a`, birch `#d9d2c0`, peat `#5a4636`, ice `#cfe3ea`); own side ember `#e07b39`, enemy glacier `#4aa3d8`; Hollowkin violet `#7a5c9e` |
+| Tiles | Each tile type has one clear base colour and texture: Meadow green-gold, Loam dark brown with furrows, Scree grey stones, Thicket dense green; Grove and Crag are raised features |
+| Seasons | Four light tints (Thaw, Bloom, Harvest, Frostmoon) applied as a colour grade plus a snow overlay in Frostmoon, not repaints |
+| Cards | Structure cards: art, rarity frame, tag icons, level pips. Omen cards: a frame per kind (Sigil, Oath, Rite, Boon) and a patron mark |
+| UI | Carved-wood and parchment panels, original rune-like glyphs, icons on a 64 px grid, thumb-reach trays at the bottom on phones |
 
 ## 2. Asset list by category
 
-Counts are for 1.0.0; the version column says when each set first ships (placeholders earlier).
+Counts are for 1.0.0; the version column says when each set first ships (procedural placeholders earlier).
 
 | Category | Items | Format | Version |
 | --- | --- | --- | --- |
-| Hex tiles | 6 biomes (plains, forest, mountain, coast, marsh, tundra) x 3 variants x 2 seasons | 256x222 PNG, atlas | procedural 0.3.0, painted 0.24.0 |
-| Tile features | standing stones, hot spring, iron vein, wreck, hollowkin den, ruins | PNG sprites | icons 0.19.0, painted 0.24.0 |
-| Map backgrounds | ocean with animated waves, shoreline foam, sky/cloud parallax, 2 seasonal skies | tiling PNG + shader | 0.24.0 |
-| Buildings | 7 tier-1, 7 tier-2, 3 wonders, Longhearth; each x 3 tiers where upgradable x 2 seasons x 2 player tints (tint by shader mask) | PNG, atlas | icons 0.8.0, painted 0.25.0 |
-| Characters | villager (6 job variants), warrior, spearwall, slinger, Thane per clan, 4 hollowkin | Spine skeletons (idle, walk, work, attack, die) | silhouettes 0.16.0, Spine 0.25.0 |
-| VFX | claim flag burst, build dust, snow, fire, combat hits, level-up | Animate export sprite sheets or Pixi particles | 0.25.0 |
-| UI | panels, buttons, 8 resource icons, 12 job icons, clan crests, cursors | PNG 9-slice, atlas | 0.6.0 icons, 0.25.0 final |
-| Audio | 2 music loops per season, 30 SFX | OGG + M4A | 0.25.0 |
-
+| Hex tiles | 4 tile types x 3 variants, colonized border, front band, season grades | 256x222 PNG, atlas | procedural 0.3.0, painted 0.24.0 |
+| Terrain features | Grove, Crag (x 2 variants) | PNG sprites | procedural 0.3.0, painted 0.24.0 |
+| Structures | about 50 shared + 2 to 3 per clan x 6 clans + Longhearth; each x 3 levels (level shown by added detail) | PNG, atlas | tokens 0.4.0, painted 0.24.0 |
+| Units | about 30 unit types (camp units, monsters, Hollowkin), 6 Thanes | Spine (idle, walk, attack, hit, die) | discs 0.6.0, Spine 0.25.0 |
+| Battle VFX | hits, crit, Cleave arc, Burn, Poison, Chill, Mending glow, Ward, Rise, Rising Frost | Pixi particles or Animate sprite sheets | tints 0.10.0, final 0.25.0 |
+| Cards and icons | rarity frames x 5, omen frames x 4, 17 tag icons, 12 status icons, 4+ patron marks, 6 clan crests, currency icons (Silver, Insight, Kin, Trophy, Hearth) | PNG 9-slice and icons, atlas | procedural 0.4.0 to 0.14.0, painted 0.24.0 |
+| Omen illustrations | about 130 small illustrations (may share art by family) | PNG, atlas | 0.24.0 or later |
+| Screens | clan pick, results, end of run, leaderboard, tutorial pointers | PNG 9-slice | procedural with each version, painted 0.24.0 |
+| Audio | settlement music, battle music, about 40 SFX | OGG + M4A | 0.25.0 |
+| Store and key art | key art, app icons, portal thumbnails | PNG | 0.28.0 and 1.0.0 |
 ## 3. Pipeline
 
 ```
@@ -44,7 +49,7 @@ apps/client loads via Pixi Assets bundles (manifest generated by tools/assets/ma
 
 - `assets/packed/` is generated, never committed (already in `.gitignore` for PNGs); CI regenerates it.
 - **Procedural first.** Until painted art exists, `tools/assets/procedural.ts` draws hex tiles, icons and
-  building blocks from seeded noise and the palette, so every version has complete, consistent visuals and
+  structure tokens from seeded noise and the palette, so every version has complete, consistent visuals and
   no gap blocks gameplay work. Painted art replaces sprites by name with zero code change.
 - **AI-generated art** (optional, from 0.24.0): an image model generates concept and base sprites from a
   versioned prompt in `prompt.json` (style block + subject, no reference to other games or artists).
@@ -60,7 +65,7 @@ apps/client loads via Pixi Assets bundles (manifest generated by tools/assets/ma
 ## 4. Naming
 
 `<category>.<subject>[.<variant>][.<state>][.<season>]` in lower kebab case, e.g.
-`tile.forest.v2.frost`, `building.farm.t2`, `unit.warrior.attack`, `icon.resource.food`, `fx.claim-burst`.
+`tile.loam.v2`, `structure.field.l2`, `unit.spearman.attack`, `icon.tag.levy`, `ui.omen.sigil`, `fx.cleave-arc`.
 Atlas frame names equal the file name without extension. `tools/assets/lint.ts` rejects anything else.
 
 ## 5. Licensing and provenance
@@ -82,6 +87,6 @@ Third-party packs are allowed only under CC0 or a paid commercial licence kept i
 
 ## 7. Wiki link
 
-Each building, unit, job and resource has an `icon` key in the core catalog
+Each tile, structure, unit, omen, patron, clan and status has an `icon` key in the core catalog
 (`packages/core/src/catalog.ts`). The wiki generator embeds that icon once the atlas exists, so the wiki
 and the game always show the same art.

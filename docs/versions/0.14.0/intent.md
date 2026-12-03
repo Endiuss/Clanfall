@@ -1,44 +1,59 @@
-# Intent: v0.14.0 Async PVP v1
+# Intent: v0.14.0 Clans and Thanes
 
 - Version: 0.14.0
 - Kind: feature
-- Date: 2026-12-03
-- Status: draft
+- Date: 2026-12-04
+- Status: questions-open
 - Approver: the producer (Andrei)
+- Test build: http://localhost:4300/v0.14.0/ (live once `tools/test-build.sh` has run)
+- Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
 
-Draft from the roadmap (`docs/PLAN.md`). Before work starts, the lead agent expands the ticket, lists the gaps
-in its logic as `OPEN` questions, asks the producer, records the dated answers and sets Status to `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. The version folder holds three files: this intent (what
+and why), `specs.md` (how) and `plan.md` (the work, derived from the two). Code starts only when the plan is `ready`.
+Every change to this file after `agreed` adds a dated line to the decisions log.
 
 ## Ticket
 
-Async PVP v1: guest accounts, create/join by link, server-authoritative turns, deadlines (24 h / 1 h blitz) with auto-pass, forfeit after 3 misses, conflicting claims both fail
+Runs start with a clan pick. Each clan has a Thane who fights from the Longhearth every battle and grows after
+each one (Brannoc Ashhand of Emberhold, Hulda Greystone of Stonebound, Saela Wavecrest of the Tidecallers, Oren
+Fogbinder of the Mistweavers), three clan skills raised one level at a season change instead of the Longhearth,
+two structures that only appear in that clan's shop, and 1 starting devotion with its patron (always drawn).
+The neutral Hearthwarden is retired.
 
-Design target: `docs/design/GAMEPLAY.md`.
+## Why
+
+Clans give replay variety and a clear first plan for each run.
 
 ## Scope
 
-- To expand before questions are asked.
+- Core: clan catalog, Thane growth, 12 skills, 8 clan structures
+- Client: clan pick, Thane panel, season-change choice now includes skills
 
 ## Out of scope
 
-- To expand.
-
-## Wiki impact
-
-- Pages: async turn rules
+- Clans 5 and 6 (0.23.0)
+- Clan unlocks and progression (not planned)
 
 ## Acceptance criteria
 
-1. Async PVP v1: guest accounts, create/join by link, server-authoritative turns, deadlines (24 h / 1 h blitz) with auto-pass, forfeit after 3 misses, conflicting claims both fail
+1. Every skill level has a test.
+2. Clan structures never appear in another clan's shop (property).
+3. Each clan finishes a bot run in e2e.
 
 ## Tests and gates
 
-- Tests: server statechart tests, two-browser e2e playthrough via API, deadline auto-pass
-- Extra gates: statechart model of the match lifecycle checked against the server
+- Tests: Thane growth, skill levels, clan-only shop entries, starting devotion; mirror runs per clan
+- Extra gates: balance: each clan 40 to 60% run win rate against the bot field
+- Standing gates: `npm run ci:full` (unit, property, mutation, Playwright desktop + mobile + perf), wiki drift test,
+  `tools/test-build.sh` link verified by e2e and sent to the producer.
+
+## Wiki impact
+
+- Pages: clans.md, clans/*.md (4 new); structures/*.md (8 new); thane.md (new)
 
 ## Assets
 
-lobby and match-link UI
+Procedural crests and Thane tokens (`crest.<clan>`, `unit.thane.<clan>`).
 
 ## Questions
 
@@ -48,7 +63,11 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
+| 1 | The four clans, Thanes and patrons as in GAMEPLAY.md (Emberhold/Vedra, Stonebound/Orm, Tidecallers/Skarn, Mistweavers/Ilsa)? Proposal: Yes. | OPEN |
+| 2 | One Thane per clan (no two-hero clan)? Proposal: Yes. | OPEN |
+| 3 | All four clans open from the first run (no unlocks)? Proposal: Yes. | OPEN |
 
 ## Decisions log
 
-- 2026-12-03: draft created from the roadmap row.
+- 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
+  questions asked in chat in one batch.

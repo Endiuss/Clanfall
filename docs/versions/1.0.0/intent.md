@@ -2,43 +2,51 @@
 
 - Version: 1.0.0
 - Kind: feature
-- Date: 2026-12-03
-- Status: draft
+- Date: 2026-12-04
+- Status: questions-open
 - Approver: the producer (Andrei)
+- Test build: http://localhost:4300/v1.0.0/ (live once `tools/test-build.sh` has run)
+- Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
 
-Draft from the roadmap (`docs/PLAN.md`). Before work starts, the lead agent expands the ticket, lists the gaps
-in its logic as `OPEN` questions, asks the producer, records the dated answers and sets Status to `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. The version folder holds three files: this intent (what
+and why), `specs.md` (how) and `plan.md` (the work, derived from the two). Code starts only when the plan is `ready`.
+Every change to this file after `agreed` adds a dated line to the decisions log.
 
 ## Ticket
 
-Launch: production infra, portal/store SDKs, support runbook, wiki published
+Clanfall launches publicly on the web with its wiki published, production infrastructure, a support runbook
+and store or portal pages.
 
-Design target: `docs/design/GAMEPLAY.md`.
+## Why
+
+Launch.
 
 ## Scope
 
-- To expand before questions are asked.
+- Release checklist, infra, store pages
 
 ## Out of scope
 
-- To expand.
-
-## Wiki impact
-
-- Pages: public wiki
+- Nothing beyond the scope above.
 
 ## Acceptance criteria
 
-1. Launch: production infra, portal/store SDKs, support runbook, wiki published
+1. Release checklist complete and signed off by the producer.
 
 ## Tests and gates
 
 - Tests: release checklist
-- Extra gates: everything above, plus a beta exit report
+- Extra gates: everything above plus the beta exit report
+- Standing gates: `npm run ci:full` (unit, property, mutation, Playwright desktop + mobile + perf), wiki drift test,
+  `tools/test-build.sh` link verified by e2e and sent to the producer.
+
+## Wiki impact
+
+- Pages: whole wiki published
 
 ## Assets
 
-store art
+Store and key art.
 
 ## Questions
 
@@ -48,7 +56,10 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
+| 1 | Where does it launch: own website, itch.io, web portals (Poki, CrazyGames), later Steam? Proposal: Own site plus itch.io first. | OPEN |
+| 2 | Business model: free, one-time price, or free with cosmetics? Proposal: Free with cosmetics only, never power; decide before 0.24.0 so art plans for it. | OPEN |
 
 ## Decisions log
 
-- 2026-12-03: draft created from the roadmap row.
+- 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
+  questions asked in chat in one batch.

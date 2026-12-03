@@ -1,44 +1,54 @@
-# Intent: v0.26.0 Matchmaking and ranking
+# Intent: v0.26.0 Onboarding
 
 - Version: 0.26.0
 - Kind: feature
-- Date: 2026-12-03
-- Status: draft
+- Date: 2026-12-04
+- Status: questions-open
 - Approver: the producer (Andrei)
+- Test build: http://localhost:4300/v0.26.0/ (live once `tools/test-build.sh` has run)
+- Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
 
-Draft from the roadmap (`docs/PLAN.md`). Before work starts, the lead agent expands the ticket, lists the gaps
-in its logic as `OPEN` questions, asks the producer, records the dated answers and sets Status to `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. The version folder holds three files: this intent (what
+and why), `specs.md` (how) and `plan.md` (the work, derived from the two). Code starts only when the plan is `ready`.
+Every change to this file after `agreed` adds a dated line to the decisions log.
 
 ## Ticket
 
-Matchmaking and ranking: Elo queue, match history, profiles, "your turn" email and web push
+New players learn the game by playing it. A tutorial run of three scripted rounds teaches buying, placing,
+adjacency, Kin, omens and watching a battle against fixed boards, then hands over to a normal run. Contextual
+tips appear the first time each system shows up. A glossary in game links to the wiki page of any term.
 
-Design target: `docs/design/GAMEPLAY.md`.
+## Why
+
+Retention of first-time players.
 
 ## Scope
 
-- To expand before questions are asked.
+- Client: tutorial script engine, tips, glossary
 
 ## Out of scope
 
-- To expand.
-
-## Wiki impact
-
-- Pages: ranked play
+- Nothing beyond the scope above.
 
 ## Acceptance criteria
 
-1. Matchmaking and ranking: Elo queue, match history, profiles, "your turn" email and web push
+1. Tutorial completes in e2e on mobile.
+2. Every tip can be dismissed and stays dismissed.
 
 ## Tests and gates
 
-- Tests: Elo math tests, queue fairness property
-- Extra gates: server load test (100 concurrent matches)
+- Tests: tutorial script tests
+- Extra gates: tutorial completion e2e on mobile
+- Standing gates: `npm run ci:full` (unit, property, mutation, Playwright desktop + mobile + perf), wiki drift test,
+  `tools/test-build.sh` link verified by e2e and sent to the producer.
+
+## Wiki impact
+
+- Pages: how-to-play.md (rewritten)
 
 ## Assets
 
-rank badges
+Pointer and highlight sprites.
 
 ## Questions
 
@@ -48,7 +58,9 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
+| 1 | Tutorial: three scripted rounds, skippable, offered on first launch? Proposal: Yes. | OPEN |
 
 ## Decisions log
 
-- 2026-12-03: draft created from the roadmap row.
+- 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
+  questions asked in chat in one batch.

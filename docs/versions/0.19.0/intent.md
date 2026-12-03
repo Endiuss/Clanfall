@@ -1,44 +1,55 @@
-# Intent: v0.19.0 Hollowkin and special holdings
+# Intent: v0.19.0 Run integrity
 
 - Version: 0.19.0
 - Kind: feature
-- Date: 2026-12-03
-- Status: draft
+- Date: 2026-12-04
+- Status: questions-open
 - Approver: the producer (Andrei)
+- Test build: http://localhost:4300/v0.19.0/ (live once `tools/test-build.sh` has run)
+- Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
 
-Draft from the roadmap (`docs/PLAN.md`). Before work starts, the lead agent expands the ticket, lists the gaps
-in its logic as `OPEN` questions, asks the producer, records the dated answers and sets Status to `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. The version folder holds three files: this intent (what
+and why), `specs.md` (how) and `plan.md` (the work, derived from the two). Code starts only when the plan is `ready`.
+Every change to this file after `agreed` adds a dated line to the decisions log.
 
 ## Ticket
 
-Hollowkin and special holdings: neutral guardians on standing stones, hot springs, iron veins, wrecks, ruins; clearing rewards
+Ghosts can be trusted. The server replays each round's commands from the run seed and accepts the snapshot
+only if it matches. A mismatching run is quarantined: it continues for the player but never becomes a ghost and
+is flagged for review (depends on Q1). Rate limits stop scripted run farming; an admin report lists flagged runs.
 
-Design target: `docs/design/GAMEPLAY.md`.
+## Why
+
+Cheated ghosts would ruin everyone's runs.
 
 ## Scope
 
-- To expand before questions are asked.
+- Server: verifier, quarantine, rate limits, admin report
 
 ## Out of scope
 
-- To expand.
-
-## Wiki impact
-
-- Pages: special holdings, Hollowkin
+- Account bans and moderation UI (0.30.0)
 
 ## Acceptance criteria
 
-1. Hollowkin and special holdings: neutral guardians on standing stones, hot springs, iron veins, wrecks, ruins; clearing rewards
+1. Every tampering test case is rejected.
+2. Honest runs are never rejected over 10k bot runs.
+3. Rate limits tested.
 
 ## Tests and gates
 
-- Tests: guardian combat tests, reward determinism
-- Extra gates: balance: special holdings never decide > 60% of games alone
+- Tests: tampered snapshot rejected, tampered log rejected, replay equality, rate limit tests
+- Extra gates: security review; adversarial review of the integrity rules
+- Standing gates: `npm run ci:full` (unit, property, mutation, Playwright desktop + mobile + perf), wiki drift test,
+  `tools/test-build.sh` link verified by e2e and sent to the producer.
+
+## Wiki impact
+
+- Pages: fair-play.md (new)
 
 ## Assets
 
-feature icons
+None.
 
 ## Questions
 
@@ -48,7 +59,10 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
+| 1 | A run whose snapshot fails verification keeps going for the player but never becomes a ghost, and is flagged? Proposal: Yes; no automatic bans. | OPEN |
+| 2 | Rate limit: at most 20 runs started per account per hour? Proposal: Yes. | OPEN |
 
 ## Decisions log
 
-- 2026-12-03: draft created from the roadmap row.
+- 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
+  questions asked in chat in one batch.
