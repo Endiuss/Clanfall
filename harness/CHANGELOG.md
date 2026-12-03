@@ -6,7 +6,7 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 ## [Unreleased]
 
 ## [1.4.0] - 2026-12-03
-- No test link without a green e2e run on the served build.
+- E2E is mandatory before a test link: `tools/test-build.sh` runs the full Playwright suite (desktop, mobile, perf) against the served build URL, whose smoke test checks the served version equals `VERSION`; when a Clanfall dev server is up on 5173 it runs the smoke test against it too and fails if it serves another version. The build records its commit in `BUILD_COMMIT`. AGENTS.md rule 9, `harness/README.md` and `ship-feature` step 8b updated.
 
 ## [1.3.0] - 2026-12-03
 - Test link for every version: `tools/test-build.sh` builds the current game version into `reports/builds/v<version>/` and serves it at `http://localhost:4300/v<version>/` through `scripts/serve-builds.mjs` (dependency-free static server, started in the background if needed; index of all builds at `/`). Part of the definition of done (AGENTS.md rule 9, `harness/README.md`, `ship-feature` step 8b); intent templates carry the test build link.

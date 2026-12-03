@@ -51,7 +51,11 @@ the pages. The version gate fails a game branch that changes no `docs/wiki/` fil
 When a game version (feature or fix) is finished, the lead agent runs `tools/test-build.sh`. It builds that
 version's client into `reports/builds/v<version>/` and serves it at **http://localhost:4300/v<version>/**
 (all builds, newest first: http://localhost:4300/). Earlier builds stay up, so the producer can compare versions.
-The link goes in the agent's report to the producer, every time. Without it, the version is not done.
+Before it prints the link, the script runs the **full Playwright e2e suite against that exact URL** (desktop,
+mobile, perf; the smoke test fails if the served game reports any version other than `VERSION`), and, when
+the producer's dev server is up on http://localhost:5173, a smoke run against it too, so it is proven to
+serve the same version. E2E is mandatory: no green e2e, no link. The link, the commit and the e2e result go
+in the agent's report to the producer, every time. Without them, the version is not done.
 Later (once hosting exists, see `harness/TOOLS.md`) the same step also publishes a PR preview URL.
 
 ## 3. Agent tools and producer inputs

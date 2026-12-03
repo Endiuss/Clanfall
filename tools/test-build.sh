@@ -1,21 +1,41 @@
 #!/usr/bin/env bash
-# Definition of done for a game version: build this version's client, keep it at its own URL, and print the
-# link the producer uses to play-test it. Every earlier build stays playable next to it.
-#   tools/test-build.sh            -> http://localhost:4300/v<VERSION>/  (index of all builds: http://localhost:4300/)
-# Builds go to reports/builds/v<VERSION>/ (git-ignored). The static server (scripts/serve-builds.mjs) is started
-# in the background if it is not already running. Set BUILDS_PORT to use another port.
+# Definition of done for a game version: build this version's client, serve it at its own URL, run the full
+# Playwright e2e suite against exactly that URL, check the producer's dev server too, and only then print the link.
+#   tools/test-build.sh   -> http://localhost:4300/v<VERSION>/  (index of all builds: http://localhost:4300/)
+# Builds go to reports/builds/v<VERSION>/ (git-ignored); earlier builds stay playable. The static server
+# (scripts/serve-builds.mjs) starts in the background if needed. Env: BUILDS_PORT (4300), DEV_URL (http://localhost:5173).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 port="${BUILDS_PORT:-4300}"
+dev_url="${DEV_URL:-http://localhost:5173}"
 version=$(cat VERSION)
+commit=$(git rev-parse --short HEAD)$(git diff --quiet HEAD || echo "+uncommitted")
 dir="reports/builds/v${version}"
+url="http://localhost:${port}/v${version}/"
 
+echo "==> build v${version} (${commit})"
 npm run build -w @clanfall/client >/dev/null
 rm -rf "$dir" && mkdir -p "$dir" && cp -r apps/client/dist/. "$dir/"
+echo "${commit}" > "$dir/BUILD_COMMIT"
 
 if ! curl -fs "http://localhost:${port}/" >/dev/null 2>&1; then
   nohup node scripts/serve-builds.mjs "$port" > reports/builds/server.log 2>&1 &
-  for _ in 1 2 3 4 5 6 7 8 9 10; do curl -fs "http://localhost:${port}/" >/dev/null 2>&1 && break; sleep 0.5; done
+  for _ in $(seq 1 20); do curl -fs "http://localhost:${port}/" >/dev/null 2>&1 && break; sleep 0.5; done
 fi
-curl -fs "http://localhost:${port}/v${version}/" >/dev/null || { echo "test build server did not answer on port ${port}"; exit 1; }
-echo "Play v${version}: http://localhost:${port}/v${version}/   (debug panel: http://localhost:${port}/v${version}/?debug=1, all builds: http://localhost:${port}/)"
+curl -fs "$url" >/dev/null || { echo "test build server did not answer on port ${port}"; exit 1; }
+
+echo "==> e2e on the served build ${url} (desktop, mobile, perf; smoke checks the served version is ${version})"
+E2E_BASE_URL="$url" CI=1 npx playwright test --reporter=line
+
+if curl -fs "$dev_url" 2>/dev/null | grep -q "<title>Clanfall</title>"; then
+  echo "==> dev server ${dev_url}: smoke e2e (must report ${version})"
+  E2E_BASE_URL="$dev_url" npx playwright test smoke.spec.ts --project=desktop --reporter=line \
+    || { echo "dev server on ${dev_url} is not serving v${version}: restart it (npm run dev) and rerun"; exit 1; }
+  dev_note="dev server ${dev_url} verified on v${version}"
+else
+  dev_note="no Clanfall dev server on ${dev_url}"
+fi
+
+echo
+echo "v${version} (${commit}) passed e2e. Play it: ${url}"
+echo "  debug panel: ${url}?debug=1   all builds: http://localhost:${port}/   ${dev_note}"
