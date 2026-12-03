@@ -94,3 +94,4 @@ no specs are agreed and no plan is made while any remain.
 
 - 2026-12-03: intent created from the 0.3.0 roadmap row; questions 1 to 7 sent to the producer.
 - 2026-12-04: questions 8 and 9 added from the specs draft and asked in chat.
+- 2026-12-04: ON HOLD. The producer says the game concept is Northgard Battlegrounds (https://northgardbattlegrounds.wiki.fextralife.com/How_a_Match_Works), not this territory design; questions withdrawn until the roadmap is redesigned from that knowledge base.

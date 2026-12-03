@@ -140,3 +140,4 @@ no specs are agreed and no plan is made while any remain.
 ## Decisions log
 
 - 2026-12-03: intent expanded from the roadmap; questions sent to the producer.
+- 2026-12-04: ON HOLD. The producer says the game concept is Northgard Battlegrounds (https://northgardbattlegrounds.wiki.fextralife.com/How_a_Match_Works), not this territory design; questions withdrawn until the roadmap is redesigned from that knowledge base.
