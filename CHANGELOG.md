@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-03
+- Agent e2e testing: Playwright desktop + mobile (mouse, touch, visual regression), CDP diagnostics (console, traces, FPS, memory, network, CPU throttling), window.__game debug API, data-testid HUD hooks, scripted full-match playthrough in local CI, verify-client agent skill
+
 ## [0.0.0] - 2026-12-03
 - Initial setup: npm workspaces with `@clanfall/core` (deterministic sim), `@clanfall/client` (Vite + PixiJS v8), `@clanfall/server` (async turn broker stub).
 - Seeded RNG, 6x6 map, jobs economy, territory claims, simultaneous turn resolution.
