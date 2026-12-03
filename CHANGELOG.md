@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+- Game wiki generated from a content catalog in core.
+
 ## [0.1.1] - 2026-12-03
 - Fix: The game always shows the version it is actually running; a dev server left running across a version bump showed the old version.
   - Symptom: a dev server started on 0.1.0 kept showing "Clanfall 0.1.0" (HUD and `window.__game.version`) after the bump to the next version.

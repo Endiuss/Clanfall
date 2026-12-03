@@ -1,6 +1,6 @@
 {
   "name": "@clanfall/client",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@clanfall/core": "0.1.1",
+    "@clanfall/core": "0.2.0",
     "pixi.js": "^8.23.0"
   },
   "devDependencies": {
