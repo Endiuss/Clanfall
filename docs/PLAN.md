@@ -56,6 +56,12 @@ producer must provide: `harness/TOOLS.md`.
 - **Every bug fix is its own PATCH version** (0.x.y), on its own `fix/v0.x.y-<slug>` branch, with its own PR
   and its own CHANGELOG section that states the intent. One fix per patch: two bugs are two patches, even
   if found together. Balance-only tuning is also a patch (`Tune:` instead of `Fix:`).
+- **No version without an intent.** Every version, feature or fix, has `docs/versions/<version>/intent.md`:
+  dated, with the full ticket, scope, acceptance criteria and a table of questions about gaps in its logic.
+  The producer answers those questions before any code is written; the answers are recorded with their date.
+  Drafts for every roadmap version are already in `docs/versions/`.
+- **Every version that affects the game updates the wiki** (`docs/wiki/`, generated from game data). An
+  intent that truly changes nothing players see says `- Wiki impact: none, because <reason>`.
 - Every version has a `CHANGELOG.md` section and a git tag `vX.Y.Z` on `main`, created after merge.
 - The version gate fails a branch that does not bump above `main`.
 - A patch made while a feature branch is open lands on `main` first (0.x.y); the feature branch then
@@ -63,8 +69,8 @@ producer must provide: `harness/TOOLS.md`.
 
 ### Fix template
 
-Start a fix with `tools/new-fix.sh <slug> "<intent>"`. It bumps PATCH, creates `fix/v0.x.y-<slug>` and writes
-this CHANGELOG section, which the fixer completes before the PR leaves draft:
+Start a fix with `tools/new-fix.sh <slug> "<intent>"`. It bumps PATCH, creates `fix/v0.x.y-<slug>`, creates the fix
+intent (`docs/versions/0.x.y/intent.md`) and writes this CHANGELOG section, which the fixer completes before the PR leaves draft:
 
 ```
 ## [0.x.y] - YYYY-MM-DD
