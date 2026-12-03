@@ -39,7 +39,9 @@ HTML5 + TypeScript, PixiJS v8 (Canvas/WebGL/WebGPU), Vite, Git/GitHub, TexturePa
 8. **Wiki never drifts.** Player-facing names and text live in `packages/core/src/catalog.ts`; after changing it or
    `rules.ts`, run `npm run wiki`. A test fails when `docs/wiki/` is stale. Every game version that affects the game
    updates the wiki; otherwise its intent states `- Wiki impact: none, because <reason>` (version gate).
-9. **Stay in your lane.** Change files outside your role's paths only when the feature needs it, and say so in the PR.
+9. **Every finished version gets a test link.** Run `tools/test-build.sh` and give the producer the printed URL
+   (`http://localhost:4300/v<version>/`). A version without a playable link is not done.
+10. **Stay in your lane.** Change files outside your role's paths only when the feature needs it, and say so in the PR.
 
 ## Commands
 ```

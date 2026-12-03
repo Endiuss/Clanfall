@@ -13,6 +13,7 @@ description: Lead/producer agent workflow for taking one roadmap version from do
 6. QA agent runs its skill (`qa-mutation`) and attaches evidence to the PR.
 7. `tools/pr-ready.sh` (runs `ci:full`, flips to ready). CodeRabbit reviews once.
 8. `review-liaison` agent handles the review. Re-request with `@coderabbitai review` only after fixes.
+8b. Run `tools/test-build.sh` and send the producer the printed link (`http://localhost:4300/v<version>/`) with what to try. Do this for every finished version, feature or fix.
 9. Ask the human to squash-merge. After merge, `release-devops` runs `tools/release.sh`.
 10. Tick the version in `docs/PLAN.md`. Its wiki and asset deliverables are part of done: every version that affects the game updates the wiki (catalog + `npm run wiki`), or its intent states why not.
 

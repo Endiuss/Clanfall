@@ -46,6 +46,14 @@ from the catalog with `npm run wiki`; a test fails when it is stale). The intent
 the pages. The version gate fails a game branch that changes no `docs/wiki/` file unless its intent says
 `- Wiki impact: none, because <reason>`.
 
+### Done means playable: a test link for every version
+
+When a game version (feature or fix) is finished, the lead agent runs `tools/test-build.sh`. It builds that
+version's client into `reports/builds/v<version>/` and serves it at **http://localhost:4300/v<version>/**
+(all builds, newest first: http://localhost:4300/). Earlier builds stay up, so the producer can compare versions.
+The link goes in the agent's report to the producer, every time. Without it, the version is not done.
+Later (once hosting exists, see `harness/TOOLS.md`) the same step also publishes a PR preview URL.
+
 ## 3. Agent tools and producer inputs
 
 See `harness/TOOLS.md`.

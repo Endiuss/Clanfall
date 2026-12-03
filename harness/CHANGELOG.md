@@ -6,7 +6,7 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 ## [Unreleased]
 
 ## [1.3.0] - 2026-12-03
-- After each version the producer gets a link to play it.
+- Test link for every version: `tools/test-build.sh` builds the current game version into `reports/builds/v<version>/` and serves it at `http://localhost:4300/v<version>/` through `scripts/serve-builds.mjs` (dependency-free static server, started in the background if needed; index of all builds at `/`). Part of the definition of done (AGENTS.md rule 9, `harness/README.md`, `ship-feature` step 8b); intent templates carry the test build link.
 
 ## [1.2.0] - 2026-12-03
 - Wiki impact rule: every game version that affects the game updates `docs/wiki/`. Intent templates get a `## Wiki impact` section; `scripts/check-version.mjs` fails a game branch that has no such section, or changes no `docs/wiki/` file without `- Wiki impact: none, because <reason>` in its intent. Documented in AGENTS.md rule 8, `harness/README.md` and the `ship-feature` skill.
