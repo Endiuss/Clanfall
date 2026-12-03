@@ -87,7 +87,10 @@ no specs are agreed and no plan is made while any remain.
 | 5 | Hex orientation and default camera: pointy-top or flat-top hexes; start zoomed on your capital or showing the whole island? Proposal: pointy-top, start on your capital. | OPEN |
 | 6 | Breaking old matches: the new map changes every replay hash. OK to drop replay compatibility with 0.1.0 and 0.2.0 (no live matches exist)? Proposal: yes. | OPEN |
 | 7 | Capital holdings: always plains and always 5 hexes, at maximum distance apart? Proposal: yes. | OPEN |
+| 8 | Tapping the map: today a tap on a tile claims it. With holdings and an inspect panel, should a tap select the holding and claiming become a Claim button in the panel? Proposal: yes (tap selects, button claims), as 0.4.0 also assumes. | OPEN |
+| 9 | Exact holding count: the mirrored generator lands on 22 to 26 holdings per island depending on the seed, not always exactly 24. Proposal: accept 22 to 26. | OPEN |
 
 ## Decisions log
 
 - 2026-12-03: intent created from the 0.3.0 roadmap row; questions 1 to 7 sent to the producer.
+- 2026-12-04: questions 8 and 9 added from the specs draft and asked in chat.
