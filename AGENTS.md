@@ -37,7 +37,8 @@ HTML5 + TypeScript, PixiJS v8 (Canvas/WebGL/WebGPU), Vite, Git/GitHub, TexturePa
 6. **Local CI before GitHub.** `npm run ci:local` on every commit (pre-commit hook), `npm run ci:full` (adds Stryker and the Playwright e2e suite) before push (pre-push hook). Install hooks with `npm run hooks:install`.
 7. **PRs start as drafts.** CodeRabbit skips drafts. Flow: draft PR -> test locally -> `tools/pr-ready.sh` -> one CodeRabbit review -> fix -> human merges (squash) -> `tools/release.sh` tags `vX.Y.Z`.
 8. **Wiki never drifts.** Player-facing names and text live in `packages/core/src/catalog.ts`; after changing it or
-   `rules.ts`, run `npm run wiki`. A test fails when `docs/wiki/` is stale.
+   `rules.ts`, run `npm run wiki`. A test fails when `docs/wiki/` is stale. Every game version that affects the game
+   updates the wiki; otherwise its intent states `- Wiki impact: none, because <reason>` (version gate).
 9. **Stay in your lane.** Change files outside your role's paths only when the feature needs it, and say so in the PR.
 
 ## Commands

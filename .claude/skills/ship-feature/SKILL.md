@@ -14,6 +14,6 @@ description: Lead/producer agent workflow for taking one roadmap version from do
 7. `tools/pr-ready.sh` (runs `ci:full`, flips to ready). CodeRabbit reviews once.
 8. `review-liaison` agent handles the review. Re-request with `@coderabbitai review` only after fixes.
 9. Ask the human to squash-merge. After merge, `release-devops` runs `tools/release.sh`.
-10. Tick the version in `docs/PLAN.md`. Its wiki and asset deliverables (roadmap columns) are part of done: `npm run wiki` after any catalog or rules change.
+10. Tick the version in `docs/PLAN.md`. Its wiki and asset deliverables are part of done: every version that affects the game updates the wiki (catalog + `npm run wiki`), or its intent states why not.
 
 Gate: never skip steps 4, 6, 7. A version that misses its criteria ships as the next PATCH, not as a partial MINOR.

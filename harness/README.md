@@ -41,6 +41,11 @@ gap in the logic, records each question in the intent's table (`OPEN` until answ
 their date. Gates: `scripts/check-version.mjs` fails a game branch whose version has no dated intent;
 `tools/pr-ready.sh` refuses unless the intent is `agreed` and has no `OPEN` question.
 
+**Wiki impact.** Every game version that changes anything players see or feel updates `docs/wiki/` (generated
+from the catalog with `npm run wiki`; a test fails when it is stale). The intent's `## Wiki impact` section lists
+the pages. The version gate fails a game branch that changes no `docs/wiki/` file unless its intent says
+`- Wiki impact: none, because <reason>`.
+
 ## 3. Agent tools and producer inputs
 
 See `harness/TOOLS.md`.

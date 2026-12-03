@@ -26,6 +26,15 @@ The rule as it should work, with numbers from `RULES` where they matter.
 
 Related problems this fix deliberately does not touch (each gets its own patch).
 
+## Wiki impact
+
+Every version that changes anything a player can see or feel (rules, content, numbers, UI, behaviour) updates
+the wiki: change `packages/core/src/catalog.ts` or the generator, run `npm run wiki`, commit `docs/wiki/`.
+List the pages here. Only if nothing in the game changes for players, replace the list with one line:
+`- Wiki impact: none, because <reason>`. The version gate refuses a version with neither.
+
+- Pages:
+
 ## Acceptance criteria
 
 1. A regression test that fails on `main` and passes on this branch.

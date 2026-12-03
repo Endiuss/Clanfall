@@ -60,19 +60,26 @@ if (branch && branch !== "main" && !branch.startsWith("release/")) {
     } else if (gameFiles.length || version !== baseGame) {
       if (gt(parse(version), parse(baseGame)) <= 0) fail(`branch ${branch} must bump VERSION above main (${baseGame}); run npm run version:bump -- minor "what changed"`);
       if (!readFileSync("CHANGELOG.md", "utf8").includes(`## [${version}]`)) fail(`CHANGELOG.md has no "## [${version}]" section`);
-      checkIntent(version);
+      checkIntent(version, gameFiles);
     }
   }
 }
 
 // There is no game version without an intent: docs/versions/<version>/intent.md, dated, naming its version.
-function checkIntent(v) {
+// Every version that touches the game updates docs/wiki/, or its intent says "- Wiki impact: none, because <reason>".
+function checkIntent(v, gameFiles) {
   const file = `docs/versions/${v}/intent.md`;
   if (!existsSync(file)) fail(`${file} is missing: there is no version without an intent (scripts/new-intent.mjs creates it)`);
   const text = readFileSync(file, "utf8");
   if (!new RegExp(`^- Version: ${v.replaceAll(".", "\\.")}\\s*$`, "m").test(text)) fail(`${file} has no "- Version: ${v}" line`);
   if (!/^- Date: \d{4}-\d{2}-\d{2}\s*$/m.test(text)) fail(`${file} has no "- Date: YYYY-MM-DD" line`);
   if (!/^- Status: (draft|questions-open|agreed|shipped)\s*$/m.test(text)) fail(`${file} has no valid "- Status:" line`);
+  if (!/^## Wiki impact\s*$/m.test(text)) fail(`${file} has no "## Wiki impact" section`);
+  const wikiChanged = gameFiles.some((f) => f.startsWith("docs/wiki/"));
+  const noImpact = /^- Wiki impact: none, because \S.{5,}$/m.test(text);
+  if (!wikiChanged && !noImpact) {
+    fail(`v${v} changes the game but not docs/wiki/. Update the wiki (catalog + npm run wiki) or add "- Wiki impact: none, because <reason>" to ${file}`);
+  }
 }
 console.log(`version ${version} ok (harness ${harnessVersion})`);
 
