@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Clanfall</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html, body { margin: 0; height: 100%; background: #10141a; overflow: hidden; touch-action: none; }
+      #hud { position: fixed; top: 8px; left: 8px; color: #e8dcc0; font: 14px system-ui, sans-serif; pointer-events: none; }
+      #end-turn { position: fixed; right: 12px; bottom: 12px; padding: 12px 18px; font: 600 16px system-ui; border-radius: 8px; border: 0; background: #c9a24a; }
+    </style>
+  </head>
+  <body>
+    <div id="hud"></div>
+    <button id="end-turn">End turn</button>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

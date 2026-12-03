@@ -1,0 +1,30 @@
+{
+  "name": "clanfall",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "npm run dev -w @clanfall/client",
+    "dev:server": "npm run dev -w @clanfall/server",
+    "build": "npm run build -w @clanfall/core && npm run build -w @clanfall/client && npm run build -w @clanfall/server",
+    "typecheck": "tsc -b packages/core apps/server apps/client tools",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "mutation": "stryker run",
+    "ci:local": "bash scripts/local-ci.sh",
+    "ci:full": "bash scripts/local-ci.sh --mutation",
+    "version:bump": "node scripts/bump-version.mjs",
+    "version:check": "node scripts/check-version.mjs",
+    "hooks:install": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^24.0.0",
+    "fast-check": "^4.11.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

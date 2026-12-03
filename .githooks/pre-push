@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Full local CI including mutation tests before anything reaches GitHub.
+exec bash scripts/local-ci.sh --mutation

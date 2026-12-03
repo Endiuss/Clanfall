@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Start a feature: branch from up-to-date main, bump the MINOR version, stub the CHANGELOG entry.
+# Usage: tools/new-feature.sh <slug> "<one-line changelog note>" [minor|patch]
+set -euo pipefail
+slug="${1:?slug required, e.g. raids}"; note="${2:?changelog note required}"; kind="${3:-minor}"
+git fetch origin main 2>/dev/null || true
+git switch main && (git pull --ff-only 2>/dev/null || true)
+version=$(node scripts/bump-version.mjs "$kind" "$note")
+branch="feat/v${version}-${slug}"
+[ "$kind" = patch ] && branch="fix/v${version}-${slug}"
+git switch -c "$branch"
+git add VERSION CHANGELOG.md package.json packages/*/package.json apps/*/package.json
+git commit -m "chore: start v${version} ${slug}" --no-verify
+echo "on $branch at v$version"
