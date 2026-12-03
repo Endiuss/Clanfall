@@ -7,7 +7,8 @@
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.6.0/ (live once `tools/test-build.sh` has run)
 
-Status moves draft -> questions-open -> agreed -> shipped. Code for this version starts only at `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. With `specs.md` (how) and `plan.md` (the work, derived
+from the two). Code starts only when the plan is `ready`.
 Every change to this file after `agreed` adds a dated line to the decisions log.
 
 Depends on the 0.3.0 answers (4 biomes: plains, forest, mountain, coast; capitals on plains with 5 hexes), the
@@ -121,11 +122,13 @@ workplaces. Today jobs are global counters with no link to the map. Tying jobs t
 Procedural resource and job icon set in the final palette: food, wood, gold, renown; Gatherer, Farmer,
 Woodcutter, Miner, Scout; worker count badge. Icon keys match the catalog.
 
-## Open questions
+## Questions
 
-Gaps in the logic, asked to the producer before coding. Unanswered rows say `OPEN`; `tools/pr-ready.sh` refuses while any remain.
+Gaps in the logic of this intent. The lead agent asks the producer **in chat** (the project thread), each with
+a proposal, and records every answer here with its date; this table is the record. Unanswered rows say `OPEN`;
+no specs are agreed and no plan is made while any remain.
 
-| # | Question | Answer (date) |
+| # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
 | 1 | Where do jobs live: per holding (you put 3 Farmers in a specific holding) or as clan totals capped by the sum of places? Proposal: per holding, because buildings (0.8.0) and contested holdings (0.17.0) need workers tied to a place. | OPEN |
 | 2 | Before buildings exist, each owned holding offers places for one job by biome: plains Farmer, forest Woodcutter, mountain Miner, coast Farmer (Fisher arrives in 0.8.0), 2 places per slot. Proposal: yes. | OPEN |

@@ -40,9 +40,13 @@ The version label and `window.__game.version` always equal the repo's `VERSION` 
 2. The smoke e2e fails when the served version differs from `VERSION` (regression test).
 3. Verified on the producer's running dev server on 5173: it restarted by itself and reports the new version.
 
-## Open questions
+## Questions
 
-| # | Question | Answer (date) |
+Gaps in the logic of this intent. The lead agent asks the producer **in chat** (the project thread), each with
+a proposal, and records every answer here with its date; this table is the record. Unanswered rows say `OPEN`;
+no specs are agreed and no plan is made while any remain.
+
+| # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
 | 1 | Should the label show the running version even on a long-lived dev server? | Yes: "are you sure that it runs the latest version?" (2026-12-03, Andrei). |
 

@@ -40,9 +40,13 @@ Design target: `docs/design/GAMEPLAY.md`.
 
 clan crests
 
-## Open questions
+## Questions
 
-| # | Question | Answer (date) |
+Gaps in the logic of this intent. The lead agent asks the producer **in chat** (the project thread), each with
+a proposal, and records every answer here with its date; this table is the record. Unanswered rows say `OPEN`;
+no specs are agreed and no plan is made while any remain.
+
+| # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
 
 ## Decisions log

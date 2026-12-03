@@ -63,9 +63,13 @@ New wiki: `index.md`, `resources.md`, `jobs.md`, `map.md`, `turns.md`, `rules.md
 
 None (icon keys only, used from 0.24.0).
 
-## Open questions
+## Questions
 
-| # | Question | Answer (date) |
+Gaps in the logic of this intent. The lead agent asks the producer **in chat** (the project thread), each with
+a proposal, and records every answer here with its date; this table is the record. Unanswered rows say `OPEN`;
+no specs are agreed and no plan is made while any remain.
+
+| # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
 | 1 | Should harness work (agent tooling) count as game versions? | No: "game is game, harness is harness"; harness has its own versions (2026-12-03, Andrei). |
 | 2 | Does every version need a written intent? | Yes, a dated intent.md with the full ticket; questions about gaps go to the producer before coding (2026-12-03, Andrei). |

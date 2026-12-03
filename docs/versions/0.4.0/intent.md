@@ -7,7 +7,8 @@
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.4.0/ (live once `tools/test-build.sh` has run)
 
-Status moves draft -> questions-open -> agreed -> shipped. Code for this version starts only at `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. With `specs.md` (how) and `plan.md` (the work, derived
+from the two). Code starts only when the plan is `ready`.
 Every change to this file after `agreed` adds a dated line to the decisions log.
 
 Depends on the 0.3.0 answers. This intent assumes the 0.3.0 proposals are accepted: a mirrored, pointy-top hex
@@ -124,11 +125,13 @@ give each holding a value beyond renown and prepare jobs (0.6.0) and buildings (
 Procedural: claim border (solid, per player color), claimable highlight (dashed), claim flag marker for queued
 claims, contested marker in the turn result. Final palette from `docs/ASSETS.md`.
 
-## Open questions
+## Questions
 
-Gaps in the logic, asked to the producer before coding. Unanswered rows say `OPEN`; `tools/pr-ready.sh` refuses while any remain.
+Gaps in the logic of this intent. The lead agent asks the producer **in chat** (the project thread), each with
+a proposal, and records every answer here with its date; this table is the record. Unanswered rows say `OPEN`;
+no specs are agreed and no plan is made while any remain.
 
-| # | Question | Answer (date) |
+| # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
 | 1 | Claim cost numbers: `claimFoodBase` 20 and `claimFoodStep` 15, so claims cost 35, 50, 65, 80... and 12 holdings cost 1,210 food in total (about 20 turns of an all-farmer clan)? Proposal: yes, tune later with `tools/balance.ts`. | OPEN |
 | 2 | Moving claims to food leaves wood with no sink until buildings in 0.8.0. Proposal: every claim also costs a flat 10 wood (`claimWoodFlat`) until 0.8.0, which removes it. | OPEN |

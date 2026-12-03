@@ -7,7 +7,8 @@
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.5.0/ (live once `tools/test-build.sh` has run)
 
-Status moves draft -> questions-open -> agreed -> shipped. Code for this version starts only at `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. With `specs.md` (how) and `plan.md` (the work, derived
+from the two). Code starts only when the plan is `ready`.
 Every change to this file after `agreed` adds a dated line to the decisions log.
 
 Depends on the 0.3.0 answers (mirrored hex island of about 24 holdings, 4 biomes, capitals on plains with
@@ -131,11 +132,13 @@ never sent, and later armies and buildings depend on this split being right from
 Procedural: fog fill and cloud edge sprites for hidden holdings, desaturated overlay for remembered holdings,
 eye marker for queued scout targets, Scout job icon. Final palette from `docs/ASSETS.md`.
 
-## Open questions
+## Questions
 
-Gaps in the logic, asked to the producer before coding. Unanswered rows say `OPEN`; `tools/pr-ready.sh` refuses while any remain.
+Gaps in the logic of this intent. The lead agent asks the producer **in chat** (the project thread), each with
+a proposal, and records every answer here with its date; this table is the record. Unanswered rows say `OPEN`;
+no specs are agreed and no plan is made while any remain.
 
-| # | Question | Answer (date) |
+| # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
 | 1 | What does fog hide? The map is mirrored (0.3.0), so a player can deduce biomes anyway. Proposal: the island outline and holding borders are always visible; biome, slots and owner are hidden until seen. | OPEN |
 | 2 | Memory of owners: a holding seen earlier but out of vision now shows the owner as last seen, with "seen turn N"? Proposal: yes; armies and buildings (later) show only while in vision. | OPEN |
