@@ -7,7 +7,8 @@
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v{{VERSION}}/ (live once `tools/test-build.sh` has run)
 
-Status moves draft -> questions-open -> agreed -> shipped. The fix is written only at `agreed`.
+Status moves draft -> questions-open -> agreed -> shipped. With `specs.md` (how) and `plan.md` (the work, derived
+from the two). The fix is written only when the plan is `ready`.
 
 ## Ticket
 
@@ -41,11 +42,13 @@ List the pages here. Only if nothing in the game changes for players, replace th
 1. A regression test that fails on `main` and passes on this branch.
 2. 
 
-## Open questions
+## Questions
 
-Unanswered rows say `OPEN`; `tools/pr-ready.sh` refuses while any remain.
+Gaps in the logic of this intent. The lead agent asks the producer **in chat** (the project thread), each with
+a proposal, and records every answer here with its date; this table is the record. Unanswered rows say `OPEN`;
+no specs are agreed and no plan is made while any remain.
 
-| # | Question | Answer (date) |
+| # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
 
 ## Decisions log

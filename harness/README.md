@@ -31,15 +31,24 @@ harness paths, never both; a harness branch must leave `VERSION` alone and bump 
 branch must bump `VERSION` and leave `harness/VERSION` alone. If a game feature needs a harness change
 (a new skill, a new gate), land the harness branch first, then rebase the game branch.
 
-### Intents: no game version without one
+### Intent + specs -> plan -> code: no game version without them
 
-Every game version, feature or fix, has `docs/versions/<version>/intent.md` (a game file), created from
-`harness/templates/intent-feature.md` or `intent-fix.md` by `tools/new-feature.sh` / `tools/new-fix.sh`
-(`scripts/new-intent.mjs`; an existing draft is kept). It holds the full ticket, dated, with a Status line
-(draft -> questions-open -> agreed -> shipped). Before coding, the lead agent asks the producer about every
-gap in the logic, records each question in the intent's table (`OPEN` until answered) and the answers with
-their date. Gates: `scripts/check-version.mjs` fails a game branch whose version has no dated intent;
-`tools/pr-ready.sh` refuses unless the intent is `agreed` and has no `OPEN` question.
+Every game version, feature or fix, has three files in `docs/versions/<version>/` (game files), created from
+`harness/templates/` by `tools/new-feature.sh` / `tools/new-fix.sh` (`scripts/new-version-docs.mjs`; existing
+drafts are kept):
+
+| File | Answers | Status flow |
+| --- | --- | --- |
+| `intent.md` | What and why: the full ticket, scope, acceptance criteria, wiki impact, and the **Questions** table | draft -> questions-open -> agreed -> shipped |
+| `specs.md` | How: data model, rules, client, server, tests, files by lane | draft -> agreed -> shipped |
+| `plan.md` | The work, derived from intent + specs: lanes, ordered steps, verification, merge order | draft -> ready -> done |
+
+Order: intent -> questions -> specs -> plan -> code. Questions about gaps in the logic are asked to the
+producer **in chat** (the project thread), each with a proposal; the agent records every answer, dated, in the
+intent's Questions table, which is the record (`OPEN` until answered). The plan adds no decisions of its own.
+Gates: `scripts/check-version.mjs` fails a game branch whose version lacks any of the three dated files, and
+fails any change to code (game files outside `docs/` other than version files) unless the intent and specs are
+`agreed`, the plan is `ready` and no question is `OPEN`. `tools/pr-ready.sh` checks the same before review.
 
 **Wiki impact.** Every game version that changes anything players see or feel updates `docs/wiki/` (generated
 from the catalog with `npm run wiki`; a test fails when it is stale). The intent's `## Wiki impact` section lists

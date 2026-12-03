@@ -10,7 +10,7 @@ version=$(node scripts/bump-version.mjs "$kind" "$note")
 branch="feat/v${version}-${slug}"
 [ "$kind" = patch ] && branch="fix/v${version}-${slug}"
 git switch -c "$branch"
-node scripts/new-intent.mjs "$version" "$([ "$kind" = patch ] && echo fix || echo feature)" "$slug" "$note"
-git add VERSION CHANGELOG.md "docs/versions/${version}/intent.md" package.json packages/*/package.json apps/*/package.json
+node scripts/new-version-docs.mjs "$version" "$([ "$kind" = patch ] && echo fix || echo feature)" "$slug" "$note"
+git add VERSION CHANGELOG.md "docs/versions/${version}" package.json packages/*/package.json apps/*/package.json
 git commit -m "chore: start v${version} ${slug}" --no-verify
-echo "on $branch at v$version; complete docs/versions/${version}/intent.md and get the producer's answers to its open questions before coding"
+echo "on $branch at v$version; write docs/versions/${version}/intent.md, put its questions in its Questions section and in chat, then specs.md, then derive plan.md; code only when the plan is ready"

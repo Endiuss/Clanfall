@@ -5,6 +5,12 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-03
+- Intent + specs -> plan -> code: every game version has `intent.md`, `specs.md` and `plan.md` in `docs/versions/<version>/`. New templates `harness/templates/specs.md` and `plan.md`; `scripts/new-version-docs.mjs` (was `new-intent.mjs`) creates all three from `tools/new-feature.sh` and `tools/new-fix.sh`.
+- Intent questions move to a **Questions** section: asked to the producer in chat, answers recorded in the intent with their date.
+- `scripts/check-version.mjs` requires the three dated files, and refuses code changes unless intent and specs are `agreed`, the plan is `ready` and no question is `OPEN`; the wiki-impact check now applies once code changes (docs-only commits such as writing the intent pass). `tools/pr-ready.sh` checks the same.
+- AGENTS.md rule 3, `harness/README.md` and `ship-feature` steps 2b/2b' updated.
+
 ## [1.5.0] - 2026-12-03
 - Parallel lanes: `tools/lane.sh new|list|dev|rm` creates a git worktree per independent piece of work in `../Clanfall-lanes/`, shares `node_modules`, and gives lane N its own ports (dev 5200+10N, preview 5202+10N) in the worktree's git dir (`lane.env`), so no repo file changes. `scripts/local-ci.sh --e2e` runs Playwright against the lane's own preview port and stops it afterwards; `tools/test-build.sh` uses the lane's dev port and publishes builds to the main checkout's `reports/builds`, so :4300 lists every lane. Removal unlinks the shared `node_modules` before removing the worktree. Documented in AGENTS.md rule 10, `harness/README.md` and `ship-feature` step 2c.
 

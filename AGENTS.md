@@ -27,9 +27,10 @@ HTML5 + TypeScript, PixiJS v8 (Canvas/WebGL/WebGPU), Vite, Git/GitHub, TexturePa
    `tools/*.sh`, CI/MCP/review config, `AGENTS.md`, `CLAUDE.md`, `harness/`) is versioned on its own (`harness/VERSION`,
    `harness/CHANGELOG.md`, tags `harness-vX.Y.Z`) via `tools/new-harness.sh <slug> "<note>"` on a `harness/<slug>`
    branch. It never bumps the game `VERSION`. The version gate refuses a branch that mixes the two.
-3. **No version without an intent.** Each game version (feature or fix) has a dated `docs/versions/<version>/intent.md`
-   with the full ticket. Ask the producer about every gap in its logic and record the answers before coding
-   (`harness/README.md`, Intents). The version gate and `tools/pr-ready.sh` enforce it.
+3. **Intent + specs -> plan -> code.** Each game version (feature or fix) has `docs/versions/<version>/intent.md` (full
+   ticket), `specs.md` (how) and `plan.md` (derived from both). Ask the producer about gaps in the intent in chat and
+   record the dated answers in its Questions table. No code until intent and specs are agreed and the plan is ready
+   (`harness/README.md`). The version gate and `tools/pr-ready.sh` enforce it.
 4. **One game feature = one version.** Start with `tools/new-feature.sh <slug> "<note>"`. It bumps `VERSION` (0.MINOR.0), every `package.json`, and `CHANGELOG.md`. `npm run version:check` enforces this.
    **Every bug fix is its own PATCH version**: `tools/new-fix.sh <slug> "<intent>"`, then fill the fix template
    (Symptom, Cause, Change, Test, Risk) in `CHANGELOG.md`; `tools/pr-ready.sh` refuses while a TODO remains.
