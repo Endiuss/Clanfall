@@ -5,6 +5,9 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-03
+- No test link without a green e2e run on the served build.
+
 ## [1.3.0] - 2026-12-03
 - Test link for every version: `tools/test-build.sh` builds the current game version into `reports/builds/v<version>/` and serves it at `http://localhost:4300/v<version>/` through `scripts/serve-builds.mjs` (dependency-free static server, started in the background if needed; index of all builds at `/`). Part of the definition of done (AGENTS.md rule 9, `harness/README.md`, `ship-feature` step 8b); intent templates carry the test build link.
 
