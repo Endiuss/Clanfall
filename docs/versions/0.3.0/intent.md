@@ -5,6 +5,7 @@
 - Date: 2026-12-03
 - Status: questions-open
 - Approver: the producer (Andrei)
+- Test build: http://localhost:4300/v0.3.0/ (live once `tools/test-build.sh` has run)
 
 Status moves draft -> questions-open -> agreed -> shipped. Code for this version starts only at `agreed`.
 Every change to this file after `agreed` adds a dated line to the decisions log.
