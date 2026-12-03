@@ -42,7 +42,9 @@ HTML5 + TypeScript, PixiJS v8 (Canvas/WebGL/WebGPU), Vite, Git/GitHub, TexturePa
 9. **Every finished version gets a verified test link.** Run `tools/test-build.sh`: it builds the version, serves it
    at `http://localhost:4300/v<version>/`, runs the full e2e suite against that URL and checks the dev server on 5173
    reports the same version. E2E is mandatory. Report the link, commit and e2e result; without them the version is not done.
-10. **Stay in your lane.** Change files outside your role's paths only when the feature needs it, and say so in the PR.
+10. **Work in parallel lanes.** Independent work runs at the same time in separate worktrees (`tools/lane.sh new <branch>`),
+   each with its own ports. Merge order is still version order (`harness/README.md`, Parallel lanes).
+11. **Stay in your lane.** Change files outside your role's paths only when the feature needs it, and say so in the PR.
 
 ## Commands
 ```

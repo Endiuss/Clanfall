@@ -5,6 +5,9 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-03
+- Parallel lanes: `tools/lane.sh new|list|dev|rm` creates a git worktree per independent piece of work in `../Clanfall-lanes/`, shares `node_modules`, and gives lane N its own ports (dev 5200+10N, preview 5202+10N) in the worktree's git dir (`lane.env`), so no repo file changes. `scripts/local-ci.sh --e2e` runs Playwright against the lane's own preview port and stops it afterwards; `tools/test-build.sh` uses the lane's dev port and publishes builds to the main checkout's `reports/builds`, so :4300 lists every lane. Removal unlinks the shared `node_modules` before removing the worktree. Documented in AGENTS.md rule 10, `harness/README.md` and `ship-feature` step 2c.
+
 ## [1.4.0] - 2026-12-03
 - E2E is mandatory before a test link: `tools/test-build.sh` runs the full Playwright suite (desktop, mobile, perf) against the served build URL, whose smoke test checks the served version equals `VERSION`; when a Clanfall dev server is up on 5173 it runs the smoke test against it too and fails if it serves another version. The build records its commit in `BUILD_COMMIT`. AGENTS.md rule 9, `harness/README.md` and `ship-feature` step 8b updated.
 

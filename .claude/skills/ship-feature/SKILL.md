@@ -7,6 +7,7 @@ description: Lead/producer agent workflow for taking one roadmap version from do
 1. Pick the next unshipped game version in `docs/PLAN.md` (harness changes are never a game version: `tools/new-harness.sh`, see `harness/README.md`). Its intent is `docs/versions/<version>/intent.md` (draft written in advance, or created by step 2).
 2. `tools/new-feature.sh <slug> "<changelog note>"`. Bug fixes never ride along: each one is its own patch via `tools/new-fix.sh <slug> "<intent>"` with the fix template filled in.
 2b. Complete the intent: full ticket, scope, acceptance criteria. List every gap in the logic as a question (`OPEN`), ask the producer (one short list or decision card), write the dated answers in, set Status to `agreed`. No code before `agreed`.
+2c. Run independent versions and roles in parallel lanes (`tools/lane.sh new <branch>`): one worktree and port set per lane. Land lanes on main in version order only.
 3. Split the work by role (see the team table in `harness/README.md`) and hand each role agent its skill and paths. Run independent roles in parallel; core-sim lands first when others depend on new rules.
 4. Each role ends with `npm run ci:local` green.
 5. `tools/pr-draft.sh "<title>"`. The PR stays draft while QA tests.

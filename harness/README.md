@@ -58,6 +58,18 @@ serve the same version. E2E is mandatory: no green e2e, no link. The link, the c
 in the agent's report to the producer, every time. Without them, the version is not done.
 Later (once hosting exists, see `harness/TOOLS.md`) the same step also publishes a PR preview URL.
 
+### Parallel lanes
+
+Work runs in parallel wherever the roadmap allows. Each independent piece (a game version whose intent is
+agreed, a harness change, intent drafting, asset work) gets its own lane: `tools/lane.sh new <branch>` makes a
+git worktree in `../Clanfall-lanes/<branch>` with its own ports (lane N: dev 5200+10N, preview 5202+10N), sharing
+`node_modules` with the main checkout. `scripts/local-ci.sh --e2e` and `tools/test-build.sh` use the lane's
+ports, so lanes never collide; all test builds still appear on http://localhost:4300/.
+Rules that do not change: one agent per lane, no two lanes edit the same files, an agreed intent before code,
+e2e and local CI before done, wiki updates, harness separate, and **merge order is version order** (a lane
+lands on `main` only after every lower version has landed; it rebases first). `tools/lane.sh list` shows lanes,
+`tools/lane.sh rm <branch>` removes one (unlinking the shared `node_modules` first).
+
 ## 3. Agent tools and producer inputs
 
 See `harness/TOOLS.md`.

@@ -27,7 +27,25 @@ step "tests (unit + property)"; npx vitest run
 if [ "$QUICK" = 1 ]; then echo "quick CI passed in $(( $(date +%s) - start ))s"; exit 0; fi
 step "build client";   npm run build -w @clanfall/client >/dev/null
 step "bundle budget";  node scripts/bundle-budget.mjs
-if [ "$E2E" = 1 ]; then step "e2e (Playwright on the built client)"; E2E_TARGET=preview npx playwright test --reporter=line; fi
+if [ "$E2E" = 1 ]; then
+  lane_env="$(git rev-parse --absolute-git-dir 2>/dev/null)/lane.env"
+  if [ -f "$lane_env" ]; then
+    # Parallel lane (tools/lane.sh): preview on this lane's own port so lanes never collide.
+    # shellcheck disable=SC1090
+    . "$lane_env"
+    step "e2e (Playwright on the built client, lane $LANE, port $LANE_PREVIEW_PORT)"
+    stop_port() { # kill whatever listens on port $1 (the preview server and its children)
+      local pid; pid=$(netstat -ano 2>/dev/null | awk -v p=":$1" '$2 ~ p"$" && /LISTEN/ {print $NF; exit}')
+      [ -n "$pid" ] && { taskkill //F //T //PID "$pid" >/dev/null 2>&1 || kill "$pid" 2>/dev/null || true; }
+    }
+    (cd apps/client && npx vite preview --port "$LANE_PREVIEW_PORT" --strictPort >/dev/null 2>&1) &
+    trap 'stop_port "$LANE_PREVIEW_PORT"' EXIT
+    for _ in $(seq 1 40); do curl -fs "http://localhost:$LANE_PREVIEW_PORT/" >/dev/null 2>&1 && break; sleep 0.5; done
+    E2E_BASE_URL="http://localhost:$LANE_PREVIEW_PORT/" CI=1 npx playwright test --reporter=line
+  else
+    step "e2e (Playwright on the built client)"; E2E_TARGET=preview npx playwright test --reporter=line
+  fi
+fi
 if [ "$MUTATION" = 1 ]; then step "mutation (Stryker, incremental)"; npx stryker run; fi
 
 printf '\n\033[1;32mlocal CI passed in %ss\033[0m\n' "$(( $(date +%s) - start ))"

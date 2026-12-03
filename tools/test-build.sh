@@ -8,9 +8,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 port="${BUILDS_PORT:-4300}"
 dev_url="${DEV_URL:-http://localhost:5173}"
+# In a parallel lane (tools/lane.sh) the dev server runs on the lane's port, and builds go to the main checkout,
+# so one server on :4300 lists every version from every lane.
+lane_env="$(git rev-parse --absolute-git-dir)/lane.env"
+# shellcheck disable=SC1090
+if [ -f "$lane_env" ]; then . "$lane_env"; dev_url="${DEV_URL:-http://localhost:$LANE_DEV_PORT}"; fi
+main_root=$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)
 version=$(cat VERSION)
 commit=$(git rev-parse --short HEAD)$(git diff --quiet HEAD || echo "+uncommitted")
-dir="reports/builds/v${version}"
+dir="$main_root/reports/builds/v${version}"
 url="http://localhost:${port}/v${version}/"
 
 echo "==> build v${version} (${commit})"
@@ -19,7 +25,7 @@ rm -rf "$dir" && mkdir -p "$dir" && cp -r apps/client/dist/. "$dir/"
 echo "${commit}" > "$dir/BUILD_COMMIT"
 
 if ! curl -fs "http://localhost:${port}/" >/dev/null 2>&1; then
-  nohup node scripts/serve-builds.mjs "$port" > reports/builds/server.log 2>&1 &
+  (cd "$main_root" && nohup node scripts/serve-builds.mjs "$port" > reports/builds/server.log 2>&1 &)
   for _ in $(seq 1 20); do curl -fs "http://localhost:${port}/" >/dev/null 2>&1 && break; sleep 0.5; done
 fi
 curl -fs "$url" >/dev/null || { echo "test build server did not answer on port ${port}"; exit 1; }
