@@ -29,8 +29,8 @@ Phaser stays an option for a self-contained minigame later; it would sit in its 
 | --- | --- |
 | Client | Vite 8, TypeScript 7, PixiJS 8, pointer events (touch + mouse), DPR-aware resize |
 | Simulation | `packages/core`: pure TS, seeded mulberry32 RNG, integer state, replayable from seed + order log |
-| Backend | Node 22 + TypeScript, HTTP JSON API, in-memory store now, Postgres from 0.4.0 |
-| Tests | Vitest (unit), fast-check (property), Stryker (mutation), project verification skill (real browser) |
+| Backend | Node 22 + TypeScript, HTTP JSON API, in-memory store now, Postgres from 0.5.0 |
+| Tests | Vitest (unit), fast-check (property), Stryker (mutation), Playwright e2e + CDP and the `verify-client` skill (real browser) |
 | Assets | Adobe Animate exports + Spine, packed with TexturePacker, `@1x/@2x` |
 | VCS / review | GitHub, draft PRs, CodeRabbit on ready-for-review only |
 
@@ -91,17 +91,18 @@ without using a PR review.
 | Mutation | Stryker (incremental, break at 80, target 90 for core) | pre-push and before ready |
 | Blast radius | pstack `/blast-radius` | any change to core or the API |
 | Adversarial | pstack `/interrogate` | new systems, before leaving draft |
-| Real game | project verification skill from `/create-verification-skill` (built in 0.1.0), maintained with `/maintain-verification-skill` | every version |
-| State machines | pstack `/statechart` or `/create-formal-verification-skill` | match lifecycle (0.4.0), raids (0.6.0) |
+| Real game | `verify-client` skill + Playwright e2e (`e2e/`, desktop + mobile, visual regression, full-match playthrough), built in 0.1.0, maintained with `/maintain-verification-skill` | pre-push (`local-ci.sh --e2e`), every client change |
+| State machines | pstack `/statechart` or `/create-formal-verification-skill` | match lifecycle (0.5.0), raids (0.7.0) |
 | Balance | `tools/balance.ts` bot-vs-bot sweeps | any rules change |
-| Performance | DevTools throttled profile, bundle budget script | client changes |
+| Performance | `e2e/perf.spec.ts` over CDP (FPS, heap, throttled load, traces), Chrome DevTools MCP for interactive profiling, bundle budget script | pre-push, client changes |
 
-Baseline at 0.0.0: 35 tests, mutation score 94.8% (13 survivors, mostly map generation and turn order; first task for core-sim in 0.1.0).
+Baseline at 0.0.0: 35 tests, mutation score 94.8% (13 survivors, mostly map generation and turn order; first task for core-sim in 0.2.0).
 
 ## 6. Local CI (save GitHub Actions minutes)
 
 - `scripts/local-ci.sh` runs the version gate, typecheck, tests, client build and bundle budget; `--mutation` adds Stryker.
-- Git hooks (`npm run hooks:install`): pre-commit = quick CI, pre-push = full CI with mutation.
+- Git hooks (`npm run hooks:install`): pre-commit = quick CI, pre-push = full CI with mutation and the Playwright e2e suite (`--e2e`).
+- E2E runs only locally: GitHub Actions calls `local-ci.sh` without `--e2e`, so it needs no browsers.
 - `make act` runs the GitHub workflow in Docker via nektos/act to debug it without pushing.
 - `.github/workflows/ci.yml` runs only when a PR is ready for review (never drafts) and on version tags,
   with concurrency cancel and a 10-minute cap. Expected use: a few minutes per version.
@@ -113,18 +114,19 @@ Every version ships something playable, passes all gates above, and gets its own
 | Version | Feature | Acceptance criteria | Lead roles |
 | --- | --- | --- | --- |
 | **0.0.0** ✅ | Initial setup | Monorepo, core sim, Pixi prototype, server stub, tests, mutation, local CI, agent skills, CodeRabbit config | all |
-| **0.1.0** | Playable board | Hex or square territory map with biomes art placeholders, pan/zoom (pinch + wheel), tile inspect panel, job assignment UI, HUD; verification skill created | client, core, QA |
-| **0.2.0** | Buildings and population | Houses (pop cap), farms, lumber camps, mines; population growth from food surplus; build costs and upkeep as sinks | economy, core, client |
-| **0.3.0** | Incremental progression | Real-time ticks accrue between turns (capped), "while you were away" summary, upgrade tiers with exponential costs | economy, core, backend |
-| **0.4.0** | Async PVP v1 | Guest accounts, create/join match by link, server-authoritative turns, turn deadline with auto-pass, Postgres persistence, replay endpoint | backend, client, QA (`/statechart`) |
-| **0.5.0** | Seasons and events | Summer/winter cycle (winter food upkeep x2), seeded random events with choices | economy, core |
-| **0.6.0** | Military and raids | Warriors job, attack adjacent enemy tile, defense from buildings, simultaneous combat resolution, battle report | core, client, QA (`/interrogate`) |
-| **0.7.0** | Art and game feel pass | Asset pipeline live: TexturePacker atlases, Spine villagers, Animate-exported VFX, tweened transitions, audio | asset, client |
-| **0.8.0** | Matchmaking and ranking | Elo queue, match history, push/email notification when it is your turn | backend |
-| **0.9.0** | Clans and victory | 3 asymmetric clans with bonuses, victory by domination, renown or wealth | economy, core, client |
-| **0.10.0** | Analytics and live tuning | Event pipeline to an analytics provider, funnels, balance dashboard, remote-config `RULES` overrides | backend, economy |
-| **0.11.0** | Mobile hardening | PWA install, orientation handling, low-end device profile, texture `@1x` fallback, perf budget in CI | client, asset |
-| **0.12.0** | Closed beta | Rate limiting, anti-cheat (server replay checks), moderation basics, crash reporting | backend, DevOps |
+| **0.1.0** | Agent e2e testing | Playwright desktop + mobile (mouse, touch), visual regression, CDP diagnostics (console, FPS, memory, network, throttling, traces), `window.__game` debug API, `data-testid` hooks, full-match playthrough in pre-push, `verify-client` skill, Chrome DevTools MCP | QA, client, DevOps |
+| **0.2.0** | Playable board | Hex or square territory map with biomes art placeholders, pan/zoom (pinch + wheel), tile inspect panel, job assignment UI (a minimal +/- panel exists since 0.1.0), HUD | client, core, QA |
+| **0.3.0** | Buildings and population | Houses (pop cap), farms, lumber camps, mines; population growth from food surplus; build costs and upkeep as sinks | economy, core, client |
+| **0.4.0** | Incremental progression | Real-time ticks accrue between turns (capped), "while you were away" summary, upgrade tiers with exponential costs | economy, core, backend |
+| **0.5.0** | Async PVP v1 | Guest accounts, create/join match by link, server-authoritative turns, turn deadline with auto-pass, Postgres persistence, replay endpoint | backend, client, QA (`/statechart`) |
+| **0.6.0** | Seasons and events | Summer/winter cycle (winter food upkeep x2), seeded random events with choices | economy, core |
+| **0.7.0** | Military and raids | Warriors job, attack adjacent enemy tile, defense from buildings, simultaneous combat resolution, battle report | core, client, QA (`/interrogate`) |
+| **0.8.0** | Art and game feel pass | Asset pipeline live: TexturePacker atlases, Spine villagers, Animate-exported VFX, tweened transitions, audio | asset, client |
+| **0.9.0** | Matchmaking and ranking | Elo queue, match history, push/email notification when it is your turn | backend |
+| **0.10.0** | Clans and victory | 3 asymmetric clans with bonuses, victory by domination, renown or wealth | economy, core, client |
+| **0.11.0** | Analytics and live tuning | Event pipeline to an analytics provider, funnels, balance dashboard, remote-config `RULES` overrides | backend, economy |
+| **0.12.0** | Mobile hardening | PWA install, orientation handling, low-end device profile, texture `@1x` fallback, perf budget in CI | client, asset |
+| **0.13.0** | Closed beta | Rate limiting, anti-cheat (server replay checks), moderation basics, crash reporting | backend, DevOps |
 | **1.0.0** | Launch | Production infra, store/portal SDK integration, support runbook | all |
 
 ## 8. Deployment
@@ -150,7 +152,7 @@ Every version ships something playable, passes all gates above, and gets its own
 | AI agents produce plausible but untested code | Bugs reach main | Mutation gate, `/interrogate`, verification skill evidence, human merge |
 | Async PVP needs players online to be fun | Low retention | Turn deadlines with auto-pass, notifications, bots for empty queues (reuse balance strategies) |
 | Mobile performance on low-end devices | Churn | Budgets in CI, `@1x` atlases, throttled profiling every client PR |
-| Paid tool licences (TexturePacker, Spine, Adobe Animate) | Pipeline blocked | Confirm licences before 0.7.0; CLI-only use in automation |
+| Paid tool licences (TexturePacker, Spine, Adobe Animate) | Pipeline blocked | Confirm licences before 0.8.0; CLI-only use in automation |
 | CodeRabbit or Actions quota | Slowed reviews | Drafts skipped, no incremental reviews, local CI first, `make act` |
 | Economy runaway in incremental loops | Broken balance | Every resource needs a sink; balance sweeps on every rules change |
 | Scope creep | Slipping versions | One feature per MINOR; unfinished work ships as the next version, not a partial one |
@@ -159,4 +161,4 @@ Every version ships something playable, passes all gates above, and gets its own
 
 1. GitHub repository owner and name (nothing is pushed yet).
 2. Hosting providers for client and server (proposal above).
-3. Square grid (current) vs hex map for 0.1.0.
+3. Square grid (current) vs hex map for 0.2.0.

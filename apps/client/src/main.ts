@@ -1,70 +1,130 @@
-import { Application, Container, Graphics, Text } from "pixi.js";
-import {
-  RULES, asPlayerId, applyCommand, claimCost, createMatch, resolveTurn,
-  type Biome, type Command, type MatchState, type Tile,
-} from "@clanfall/core";
+import { Application, Container, Graphics } from "pixi.js";
+import { JOBS, RULES, claimCost, type Biome, type Command, type Job, type MatchState, type Tile } from "@clanfall/core";
+import { installDebugApi } from "./debug.ts";
+import { Session } from "./session.ts";
 
-// 0.0.0 hot-seat prototype: the opponent passes every turn and the sim runs in the browser.
-// The async PVP milestone swaps this for the server API (see docs/PLAN.md, 0.4.0).
-const ME = asPlayerId("you");
-const RIVAL = asPlayerId("rival");
+// Hot-seat prototype: the rival passes every turn and the sim runs in the browser.
+// The async PVP milestone swaps this for the server API (see docs/PLAN.md).
+// URL params: ?seed=<int> fixes the map (tests, bug reports); ?debug=1 exposes window.__game in builds.
+const params = new URLSearchParams(location.search);
+const seedParam = Number.parseInt(params.get("seed") ?? "", 10);
 const BIOME_COLOR: Record<Biome, number> = { plains: 0x8fae5b, forest: 0x2f6b3a, mountain: 0x7a7468, coast: 0x3d7ea6 };
-const OWNER_COLOR = { [ME]: 0xc9a24a, [RIVAL]: 0xb5483b } as Record<string, number>;
+const PLAYER_COLORS = [0xc9a24a, 0xb5483b] as const;
 
 const app = new Application();
 await app.init({ resizeTo: window, background: "#10141a", antialias: true, autoDensity: true, resolution: Math.min(window.devicePixelRatio, 2) });
-document.body.appendChild(app.canvas);
+app.canvas.dataset["testid"] = "board";
+document.body.prepend(app.canvas);
 
-let state: MatchState = createMatch(Date.now() & 0x7fffffff, [ME, RIVAL]);
-let queued: Command[] = [];
+let session = new Session(Number.isFinite(seedParam) ? seedParam : Date.now() & 0x7fffffff);
 const board = new Container();
 app.stage.addChild(board);
-const hud = document.getElementById("hud")!;
+const layout = { size: 0, x: 0, y: 0 };
 
-function preview(): MatchState {
-  return queued.reduce((s, c) => { const r = applyCommand(s, ME, c); return r.ok ? r.value : s; }, state);
+const byTestId = <T extends HTMLElement = HTMLElement>(id: string): T => {
+  const el = document.querySelector<T>(`[data-testid="${id}"]`);
+  if (!el) throw new Error(`missing [data-testid="${id}"]`);
+  return el;
+};
+const hudMessage = byTestId("hud-message");
+const jobsPanel = byTestId("jobs-panel");
+const jobButtons = new Map<Job, { dec: HTMLButtonElement; inc: HTMLButtonElement; count: HTMLElement }>();
+for (const job of JOBS) {
+  const row = document.createElement("div");
+  row.className = "row";
+  row.innerHTML = `<span class="name">${job}</span>`
+    + `<button data-testid="job-${job}-dec" aria-label="One less ${job}">−</button>`
+    + `<span class="count" data-testid="job-${job}-count">0</span>`
+    + `<button data-testid="job-${job}-inc" aria-label="One more ${job}">+</button>`;
+  jobsPanel.appendChild(row);
+  const dec = row.querySelector<HTMLButtonElement>(`[data-testid="job-${job}-dec"]`)!;
+  const inc = row.querySelector<HTMLButtonElement>(`[data-testid="job-${job}-inc"]`)!;
+  const count = row.querySelector<HTMLElement>(`[data-testid="job-${job}-count"]`)!;
+  dec.addEventListener("click", () => queueAssign(job, -1));
+  inc.addEventListener("click", () => queueAssign(job, +1));
+  jobButtons.set(job, { dec, inc, count });
+}
+byTestId("version").textContent = `Clanfall ${__APP_VERSION__}`;
+
+function myClan(s: MatchState) {
+  return s.clans.find((c) => c.id === session.me)!;
 }
 
-function drawTile(tile: Tile, size: number, s: MatchState): Container {
-  const g = new Graphics()
-    .roundRect(0, 0, size - 4, size - 4, 8)
-    .fill(BIOME_COLOR[tile.biome]);
-  if (tile.owner) g.stroke({ width: 4, color: OWNER_COLOR[tile.owner] ?? 0xffffff });
-  const c = new Container();
-  c.addChild(g);
-  c.x = (tile.id % RULES.mapSize) * size;
-  c.y = Math.floor(tile.id / RULES.mapSize) * size;
-  c.eventMode = "static"; // pointer events cover mouse and touch
-  c.cursor = "pointer";
-  c.on("pointertap", () => {
-    const cmd: Command = { type: "claim", tile: tile.id };
-    if (applyCommand(s, ME, cmd).ok) { queued.push(cmd); render(); }
-  });
-  return c;
+function idle(s: MatchState): number {
+  const clan = myClan(s);
+  return clan.villagers - JOBS.reduce((n, j) => n + clan.jobs[j], 0);
+}
+
+function queue(cmd: Command): void {
+  const r = session.queue(cmd);
+  hudMessage.textContent = r.ok ? "" : r.error;
+  render();
+}
+
+function queueAssign(job: Job, delta: number): void {
+  queue({ type: "assign", job, count: myClan(session.preview()).jobs[job] + delta });
+}
+
+// One Graphics per tile for the whole session, redrawn in place. Rebuilding the board on every render
+// leaked about 150 KB of heap per turn (found by e2e/perf.spec.ts "memory").
+const tileViews: Graphics[] = [];
+for (let id = 0; id < RULES.mapSize * RULES.mapSize; id++) {
+  const g = new Graphics();
+  g.label = `tile-${id}`;
+  g.eventMode = "static"; // pointer events cover mouse and touch
+  g.cursor = "pointer";
+  g.on("pointertap", () => queue({ type: "claim", tile: id as Tile["id"] }));
+  tileViews.push(board.addChild(g));
+}
+
+function drawTile(g: Graphics, tile: Tile, size: number): void {
+  g.clear().roundRect(0, 0, size - 4, size - 4, 8).fill(BIOME_COLOR[tile.biome]);
+  const ownerIndex = tile.owner === null ? -1 : session.players.indexOf(tile.owner);
+  if (ownerIndex >= 0) g.stroke({ width: 4, color: PLAYER_COLORS[ownerIndex] ?? 0xffffff });
+  g.position.set((tile.id % RULES.mapSize) * size, Math.floor(tile.id / RULES.mapSize) * size);
 }
 
 function render(): void {
-  const s = preview();
-  board.removeChildren().forEach((c) => c.destroy({ children: true }));
+  const s = session.preview();
   const size = Math.floor(Math.min(app.screen.width, app.screen.height - 80) / RULES.mapSize);
-  for (const t of s.tiles) board.addChild(drawTile(t, size, s));
-  board.x = (app.screen.width - size * RULES.mapSize) / 2;
-  board.y = (app.screen.height - size * RULES.mapSize) / 2;
-  const me = s.clans.find((c) => c.id === ME)!;
+  s.tiles.forEach((t, i) => drawTile(tileViews[i]!, t, size));
+  board.x = Math.floor((app.screen.width - size * RULES.mapSize) / 2);
+  board.y = Math.floor((app.screen.height - size * RULES.mapSize) / 2);
+  Object.assign(layout, { size, x: board.x, y: board.y });
+
+  const me = myClan(s);
   const r = me.resources;
-  hud.textContent = `Turn ${s.turn} · food ${r.food} · wood ${r.wood} · gold ${r.gold} · renown ${r.renown} · next claim ${claimCost(s, me)} wood · queued ${queued.length}`;
+  const hud: Record<string, number> = {
+    "hud-turn": s.turn, "hud-food": r.food, "hud-wood": r.wood, "hud-gold": r.gold, "hud-renown": r.renown,
+    "hud-claim-cost": claimCost(s, me), "hud-queued": session.queued.length,
+  };
+  for (const [id, v] of Object.entries(hud)) byTestId(id).textContent = String(v);
+  const free = idle(s);
+  byTestId("jobs-idle").textContent = String(free);
+  for (const [job, b] of jobButtons) {
+    b.count.textContent = String(me.jobs[job]);
+    b.dec.disabled = me.jobs[job] === 0;
+    b.inc.disabled = free === 0;
+  }
 }
 
-document.getElementById("end-turn")!.addEventListener("click", () => {
-  state = resolveTurn(state, new Map([[ME, queued], [RIVAL, []]])).state;
-  queued = [];
+byTestId("end-turn").addEventListener("click", () => {
+  session.endTurn();
+  hudMessage.textContent = "";
   render();
 });
 
-const title = new Text({ text: "Clanfall 0.0.0", style: { fill: 0xe8dcc0, fontSize: 14 } });
-title.anchor.set(0, 1);
-app.stage.addChild(title);
-const placeTitle = () => { title.x = 8; title.y = app.screen.height - 8; };
-app.renderer.on("resize", () => { placeTitle(); render(); });
-placeTitle();
+app.renderer.on("resize", render);
 render();
+
+if (import.meta.env.DEV || params.has("debug")) {
+  installDebugApi({
+    app,
+    layout,
+    getSession: () => session,
+    setSession: (s) => { session = s; hudMessage.textContent = ""; },
+    render,
+  });
+}
+// One frame after the first render, so screenshots and taps never hit an empty canvas.
+requestAnimationFrame(() => { document.body.dataset["ready"] = "1"; });
