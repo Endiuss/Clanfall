@@ -5,6 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+- Fix: The game always shows the version it is actually running; a dev server left running across a version bump showed the old version.
+  - Symptom: TODO
+  - Cause: TODO
+  - Change: TODO
+  - Test: TODO
+  - Risk: TODO
+
 ## [0.1.0] - 2026-12-03
 - Agent e2e testing. Playwright suite in `e2e/` on desktop (1280x720, mouse) and mobile (Pixel 7, touch): smoke, input, debug API, visual regression baselines, and a scripted 12-turn full-match playthrough on two seeds whose order log replays to the same hash in `tools/replay.ts`.
 - CDP diagnostics (`e2e/support/cdp.ts`, `e2e/perf.spec.ts`): console/page-error guard on every test, FPS, heap and DOM counters, network totals, 4x CPU + slow 4G throttling, Chrome traces in `reports/e2e/`.
