@@ -17,6 +17,8 @@
     "typecheck": "tsc -b packages/core apps/server apps/client tools e2e",
     "test": "vitest run",
     "test:watch": "vitest",
+    "wiki": "tsx tools/wiki.ts",
+    "wiki:check": "tsx tools/wiki.ts --check",
     "mutation": "stryker run",
     "e2e": "playwright test",
     "e2e:update-snapshots": "playwright test --project=desktop --project=mobile visual.spec.ts --update-snapshots",

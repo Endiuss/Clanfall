@@ -1,4 +1,4 @@
-import { RULES } from "./rules.js";
+import { claimCostFor } from "./catalog.js";
 import { ownedTiles } from "./economy.js";
 import { JOBS, type Clan, type Command, type CommandError, type MatchState, type PlayerId, type Result } from "./types.js";
 
@@ -38,5 +38,5 @@ export function applyCommand(state: MatchState, player: PlayerId, cmd: Command):
 }
 
 export function claimCost(state: MatchState, clan: Clan): number {
-  return ownedTiles(state, clan) * RULES.claimWoodPerOwnedTile;
+  return claimCostFor(ownedTiles(state, clan));
 }

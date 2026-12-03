@@ -1,12 +1,15 @@
 # Changelog
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.MINOR.PATCH` until launch
-(see `docs/PLAN.md` for the version model). Each MINOR is one shippable feature; tags are `vX.Y.Z` on `main`.
+(see `docs/PLAN.md` for the version model). Each MINOR is one shippable feature, each fix its own PATCH; tags are
+`vX.Y.Z` on `main`. Game changes only: the agent harness has its own changelog in `harness/CHANGELOG.md`.
 
 ## [Unreleased]
 
 ## [0.2.0] - 2026-12-03
-- Game wiki generated from a content catalog in core.
+- Game wiki: `packages/core/src/catalog.ts` names and describes every resource, job and biome (numbers read from `RULES`); `tools/wiki.ts` (`npm run wiki`, `npm run wiki:check`) generates `docs/wiki/` (index, resources, jobs, map, turns, rules); `tools/test/wiki.test.ts` fails when the wiki drifts or a link breaks.
+- `claimCost` now goes through `claimCostFor`, so the wiki's claim table and the game share one formula.
+- Plan: roadmap rewritten as 30 game feature versions (0.1.0 to 0.30.0) then 1.0.0, each with scope, tests, gates, wiki and asset deliverables; every bug fix is its own patch with a stated intent (fix template); harness work moved out of the game plan (see `harness/`). New `docs/design/GAMEPLAY.md` (Northgard-style target with original names, researched) and `docs/ASSETS.md` (art direction, asset list, pipeline, provenance).
 
 ## [0.1.1] - 2026-12-03
 - Fix: The game always shows the version it is actually running; a dev server left running across a version bump showed the old version.
