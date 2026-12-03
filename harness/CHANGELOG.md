@@ -5,6 +5,9 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+- Every game version has a dated intent (docs/versions/<version>/intent.md).
+
 ## [1.0.0] - 2026-12-03
 - Split the harness from the game. `harness/paths.txt` lists harness paths; `scripts/check-version.mjs` refuses branches that mix game and harness changes, keeps the game `VERSION` untouched on `harness/*` branches and requires a `harness/VERSION` bump and changelog section there.
 - `harness/VERSION`, this changelog, `harness/README.md` (agent team, branch/PR flow, testing strategy, local CI, moved out of `docs/PLAN.md`) and `harness/TOOLS.md` (agent tools and what the producer must provide).
