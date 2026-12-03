@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Start a feature: branch from up-to-date main, bump the MINOR version, stub the CHANGELOG entry.
+# Start a GAME feature: branch from up-to-date main, bump the game MINOR version, stub the CHANGELOG entry.
+# Game paths only (code, assets, wiki, game tests). Harness work uses tools/new-harness.sh; fixes use tools/new-fix.sh.
 # Usage: tools/new-feature.sh <slug> "<one-line changelog note>" [minor|patch]
 set -euo pipefail
 slug="${1:?slug required, e.g. raids}"; note="${2:?changelog note required}"; kind="${3:-minor}"
