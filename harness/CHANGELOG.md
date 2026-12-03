@@ -6,7 +6,10 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 ## [Unreleased]
 
 ## [1.1.0] - 2026-12-03
-- Every game version has a dated intent (docs/versions/<version>/intent.md).
+- No game version without an intent: every game version (feature or fix) has a dated `docs/versions/<version>/intent.md` with the full ticket, a Status line and an open-questions table for the producer.
+- Templates `harness/templates/intent-feature.md` and `intent-fix.md`; `scripts/new-intent.mjs` fills them; `tools/new-feature.sh` and `tools/new-fix.sh` create the intent in the start commit (an existing draft is kept).
+- `scripts/check-version.mjs` fails a game branch whose version has no intent with Version, Date and Status lines; `tools/pr-ready.sh` refuses unless the intent is `agreed` with no `OPEN` question.
+- AGENTS.md rule 3, `harness/README.md` (Intents) and the `ship-feature` skill (step 2b: ask the producer about gaps before coding).
 
 ## [1.0.0] - 2026-12-03
 - Split the harness from the game. `harness/paths.txt` lists harness paths; `scripts/check-version.mjs` refuses branches that mix game and harness changes, keeps the game `VERSION` untouched on `harness/*` branches and requires a `harness/VERSION` bump and changelog section there.

@@ -27,15 +27,18 @@ HTML5 + TypeScript, PixiJS v8 (Canvas/WebGL/WebGPU), Vite, Git/GitHub, TexturePa
    `tools/*.sh`, CI/MCP/review config, `AGENTS.md`, `CLAUDE.md`, `harness/`) is versioned on its own (`harness/VERSION`,
    `harness/CHANGELOG.md`, tags `harness-vX.Y.Z`) via `tools/new-harness.sh <slug> "<note>"` on a `harness/<slug>`
    branch. It never bumps the game `VERSION`. The version gate refuses a branch that mixes the two.
-3. **One game feature = one version.** Start with `tools/new-feature.sh <slug> "<note>"`. It bumps `VERSION` (0.MINOR.0), every `package.json`, and `CHANGELOG.md`. `npm run version:check` enforces this.
+3. **No version without an intent.** Each game version (feature or fix) has a dated `docs/versions/<version>/intent.md`
+   with the full ticket. Ask the producer about every gap in its logic and record the answers before coding
+   (`harness/README.md`, Intents). The version gate and `tools/pr-ready.sh` enforce it.
+4. **One game feature = one version.** Start with `tools/new-feature.sh <slug> "<note>"`. It bumps `VERSION` (0.MINOR.0), every `package.json`, and `CHANGELOG.md`. `npm run version:check` enforces this.
    **Every bug fix is its own PATCH version**: `tools/new-fix.sh <slug> "<intent>"`, then fill the fix template
    (Symptom, Cause, Change, Test, Risk) in `CHANGELOG.md`; `tools/pr-ready.sh` refuses while a TODO remains.
-4. **Tests first for rules.** Behavior tests + a property test for every invariant you add. Mutation score must stay at or above 80 (break threshold); aim for 90.
-5. **Local CI before GitHub.** `npm run ci:local` on every commit (pre-commit hook), `npm run ci:full` (adds Stryker and the Playwright e2e suite) before push (pre-push hook). Install hooks with `npm run hooks:install`.
-6. **PRs start as drafts.** CodeRabbit skips drafts. Flow: draft PR -> test locally -> `tools/pr-ready.sh` -> one CodeRabbit review -> fix -> human merges (squash) -> `tools/release.sh` tags `vX.Y.Z`.
-7. **Wiki never drifts.** Player-facing names and text live in `packages/core/src/catalog.ts`; after changing it or
+5. **Tests first for rules.** Behavior tests + a property test for every invariant you add. Mutation score must stay at or above 80 (break threshold); aim for 90.
+6. **Local CI before GitHub.** `npm run ci:local` on every commit (pre-commit hook), `npm run ci:full` (adds Stryker and the Playwright e2e suite) before push (pre-push hook). Install hooks with `npm run hooks:install`.
+7. **PRs start as drafts.** CodeRabbit skips drafts. Flow: draft PR -> test locally -> `tools/pr-ready.sh` -> one CodeRabbit review -> fix -> human merges (squash) -> `tools/release.sh` tags `vX.Y.Z`.
+8. **Wiki never drifts.** Player-facing names and text live in `packages/core/src/catalog.ts`; after changing it or
    `rules.ts`, run `npm run wiki`. A test fails when `docs/wiki/` is stale.
-8. **Stay in your lane.** Change files outside your role's paths only when the feature needs it, and say so in the PR.
+9. **Stay in your lane.** Change files outside your role's paths only when the feature needs it, and say so in the PR.
 
 ## Commands
 ```

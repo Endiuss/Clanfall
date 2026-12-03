@@ -31,6 +31,16 @@ harness paths, never both; a harness branch must leave `VERSION` alone and bump 
 branch must bump `VERSION` and leave `harness/VERSION` alone. If a game feature needs a harness change
 (a new skill, a new gate), land the harness branch first, then rebase the game branch.
 
+### Intents: no game version without one
+
+Every game version, feature or fix, has `docs/versions/<version>/intent.md` (a game file), created from
+`harness/templates/intent-feature.md` or `intent-fix.md` by `tools/new-feature.sh` / `tools/new-fix.sh`
+(`scripts/new-intent.mjs`; an existing draft is kept). It holds the full ticket, dated, with a Status line
+(draft -> questions-open -> agreed -> shipped). Before coding, the lead agent asks the producer about every
+gap in the logic, records each question in the intent's table (`OPEN` until answered) and the answers with
+their date. Gates: `scripts/check-version.mjs` fails a game branch whose version has no dated intent;
+`tools/pr-ready.sh` refuses unless the intent is `agreed` and has no `OPEN` question.
+
 ## 3. Agent tools and producer inputs
 
 See `harness/TOOLS.md`.

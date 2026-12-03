@@ -60,8 +60,19 @@ if (branch && branch !== "main" && !branch.startsWith("release/")) {
     } else if (gameFiles.length || version !== baseGame) {
       if (gt(parse(version), parse(baseGame)) <= 0) fail(`branch ${branch} must bump VERSION above main (${baseGame}); run npm run version:bump -- minor "what changed"`);
       if (!readFileSync("CHANGELOG.md", "utf8").includes(`## [${version}]`)) fail(`CHANGELOG.md has no "## [${version}]" section`);
+      checkIntent(version);
     }
   }
+}
+
+// There is no game version without an intent: docs/versions/<version>/intent.md, dated, naming its version.
+function checkIntent(v) {
+  const file = `docs/versions/${v}/intent.md`;
+  if (!existsSync(file)) fail(`${file} is missing: there is no version without an intent (scripts/new-intent.mjs creates it)`);
+  const text = readFileSync(file, "utf8");
+  if (!new RegExp(`^- Version: ${v.replaceAll(".", "\\.")}\\s*$`, "m").test(text)) fail(`${file} has no "- Version: ${v}" line`);
+  if (!/^- Date: \d{4}-\d{2}-\d{2}\s*$/m.test(text)) fail(`${file} has no "- Date: YYYY-MM-DD" line`);
+  if (!/^- Status: (draft|questions-open|agreed|shipped)\s*$/m.test(text)) fail(`${file} has no valid "- Status:" line`);
 }
 console.log(`version ${version} ok (harness ${harnessVersion})`);
 

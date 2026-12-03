@@ -10,6 +10,7 @@ version=$(node scripts/bump-version.mjs "$kind" "$note")
 branch="feat/v${version}-${slug}"
 [ "$kind" = patch ] && branch="fix/v${version}-${slug}"
 git switch -c "$branch"
-git add VERSION CHANGELOG.md package.json packages/*/package.json apps/*/package.json
+node scripts/new-intent.mjs "$version" "$([ "$kind" = patch ] && echo fix || echo feature)" "$slug" "$note"
+git add VERSION CHANGELOG.md "docs/versions/${version}/intent.md" package.json packages/*/package.json apps/*/package.json
 git commit -m "chore: start v${version} ${slug}" --no-verify
-echo "on $branch at v$version"
+echo "on $branch at v$version; complete docs/versions/${version}/intent.md and get the producer's answers to its open questions before coding"

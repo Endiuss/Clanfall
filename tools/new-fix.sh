@@ -20,6 +20,7 @@ if (at < 0) { console.error("new-fix: CHANGELOG entry not found"); process.exit(
 fs.writeFileSync("CHANGELOG.md", log.slice(0, at + line.length) + fields + log.slice(at + line.length));
 ' "$version" "$kind" "$intent"
 git switch -c "fix/v${version}-${slug}"
-git add VERSION CHANGELOG.md package.json packages/*/package.json apps/*/package.json
+node scripts/new-intent.mjs "$version" fix "$slug" "$intent"
+git add VERSION CHANGELOG.md "docs/versions/${version}/intent.md" package.json packages/*/package.json apps/*/package.json
 git commit -m "chore: start v${version} fix ${slug}" --no-verify
-echo "on fix/v${version}-${slug} at v${version}; fill the TODO fields in CHANGELOG.md, then write the failing test first"
+echo "on fix/v${version}-${slug} at v${version}; complete docs/versions/${version}/intent.md, ask the producer its open questions, fill the CHANGELOG TODO fields, then write the failing test first"
