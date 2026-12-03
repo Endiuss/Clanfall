@@ -5,6 +5,9 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+- Every game version updates the wiki or states why it has no wiki impact.
+
 ## [1.1.0] - 2026-12-03
 - No game version without an intent: every game version (feature or fix) has a dated `docs/versions/<version>/intent.md` with the full ticket, a Status line and an open-questions table for the producer.
 - Templates `harness/templates/intent-feature.md` and `intent-fix.md`; `scripts/new-intent.mjs` fills them; `tools/new-feature.sh` and `tools/new-fix.sh` create the intent in the start commit (an existing draft is kept).
