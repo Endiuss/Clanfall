@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-04
+- Battle simulator v1
+
 ## [0.4.0] - 2026-12-04
 - Structures, Kin and Silver: 8 Common structures with tags, buy from a build list, place, move, sell; Kin colonize hexes and staff camps; rounds pay Longhearth and structure income.
 - Core: `structures.ts` (catalog, tags, roles, prices from `RULES.economy`), `commands.ts` (`applyCommand`, `applyAll`, every refusal with a reason, `incomeOf`, `kinPrice`, `sellValue`); run state gains round, Silver, Insight, Kin and structures.
