@@ -1,6 +1,6 @@
 // Contract of `window.__game`, the debug API that e2e tests and agents use to drive and inspect the game.
 // Types only: the e2e project imports this file, so it must not pull in Pixi or the DOM.
-import type { RunState } from "@clanfall/core";
+import type { Command, CommandError, RunState } from "@clanfall/core";
 import type { RunLog } from "./session.ts";
 
 export type { RunLog };
@@ -8,13 +8,19 @@ export type { RunLog };
 /** What the inspect panel shows for one hex. Plain data, also returned by the debug API. */
 export interface InspectInfo {
   id: number;
+  /** Uid of the structure on this hex, or null. */
+  uid: number | null;
   title: string;
   type: string;
   feature: string;
   colonized: string;
   structure: string;
+  /** "kin / cap" for a structure that holds Kin, else "none". */
+  kin: string;
   coords: string;
   text: string;
+  /** Buttons the panel offers for this hex. */
+  actions: ("colonize" | "staff" | "unstaff" | "sell")[];
 }
 
 export interface DebugStats {
@@ -24,6 +30,8 @@ export interface DebugStats {
   frames: number;
   /** Hex views on the board. */
   boardChildren: number;
+  /** Structure tokens on the board. */
+  structureTokens: number;
   renderer: string;
 }
 
@@ -44,6 +52,8 @@ export interface ClanfallDebugApi {
   hash(): Promise<string>;
   /** The command log of this run, in `tools/replay.ts` format. */
   log(): RunLog;
+  /** Apply one command as the UI would (refusals show in the HUD). */
+  command(cmd: Command): { ok: true } | { ok: false; error: CommandError };
   /** Start a fresh run from a seed. */
   newRun(seed: number): void;
   /** Start a new run from `log.seed` and apply every command in it. Returns the final state hash. */

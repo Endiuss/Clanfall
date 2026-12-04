@@ -64,6 +64,30 @@ export class Game {
     await s.detach();
   }
 
+  /** Centre of a DOM element in page CSS px. */
+  async centerOf(testId: string): Promise<{ x: number; y: number }> {
+    await this.testId(testId).scrollIntoViewIfNeeded();
+    const b = await this.testId(testId).boundingBox();
+    if (!b) throw new Error(`${testId} is not visible`);
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  }
+
+  /** Drag a build card from the tray onto a hex: mouse on desktop, one finger on touch. Scrolls the tray to the card first, as a player would. */
+  async dragCardToHex(kind: string, hex: number): Promise<void> {
+    await this.drag(await this.centerOf(`card-${kind}`), await this.call("hexCenter", hex), 12);
+  }
+
+  /** Drag whatever stands on one hex to another hex, or to a page point (the sell zone). */
+  async dragHex(from: number, to: number | { x: number; y: number }): Promise<void> {
+    const start = await this.call("hexCenter", from);
+    await this.drag(start, typeof to === "number" ? await this.call("hexCenter", to) : to, 12);
+  }
+
+  async hud(): Promise<{ round: number; silver: number; insight: number; kin: number }> {
+    const n = async (id: string) => Number(await this.testId(id).textContent());
+    return { round: await n("hud-round"), silver: await n("hud-silver"), insight: await n("hud-insight"), kin: await n("hud-kin") };
+  }
+
   testId(id: string) {
     return this.page.getByTestId(id);
   }
@@ -80,7 +104,7 @@ export class Game {
     const info = await this.call("inspect");
     expect(info?.id).toBe(id);
     await expect(this.testId("inspect-panel")).toBeVisible();
-    for (const f of ["title", "type", "feature", "colonized", "structure", "coords", "text"] as const) {
+    for (const f of ["title", "type", "feature", "colonized", "structure", "kin", "coords", "text"] as const) {
       await expect(this.testId(`inspect-${f}`)).toHaveText(info![f]);
     }
   }

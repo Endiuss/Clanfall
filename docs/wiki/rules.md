@@ -2,13 +2,13 @@
 
 # Rules
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Rules](rules.md)
 
 Every balance number, straight from `packages/core/src/rules.ts`.
 
 | Rule | Value |
 | --- | --- |
-| `rulesVersion` | 3 |
+| `rulesVersion` | 4 |
 | `board.radius` | 4 |
 | `board.startRadius` | 1 |
 | `board.tileWeights.meadow` | 55 |
@@ -16,3 +16,17 @@ Every balance number, straight from `packages/core/src/rules.ts`.
 | `board.tileWeights.scree` | 15 |
 | `board.tileWeights.thicket` | 10 |
 | `board.featurePercent` | 5 |
+| `hearth.silver` | 10, 12, 14 |
+| `hearth.insight` | 4, 5, 6 |
+| `economy.price.common` | 3 |
+| `economy.price.uncommon` | 6 |
+| `economy.price.rare` | 10 |
+| `economy.price.epic` | 15 |
+| `economy.price.legendary` | 22 |
+| `economy.kinBase` | 3 |
+| `economy.kinStep` | 2 |
+| `economy.startKin` | 2 |
+| `economy.sellRefundPercent` | 50 |
+| `income.field` | 1 |
+| `income.woodshed` | 1 |
+| `income.quarry` | 2 |

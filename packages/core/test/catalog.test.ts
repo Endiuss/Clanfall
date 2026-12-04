@@ -26,3 +26,27 @@ describe("catalog", () => {
     expect(new Set(entries.map((e) => e.icon)).size).toBe(entries.length);
   });
 });
+
+describe("structure catalog", () => {
+  it("has 8 Commons, each keyed by its kind, with known tags, a role and a price from RULES", async () => {
+    const { STRUCTURES, STRUCTURE_KINDS, TAGS, RARITIES, priceOf } = await import("../src/index.js");
+    expect(STRUCTURE_KINDS).toHaveLength(8);
+    for (const k of STRUCTURE_KINDS) {
+      const s = STRUCTURES[k];
+      expect(s.kind).toBe(k);
+      expect(RARITIES).toContain(s.rarity);
+      expect(s.tags.length).toBeGreaterThan(0);
+      for (const t of s.tags) expect(TAGS).toContain(t);
+      expect(priceOf(k)).toBe(RULES.economy.price[s.rarity]);
+      expect(s.icon).toBe(`structure.${k}`);
+      expect(s.text.length).toBeGreaterThan(20);
+      if (s.role === "camp") expect([s.kinCap, s.tags.includes("unit")]).toEqual([3, true]);
+    }
+    expect(new Set(STRUCTURE_KINDS.map((k) => STRUCTURES[k].name)).size).toBe(8);
+    expect(priceOf("field")).toBe(3);
+    expect(STRUCTURES.quarry.kinCap).toBe(2);
+    expect(STRUCTURES.field.kinCap).toBe(0);
+    expect(TAGS).toHaveLength(17);
+    expect(RARITIES).toEqual(["common", "uncommon", "rare", "epic", "legendary"]);
+  });
+});

@@ -2,8 +2,20 @@ import { generateBoard } from "./board.js";
 import { RULES } from "./rules.js";
 import type { RunState } from "./types.js";
 
-/** A new run from a seed. Everything random in a run derives from this seed. */
+/** A new run from a seed. Everything random in a run derives from this seed. Round 1 income is already paid. */
 export function createRun(seed: number): RunState {
   const s = seed | 0;
-  return { rulesVersion: RULES.rulesVersion, seed: s, board: generateBoard(s) };
+  return {
+    rulesVersion: RULES.rulesVersion,
+    seed: s,
+    board: generateBoard(s),
+    round: 1,
+    silver: RULES.hearth.silver[0],
+    insight: RULES.hearth.insight[0],
+    hearthLevel: 1,
+    kinFree: RULES.economy.startKin,
+    kinBought: 0,
+    structures: [],
+    nextUid: 1,
+  };
 }

@@ -1,34 +1,50 @@
 import type { InspectInfo } from "./debug-api.ts";
-import { FEATURE_INFO, LONGHEARTH_INFO, TILE_INFO, type Board } from "@clanfall/core";
+import { FEATURE_INFO, LONGHEARTH_INFO, STRUCTURES, TILE_INFO, boardNeighbors, structureAt, type RunState } from "@clanfall/core";
 
-export function inspectInfo(board: Board, id: number): InspectInfo | null {
+/** What can be done on this hex right now, ignoring cost (the command refuses with a reason if it cannot be paid). */
+export function inspectInfo(state: RunState, id: number): InspectInfo | null {
+  const board = state.board;
   const t = board.tiles[id];
   if (!t) return null;
   const hearth = id === board.hearth;
   const type = TILE_INFO[t.type];
   const feature = t.feature ? FEATURE_INFO[t.feature] : null;
+  const s = structureAt(state, id);
+  const info = s ? STRUCTURES[s.kind] : null;
+  const frontier = !t.colonized && !t.feature && boardNeighbors(board, id).some((n) => board.tiles[n]?.colonized);
   return {
     id,
-    title: hearth ? LONGHEARTH_INFO.name : feature ? feature.name : `${type.name} hex`,
+    uid: s?.uid ?? null,
+    title: hearth ? LONGHEARTH_INFO.name : info ? info.name : feature ? feature.name : `${type.name} hex`,
     type: type.name,
     feature: feature?.name ?? "none",
     colonized: t.colonized ? "colonized" : "uncolonized",
-    structure: hearth ? LONGHEARTH_INFO.name : "nothing",
+    structure: hearth ? LONGHEARTH_INFO.name : info ? info.name : "nothing",
+    kin: s && info && info.kinCap > 0 ? `${s.kin} / ${info.kinCap}` : "none",
     coords: `${t.q}, ${t.r}`,
-    text: hearth ? LONGHEARTH_INFO.summary : feature ? feature.summary : type.summary,
+    text: hearth ? LONGHEARTH_INFO.summary : info ? info.text : feature ? feature.summary : type.summary,
+    actions: [
+      ...(frontier ? (["colonize"] as const) : []),
+      ...(s && info && info.kinCap > 0 ? (["staff", "unstaff"] as const) : []),
+      ...(s ? (["sell"] as const) : []),
+    ],
   };
 }
 
-const FIELDS = ["title", "type", "feature", "colonized", "structure", "coords", "text"] as const;
+const FIELDS = ["title", "type", "feature", "colonized", "structure", "kin", "coords", "text"] as const;
+const ACTIONS = ["colonize", "staff", "unstaff", "sell"] as const;
+export type InspectAction = (typeof ACTIONS)[number];
 
 export class InspectPanel {
-  constructor(private readonly root: HTMLElement, onClose: () => void) {
+  constructor(private readonly root: HTMLElement, onClose: () => void, onAction: (a: InspectAction) => void) {
     root.querySelector<HTMLButtonElement>("[data-testid=inspect-close]")!.addEventListener("click", onClose);
+    for (const a of ACTIONS) root.querySelector<HTMLButtonElement>(`[data-testid=action-${a}]`)!.addEventListener("click", () => onAction(a));
   }
 
   show(info: InspectInfo | null): void {
     this.root.hidden = info === null;
     if (!info) return;
     for (const f of FIELDS) this.root.querySelector(`[data-testid=inspect-${f}]`)!.textContent = info[f];
+    for (const a of ACTIONS) this.root.querySelector<HTMLButtonElement>(`[data-testid=action-${a}]`)!.hidden = !info.actions.includes(a);
   }
 }

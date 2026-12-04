@@ -21,10 +21,10 @@ export class CameraControl {
     this.apply();
   }
 
-  /** Centre the box (world units) in the screen area below `top`, at the zoom that fits it, at most `maxZoom`. */
-  fit(box: { x: number; y: number; width: number; height: number }, top: number, maxZoom: number): void {
+  /** Centre the box (world units) in the screen area between `top` and `bottom` px from the edges, at the zoom that fits it, at most `maxZoom`. */
+  fit(box: { x: number; y: number; width: number; height: number }, top: number, maxZoom: number, bottom = 0): void {
     const s = this.screen();
-    const h = Math.max(1, s.height - top);
+    const h = Math.max(1, s.height - top - bottom);
     const zoom = clampZoom(Math.min(maxZoom, (s.width * 0.94) / box.width, (h * 0.94) / box.height));
     this.cam.zoom = zoom;
     this.cam.x = s.width / 2 - (box.x + box.width / 2) * zoom;
@@ -67,15 +67,22 @@ export class CameraControl {
   }
 }
 
-/** Mouse and touch on the canvas: drag pans, wheel and pinch zoom, a short press without moving is a tap. */
-export function attachPointerInput(
-  el: HTMLElement,
-  camera: CameraControl,
-  onTap: (sx: number, sy: number) => void,
-): void {
+export interface PointerHandlers {
+  /** A short press that did not move. Canvas-relative CSS px. */
+  tap(sx: number, sy: number): void;
+  /** A one-finger drag began at (sx, sy). Return true to own it (move a structure); false lets it pan. */
+  dragStart?(sx: number, sy: number): boolean;
+  dragMove?(sx: number, sy: number, clientX: number, clientY: number): void;
+  dragEnd?(sx: number, sy: number, clientX: number, clientY: number): void;
+}
+
+/** Mouse and touch on the canvas: drag pans (or moves what dragStart claims), wheel and pinch zoom, a still press taps. */
+export function attachPointerInput(el: HTMLElement, camera: CameraControl, h: PointerHandlers): void {
   const pointers = new Map<number, { x: number; y: number }>();
   let moved = 0;
   let pinch = 0;
+  let start = { x: 0, y: 0 };
+  let mode: "none" | "pan" | "drag" = "none";
   const local = (e: PointerEvent | WheelEvent) => {
     const r = el.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -88,8 +95,13 @@ export function attachPointerInput(
   el.addEventListener("pointerdown", (e) => {
     el.setPointerCapture?.(e.pointerId);
     pointers.set(e.pointerId, local(e));
-    if (pointers.size === 1) moved = 0;
-    if (pointers.size === 2) { pinch = spread(); moved = Infinity; }
+    if (pointers.size === 1) { moved = 0; mode = "none"; start = local(e); }
+    if (pointers.size === 2) {
+      pinch = spread();
+      moved = Infinity;
+      if (mode === "drag") h.dragEnd?.(-1, -1, -1, -1);
+      mode = "pan";
+    }
   });
   el.addEventListener("pointermove", (e) => {
     const prev = pointers.get(e.pointerId);
@@ -98,7 +110,10 @@ export function attachPointerInput(
     pointers.set(e.pointerId, p);
     if (pointers.size === 1) {
       moved += Math.hypot(p.x - prev.x, p.y - prev.y);
-      if (moved > 6) camera.panBy(p.x - prev.x, p.y - prev.y);
+      if (moved <= 6) return;
+      if (mode === "none") mode = h.dragStart?.(start.x, start.y) ? "drag" : "pan";
+      if (mode === "drag") h.dragMove?.(p.x, p.y, e.clientX, e.clientY);
+      else camera.panBy(p.x - prev.x, p.y - prev.y);
     } else if (pointers.size === 2) {
       const d = spread();
       const [a, b] = [...pointers.values()];
@@ -110,7 +125,11 @@ export function attachPointerInput(
     if (!pointers.has(e.pointerId)) return;
     const p = local(e);
     pointers.delete(e.pointerId);
-    if (pointers.size === 0 && moved <= 6 && e.type === "pointerup") onTap(p.x, p.y);
+    if (pointers.size === 0) {
+      if (mode === "drag") h.dragEnd?.(p.x, p.y, e.type === "pointerup" ? e.clientX : -1, e.type === "pointerup" ? e.clientY : -1);
+      else if (moved <= 6 && e.type === "pointerup") h.tap(p.x, p.y);
+      mode = "none";
+    }
     if (pointers.size < 2) pinch = 0;
   };
   el.addEventListener("pointerup", end);

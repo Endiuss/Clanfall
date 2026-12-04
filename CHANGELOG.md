@@ -8,6 +8,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [0.4.0] - 2026-12-04
 - Structures, Kin and Silver: 8 Common structures with tags, buy from a build list, place, move, sell; Kin colonize hexes and staff camps; rounds pay Longhearth and structure income.
+- Core: `structures.ts` (catalog, tags, roles, prices from `RULES.economy`), `commands.ts` (`applyCommand`, `applyAll`, every refusal with a reason, `incomeOf`, `kinPrice`, `sellValue`); run state gains round, Silver, Insight, Kin and structures.
+- Client: HUD (round, Silver, Insight, Kin, Buy Kin, Next round), build tray (drag a card onto a hex or tap card then hex), drag a structure to move it or onto the sell zone, inspect actions (colonize, add or remove Kin, sell), refusal reasons in the HUD; `window.__game.command`.
+- Wiki: structures (one page each), Kin, currencies and rounds pages.
+- Tests: command table and invariant properties; e2e build loop on desktop and touch, 6-structure settlement playthrough replayed in Node, new visual baseline.
 
 ## [0.3.0] - 2026-12-04
 - Settlement board: private hex board from the seed (radius 4, tile types, Grove and Crag, 7 colonized start hexes around the Longhearth), pan, zoom and inspect; the prototype jobs economy is retired.

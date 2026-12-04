@@ -1,1 +1,41 @@
-{ "seed": 4242, "commands": [] }
+{
+ "seed": 4242,
+ "commands": [
+  {
+   "type": "buy",
+   "kind": "spear-camp",
+   "tile": 21
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "buy",
+   "kind": "field",
+   "tile": 22
+  },
+  {
+   "type": "nextRound"
+  },
+  {
+   "type": "buyKin"
+  },
+  {
+   "type": "colonize",
+   "tile": 13
+  },
+  {
+   "type": "move",
+   "uid": 2,
+   "tile": 13
+  },
+  {
+   "type": "sell",
+   "uid": 1
+  },
+  {
+   "type": "nextRound"
+  }
+ ]
+}

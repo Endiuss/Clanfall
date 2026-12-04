@@ -24,11 +24,34 @@ export interface Board {
   readonly hearth: number;
 }
 
+import type { StructureKind } from "./structures.js";
+
+/** A structure standing on the board. `uid` is unique within the run. */
+export interface Structure {
+  readonly uid: number;
+  readonly kind: StructureKind;
+  readonly tile: number;
+  /** 1 to 3; copies merge into levels from 0.7.0. */
+  readonly level: number;
+  /** Kin staffing or working it. */
+  readonly kin: number;
+}
+
 /** One player's run. Grows with every version; always replayable from `seed` and the command log. */
 export interface RunState {
   readonly rulesVersion: number;
   readonly seed: number;
   readonly board: Board;
+  readonly round: number;
+  readonly silver: number;
+  readonly insight: number;
+  readonly hearthLevel: number;
+  /** Kin not staffing or working anything. */
+  readonly kinFree: number;
+  /** Kin bought this run (sets the next Kin price). */
+  readonly kinBought: number;
+  readonly structures: readonly Structure[];
+  readonly nextUid: number;
 }
 
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };

@@ -2,16 +2,16 @@
 
 # Board
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Rules](rules.md)
 
 Every run gives you a private hex board of radius 4 (61 hexes), generated from the run seed: the same seed always gives the same board.
 
 - The **Longhearth** stands on the centre hex. The great hall at the centre of every settlement. It never moves and cannot be sold.
-- The Longhearth and every hex within 1 of it start **colonized** (bright border): structures can only stand on colonized hexes. The rest of the board is uncolonized (dimmed).
+- The Longhearth and every hex within 1 of it start **colonized** (bright border): structures can only stand on colonized hexes. The rest of the board is uncolonized (dimmed); spend a [Kin](kin.md) to colonize more.
 - The six hexes around the Longhearth always include at least one Loam, Scree or Thicket hex.
 - **Terrain features** (Grove, Crag) appear only outside the start area.
 - The top edge of the board is the **front**: in battle it faces the enemy.
 
 ## Controls
 
-Drag to pan, scroll or pinch to zoom, tap a hex to inspect it.
+Drag to pan, scroll or pinch to zoom, tap a hex to inspect it. Drag a structure card onto a hex to build (or tap the card, then the hex), drag a structure to move it, or drop it on the sell zone.

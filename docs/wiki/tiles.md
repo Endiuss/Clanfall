@@ -2,7 +2,7 @@
 
 # Tiles
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Rules](rules.md)
 
 Each hex outside the start area has a 5% chance to hold a terrain feature; otherwise its tile type is rolled with these chances.
 

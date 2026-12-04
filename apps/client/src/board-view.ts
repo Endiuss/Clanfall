@@ -1,5 +1,5 @@
 import { Container, Graphics, Text } from "pixi.js";
-import type { Board, BoardTile, Feature, TileType } from "@clanfall/core";
+import { STRUCTURES, type Board, type BoardTile, type Feature, type Structure, type StructureKind, type TileType } from "@clanfall/core";
 
 /** Hex circumradius in world units. Pointy-top: width sqrt(3)*S, row pitch 1.5*S. */
 export const HEX = 40;
@@ -9,6 +9,13 @@ export const ZOOM_MAX = 3;
 
 export const TILE_COLOR: Record<TileType, number> = { meadow: 0x8fae5b, loam: 0x6b4f3a, scree: 0x8f8c84, thicket: 0x3c6b3a };
 const FEATURE_COLOR: Record<Feature, number> = { grove: 0x1f4a2a, crag: 0x5d5a55 };
+const ROLE_COLOR = { camp: 0xe07b39, tower: 0xb5483b, support: 0x4f7aa8 } as const;
+
+/** Two-letter marks on structure tokens until painted art exists (0.24.0). */
+export const STRUCTURE_MARK: Record<StructureKind, string> = {
+  "spear-camp": "SP", "sling-camp": "SL", "shieldwall-camp": "SW", "herb-hut": "HH",
+  field: "FI", woodshed: "WS", quarry: "QU", "watch-fire": "WF",
+};
 
 export function hexToWorld(q: number, r: number): { x: number; y: number } {
   return { x: HEX * SQRT3 * (q + r / 2), y: HEX * 1.5 * r };
@@ -45,22 +52,53 @@ export interface Camera {
   zoom: number;
 }
 
+/** One structure token: a disc in its role colour, a two-letter mark, Kin pips and level pips. */
+class Token extends Container {
+  private readonly disc = new Graphics();
+  private readonly mark = new Text({ text: "", style: { fill: 0x10141a, fontSize: 15, fontFamily: "system-ui", fontWeight: "700" } });
+
+  constructor() {
+    super();
+    this.mark.anchor.set(0.5);
+    this.mark.position.set(0, -2);
+    this.addChild(this.disc, this.mark);
+  }
+
+  draw(s: Pick<Structure, "kind" | "kin" | "level">, ghost = false): void {
+    const info = STRUCTURES[s.kind];
+    this.disc.clear().circle(0, 0, 22).fill({ color: ROLE_COLOR[info.role], alpha: ghost ? 0.6 : 1 }).stroke({ width: 2, color: 0x10141a });
+    for (let i = 0; i < info.kinCap; i++) {
+      const x = (i - (info.kinCap - 1) / 2) * 9;
+      this.disc.circle(x, 14, 3.2).fill(i < s.kin ? 0xf2e6c8 : 0x2b2f36);
+    }
+    for (let i = 0; i < s.level; i++) this.disc.poly([-14 + i * 9, -17, -10 + i * 9, -23, -6 + i * 9, -17]).fill(0xf2c14e);
+    this.mark.text = STRUCTURE_MARK[s.kind];
+  }
+}
+
 /** The settlement board: one Graphics per hex, created once and redrawn in place, inside a pannable, zoomable world. */
 export class BoardView {
   readonly world = new Container();
   readonly tileLayer = new Container();
+  readonly structureLayer = new Container();
   private readonly overlay = new Graphics();
   private readonly front = new Container();
+  private readonly ghost = new Token();
   private tileViews: Graphics[] = [];
+  private tokens = new Map<number, Token>();
   private board: Board | null = null;
   selected: number | null = null;
+  /** Uid of the structure being dragged: its token follows the pointer instead of its hex. */
+  dragging: number | null = null;
 
   constructor() {
     this.tileLayer.label = "tiles";
-    this.world.addChild(this.front, this.tileLayer, this.overlay);
+    this.structureLayer.label = "structures";
+    this.ghost.visible = false;
+    this.world.addChild(this.front, this.tileLayer, this.overlay, this.structureLayer, this.ghost);
   }
 
-  setBoard(board: Board): void {
+  setBoard(board: Board, structures: readonly Structure[]): void {
     if (!this.board || this.board.tiles.length !== board.tiles.length) {
       this.tileLayer.removeChildren().forEach((c) => c.destroy());
       this.tileViews = board.tiles.map((t) => {
@@ -72,7 +110,39 @@ export class BoardView {
     }
     this.board = board;
     board.tiles.forEach((t) => this.drawTile(this.tileViews[t.id]!, t, t.id === board.hearth));
+    this.drawStructures(structures);
     this.drawOverlay();
+  }
+
+  private drawStructures(structures: readonly Structure[]): void {
+    const live = new Set(structures.map((s) => s.uid));
+    for (const [uid, tok] of this.tokens) {
+      if (!live.has(uid)) {
+        tok.destroy({ children: true });
+        this.tokens.delete(uid);
+      }
+    }
+    for (const s of structures) {
+      let tok = this.tokens.get(s.uid);
+      if (!tok) {
+        tok = this.structureLayer.addChild(new Token());
+        tok.label = `structure-${s.uid}`;
+        this.tokens.set(s.uid, tok);
+      }
+      tok.draw(s);
+      const t = this.board!.tiles[s.tile]!;
+      const p = hexToWorld(t.q, t.r);
+      tok.position.set(p.x, p.y);
+      tok.alpha = this.dragging === s.uid ? 0.35 : 1;
+    }
+  }
+
+  /** Show a structure following the pointer (world units), or hide it with null. */
+  showGhost(s: Pick<Structure, "kind" | "kin" | "level"> | null, x = 0, y = 0): void {
+    this.ghost.visible = s !== null;
+    if (!s) return;
+    this.ghost.draw(s, true);
+    this.ghost.position.set(x, y);
   }
 
   private drawFront(board: Board): void {

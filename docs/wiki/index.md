@@ -2,7 +2,7 @@
 
 # Clanfall wiki
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Rules](rules.md)
 
 Clanfall is a roguelike settlement auto-battler. In one run you grow a small hex settlement round by round, buy structures, draw omens from patron spirits, and watch your settlement fight other players' settlements automatically. Opponents are ghosts: saved snapshots of other runs at the same stage.
 
@@ -10,6 +10,9 @@ This wiki is generated from the game's own data, so every number here is the num
 
 - [Board](board.md): your settlement board, colonized hexes and the front
 - [Tiles](tiles.md): tile types and terrain features
+- [Structures](structures.md): everything you can build, one page each
+- [Kin](kin.md) and [currencies](currencies.md): your workers, Silver and Insight
+- [Rounds](round.md): what happens each round
 - [Rules](rules.md): every balance number in one table
 
 Version history: [CHANGELOG](../../CHANGELOG.md). Design target: [gameplay design](../design/GAMEPLAY.md).

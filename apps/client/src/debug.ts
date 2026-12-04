@@ -1,5 +1,5 @@
 import type { Application } from "pixi.js";
-import type { RunState } from "@clanfall/core";
+import type { Command, CommandError, RunState } from "@clanfall/core";
 import { hexToWorld, type BoardView } from "./board-view.ts";
 import type { CameraControl } from "./camera.ts";
 import type { ClanfallDebugApi } from "./debug-api.ts";
@@ -14,6 +14,7 @@ export interface DebugHost {
   setSession(s: Session): void;
   select(id: number | null): void;
   fit(): void;
+  apply(cmd: Command): { ok: true } | { ok: false; error: CommandError };
 }
 
 const copy = <T>(v: T): T => structuredClone(v);
@@ -37,8 +38,9 @@ export function installDebugApi(host: DebugHost): ClanfallDebugApi {
     hash: () => sha256(s().state),
     log: () => copy(s().log),
     newRun(seed) { host.setSession(new Session(seed)); },
+    command: (cmd) => host.apply(cmd),
     async replay(log) {
-      const session = new Session(log.seed);
+      const session = Session.fromLog(log);
       host.setSession(session);
       return sha256(session.state);
     },
@@ -52,7 +54,7 @@ export function installDebugApi(host: DebugHost): ClanfallDebugApi {
     },
     select: (id) => host.select(id),
     selected: () => host.view.selected,
-    inspect: () => (host.view.selected === null ? null : inspectInfo(s().state.board, host.view.selected)),
+    inspect: () => (host.view.selected === null ? null : inspectInfo(s().state, host.view.selected)),
     camera: () => ({ ...host.camera.cam }),
     setCamera: (c) => host.camera.set(c),
     fit: () => host.fit(),
@@ -60,6 +62,7 @@ export function installDebugApi(host: DebugHost): ClanfallDebugApi {
       fps: Math.round(host.app.ticker.FPS),
       frames,
       boardChildren: host.view.tileLayer.children.length,
+      structureTokens: host.view.structureLayer.children.length,
       renderer: host.app.renderer.name,
     }),
   };
