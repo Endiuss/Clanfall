@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-04
+- complete run against bots
+
 ## [0.7.0] - 2026-12-04
 - Shop: each round offers 4 random structures by rarity odds; reroll (1, 2, 4, 8, 12 Silver, resets each round), lock the offers for one round, and buy a copy of something you own to merge it to level 2 and 3 (income, sell value and unit strength x level).
 - Six Uncommon structures (6 Silver): Mead Hall, Smithy, Market Square, Hunting Blind, Boar Run (2 Boars, no Kin) and Rune Stone, with their incomes; their combat auras arrive with the effect language (0.9.0).
