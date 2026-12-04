@@ -24,14 +24,29 @@ function remoteUrl() {
 }
 function token() {
   if (process.env.GH_TOKEN || process.env.GITHUB_TOKEN) return process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
-  const out = execFileSync("git", ["credential", "fill"], { input: "protocol=https\nhost=github.com\n\n", encoding: "utf8" });
+  let out = "";
+  try {
+    // No terminal prompt, and a bound on helpers that open their own dialog.
+    out = execFileSync("git", ["credential", "fill"], {
+      input: "protocol=https\nhost=github.com\n\n", encoding: "utf8", timeout: 15000,
+      stdio: ["pipe", "pipe", "ignore"], env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+    });
+  } catch { /* no usable credential: reported below */ }
   const t = out.match(/^password=(.+)$/m)?.[1];
   if (!t) throw new Error("no GitHub credential: set GH_TOKEN or sign in to GitHub once with git");
   return t;
 }
-const { url } = remoteUrl();
-const [, owner, repo] = url.match(/github\.com[/:]([^/]+)\/(.+?)(?:\.git)?$/);
-const auth = token();
+let owner, repo, auth;
+try {
+  const { url } = remoteUrl();
+  const parsed = url.match(/github\.com[/:]([^/]+)\/(.+?)(?:\.git)?$/);
+  if (!parsed) throw new Error(`cannot read owner/repo from the remote URL ${url}`);
+  [, owner, repo] = parsed;
+  auth = token();
+} catch (e) {
+  console.error(`github-pr: ${e.message}`);
+  process.exit(1);
+}
 async function api(method, path, body) {
   const res = await fetch(`https://api.github.com${path}`, {
     method,
@@ -61,7 +76,7 @@ try {
     console.log(pr.html_url);
   } else if (cmd === "ready") {
     const pr = await currentPr();
-    await api("POST", "/graphql", { query: `mutation { markPullRequestReadyForReview(input: {pullRequestId: "${pr.node_id}"}) { pullRequest { isDraft } } }` });
+    await api("POST", "/graphql", { query: "mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { pullRequest { isDraft } } }", variables: { id: pr.node_id } });
     console.log(`ready for review: ${pr.html_url}`);
   } else if (cmd === "view") {
     const pr = await currentPr();

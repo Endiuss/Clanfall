@@ -5,11 +5,13 @@
 // - a game change bumps VERSION above main and has a "## [x.y.z]" section in CHANGELOG.md;
 // - a harness change leaves VERSION alone, bumps harness/VERSION above main and documents it in harness/CHANGELOG.md.
 // Base: main or the release/* branch the current branch stacks on (findBase), local or remote.
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { isHarnessPath, loadHarnessPatterns } from "./harness-paths.mjs";
 
 const sh = (c) => execSync(c, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+// Ref names go to git as arguments, never through a shell (a branch name may hold $, ( or ;).
+const git = (...args) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 const parse = (v) => v.trim().split(".").map(Number);
 const gt = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 const semver = /^\d+\.\d+\.\d+$/;
@@ -29,10 +31,10 @@ try { branch = sh("git rev-parse --abbrev-ref HEAD"); } catch { /* not a repo */
 if (branch && branch !== "main" && !branch.startsWith("release/")) {
   const baseRef = findBase(branch);
   if (baseRef) {
-    const show = (file, fallback) => { try { return sh(`git show ${baseRef}:${file}`); } catch { return fallback; } };
+    const show = (file, fallback) => { try { return git("show", `${baseRef}:${file}`); } catch { return fallback; } };
     const baseGame = show("VERSION", "0.0.0").trim();
     const baseHarness = show("harness/VERSION", "0.0.0").trim();
-    const mergeBase = sh(`git merge-base ${baseRef} HEAD`);
+    const mergeBase = git("merge-base", baseRef, "HEAD");
     const changed = [...new Set([
       ...sh(`git diff --name-only ${mergeBase}`).split("\n"),
       ...sh("git ls-files --others --exclude-standard").split("\n"),
@@ -108,10 +110,10 @@ function findBase(current) {
   let best = null;
   for (const ref of refs.sort((a, b) => Number(!a.endsWith("main")) - Number(!b.endsWith("main")))) {
     let mb;
-    try { mb = sh(`git merge-base ${ref} HEAD`); } catch { continue; }
+    try { mb = git("merge-base", ref, "HEAD"); } catch { continue; }
     if (!best) { best = { ref, mb }; continue; }
     if (mb === best.mb) continue;
-    try { sh(`git merge-base --is-ancestor ${best.mb} ${mb}`); best = { ref, mb }; } catch { /* not newer */ }
+    try { git("merge-base", "--is-ancestor", best.mb, mb); best = { ref, mb }; } catch { /* not newer */ }
   }
   return best?.ref ?? null;
 }

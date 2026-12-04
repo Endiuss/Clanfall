@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { checkToolUse, normalizePath, rootStatus, sessionContext } from "../../.claude/hooks/rules.mjs";
+import { checkToolUse, normalizePath, rootStatus, sessionContext, writeAllowed } from "../../.claude/hooks/rules.mjs";
 
 test("normalizePath folds Windows, Git Bash and WSL spellings", () => {
   for (const p of ["D:\\Clanfall", "d:/Clanfall/", "/d/Clanfall", "/mnt/d/Clanfall"]) assert.equal(normalizePath(p), "d:/clanfall");
@@ -27,12 +27,25 @@ test("guard denies forbidden folders in any path-taking tool", () => {
 });
 
 test("guard denies pushing to main and merging", () => {
-  for (const command of ["git push origin main", "git push github HEAD:main", "git push -f origin +main", "git push --all", "gh pr merge 3 --squash", "node scripts/github-pr.mjs merge 3", "curl -X PUT https://api.github.com/repos/a/b/pulls/1/merge"]) {
+  for (const command of ["git push origin main", "git push github HEAD:main", "git push origin HEAD:refs/heads/main", "git push origin refs/heads/main", "git push -f origin +main", "git push --all", "gh pr merge 3 --squash", "node scripts/github-pr.mjs merge 3", "curl -X PUT https://api.github.com/repos/a/b/pulls/1/merge"]) {
     assert.equal(checkToolUse("Bash", { command }).decision, "deny", command);
   }
   for (const command of ["git push -u github harness/claude-setup", "git push origin feat/v0.10.0-main-menu", "git log main..HEAD"]) {
     assert.equal(checkToolUse("Bash", { command }).decision, "allow", command);
   }
+});
+
+test("file writes stay inside the checkout, its lanes, or the allowed extra dirs", () => {
+  const ctx = { cwd: "D:\\Clanfall", root: "D:\\Clanfall", extraDirs: ["C:\\Users\\me\\AppData\\Local\\Temp"] };
+  for (const file_path of ["D:\\Clanfall\\apps\\a.ts", "apps/b.ts", "/d/Clanfall/.claude/worktrees/x/c.ts", "C:/Users/me/AppData/Local/Temp/s/n.md"]) {
+    assert.equal(checkToolUse("Write", { file_path }, ctx).decision, "allow", file_path);
+  }
+  for (const file_path of ["D:/Scratch/probe.txt", "../Clanfall2/x.ts", "D:\\Clanfall\\..\\Other\\y.ts", "D:/Clanfallx/z.ts"]) {
+    assert.equal(checkToolUse("Edit", { file_path }, ctx).decision, "deny", file_path);
+  }
+  assert.equal(checkToolUse("NotebookEdit", { notebook_path: "E:/n.ipynb" }, ctx).decision, "deny");
+  assert.equal(checkToolUse("Read", { file_path: "E:/docs/readme.md" }, ctx).decision, "allow");
+  assert.equal(writeAllowed("x.ts", { cwd: "/d/Clanfall/.claude/worktrees/lane", root: "D:\\Clanfall" }), true);
 });
 
 test("guard sends lane removal through tools/lane.sh", () => {

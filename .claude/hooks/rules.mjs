@@ -1,5 +1,6 @@
 // Rules shared by the Claude Code hooks (.claude/settings.json) and scripts/check-harness.mjs.
 // Pure functions only, so scripts/test/hooks.test.mjs can test them with node --test.
+import { posix } from "node:path";
 
 // Every Clanfall session, subagent and script works in this folder (or a lane worktree inside it).
 // Another machine (CI, a cloud session) sets CLANFALL_ROOT to its own checkout.
@@ -31,7 +32,18 @@ export function rootStatus(dir, expected = EXPECTED_ROOT) {
   return { ok: false, lane: null };
 }
 
+/** Is p (absolute, or relative to cwd) inside the Clanfall root, a lane inside it, or one of extraDirs? */
+export function writeAllowed(p, { cwd = EXPECTED_ROOT, root = EXPECTED_ROOT, extraDirs = [] } = {}) {
+  let s = normalizePath(p);
+  if (!/^[a-z]:\//.test(s)) s = `${normalizePath(cwd)}/${s}`;
+  const drive = s.slice(0, 2);
+  s = drive + posix.normalize(s.slice(2)).replace(/\/+$/, "");
+  const inside = (dir) => { const d = normalizePath(dir); return s === d || s.startsWith(`${d}/`); };
+  return inside(root) || extraDirs.some(inside);
+}
+
 const deny = (reason) => ({ decision: "deny", reason });
+export const WRITE_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
 
 // Delegated work goes only to the role subagents in .claude/agents/ (scripts/check-harness.mjs keeps this list equal
 // to that folder). Read-only helpers may still search, plan or fetch docs: they cannot edit anything.
@@ -55,7 +67,7 @@ export function checkAgentUse(input = {}) {
  * Decides a tool call before it runs. Returns { decision: "allow" } or { decision: "deny", reason }.
  * Covers what the harness never lets an agent do, whatever its permission mode.
  */
-export function checkToolUse(toolName, input = {}) {
+export function checkToolUse(toolName, input = {}, ctx = {}) {
   const texts = ["command", "file_path", "path", "notebook_path"]
     .map((k) => input[k])
     .filter((v) => typeof v === "string");
@@ -70,11 +82,18 @@ export function checkToolUse(toolName, input = {}) {
   if (toolName === "Workflow") {
     return deny("Multi-agent workflows are off in Clanfall: their agents would bypass the role agents. Delegate each piece with the Agent tool to its role agent in .claude/agents/.");
   }
+  if (WRITE_TOOLS.includes(toolName)) {
+    const target = input.file_path ?? input.notebook_path;
+    if (typeof target === "string" && !writeAllowed(target, ctx)) {
+      return deny(`${toolName} outside the Clanfall checkout: ${target}. Write only inside ${ctx.root ?? EXPECTED_ROOT} (or a lane worktree in it); scratch files go in the session's temp directory.`);
+    }
+    return { decision: "allow" };
+  }
   if (toolName !== "Bash" && toolName !== "PowerShell") return { decision: "allow" };
   const cmd = String(input.command ?? "");
 
   for (const push of cmd.matchAll(/\bgit\s+push\b[^;&|\n]*/g)) {
-    if (/(\s|:|\+)main(\s|$)/.test(push[0]) || /\s--all\b/.test(push[0])) {
+    if (/(\s|:|\+)(refs\/heads\/)?main(\s|$)/.test(push[0]) || /\s--all\b/.test(push[0])) {
       return deny("Never push to main: push your own branch and open a PR. The human merges.");
     }
   }

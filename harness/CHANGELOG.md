@@ -18,6 +18,7 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 - `scripts/check-version.mjs` takes as base `main` or the `release/*` branch the work stacks on (whichever shares more history, local or any remote), so it works in a fresh GitHub clone while a release PR is open.
 - `scripts/github-pr.mjs` (create, ready, view; no merge) for PRs without the `gh` CLI; `tools/pr-draft.sh` (`PR_BASE`, `PR_ASSIGNEE`), `pr-ready.sh` and `release.sh` use it and push to the `github` remote when there is one.
 - `CLAUDE.md`, `AGENTS.md`, `harness/README.md` (new section 3), `harness/TOOLS.md` (what stays outside the repo) and `ship-feature` updated.
+- Review fixes: the guard refuses `Write`/`Edit`/`NotebookEdit` outside the checkout (its lanes, the temp dir and `~/.claude` stay allowed) and pushes to `refs/heads/main`; SessionStart installs `.githooks` only in the approved checkout and never replaces an existing `core.hooksPath`; `check-version.mjs` passes ref names to git as arguments, not shell text; `github-pr.mjs` bounds the credential lookup and reports an unparseable remote; a failing harness self-check now fails local CI.
 
 ## [1.6.0] - 2026-12-03
 - Intent + specs -> plan -> code: every game version has `intent.md`, `specs.md` and `plan.md` in `docs/versions/<version>/`. New templates `harness/templates/specs.md` and `plan.md`; `scripts/new-version-docs.mjs` (was `new-intent.mjs`) creates all three from `tools/new-feature.sh` and `tools/new-fix.sh`.

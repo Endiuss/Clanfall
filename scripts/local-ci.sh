@@ -22,7 +22,9 @@ step() { printf '\n\033[1;33m==> %s\033[0m\n' "$1"; }
 start=$(date +%s)
 
 step "version gate";   node scripts/check-version.mjs
-step "harness self-check (Claude setup, hooks)"; node scripts/check-harness.mjs && node --test --test-reporter=dot "scripts/test/*.test.mjs"
+step "harness self-check (Claude setup, hooks)"
+node scripts/check-harness.mjs
+node --test --test-reporter=dot "scripts/test/*.test.mjs"
 step "typecheck";      npx tsc -b packages/core apps/server apps/client tools
 step "tests (unit + property)"; npx vitest run
 if [ "$QUICK" = 1 ]; then echo "quick CI passed in $(( $(date +%s) - start ))s"; exit 0; fi
