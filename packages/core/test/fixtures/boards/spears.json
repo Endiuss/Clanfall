@@ -1,0 +1,18 @@
+{
+ "seed": 102,
+ "commands": [
+  {
+   "type": "buy",
+   "kind": "spear-camp",
+   "tile": 21
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  }
+ ]
+}

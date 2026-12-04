@@ -2,11 +2,11 @@
 
 # Rounds
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 A run is a series of rounds. Round 1 starts with the Longhearth's income already paid.
 
 1. **Shop phase**: buy, place, move and sell structures; buy Kin; colonize hexes; staff camps. There is no timer.
 2. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus 1 Silver per Field, 1 per Woodshed next to a Grove, and 2 per Quarry on Scree plus 1 per Kin working it.
 
-Battles join the round in 0.5.0 and 0.6.0.
+Battles are simulated from 0.5.0 (see [battle](battle.md)) and join the round with the battle viewer in 0.6.0.

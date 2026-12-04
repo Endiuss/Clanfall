@@ -1,0 +1,24 @@
+{
+ "seed": 105,
+ "commands": [
+  {
+   "type": "buy",
+   "kind": "watch-fire",
+   "tile": 21
+  },
+  {
+   "type": "buy",
+   "kind": "watch-fire",
+   "tile": 22
+  },
+  {
+   "type": "buy",
+   "kind": "spear-camp",
+   "tile": 29
+  },
+  {
+   "type": "staff",
+   "uid": 3
+  }
+ ]
+}

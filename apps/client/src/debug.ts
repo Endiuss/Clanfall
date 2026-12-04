@@ -1,8 +1,8 @@
 import type { Application } from "pixi.js";
-import type { Command, CommandError, RunState } from "@clanfall/core";
+import { battle, sideOf, type BattleSide, type Command, type CommandError, type RunState } from "@clanfall/core";
 import { hexToWorld, type BoardView } from "./board-view.ts";
 import type { CameraControl } from "./camera.ts";
-import type { ClanfallDebugApi } from "./debug-api.ts";
+import type { ClanfallDebugApi, RunLog } from "./debug-api.ts";
 import { inspectInfo } from "./inspect.ts";
 import { Session } from "./session.ts";
 
@@ -39,6 +39,11 @@ export function installDebugApi(host: DebugHost): ClanfallDebugApi {
     log: () => copy(s().log),
     newRun(seed) { host.setSession(new Session(seed)); },
     command: (cmd) => host.apply(cmd),
+    battle(seed, a, b) {
+      const side = (x: BattleSide | RunLog): BattleSide => ("board" in x ? x : sideOf(Session.fromLog(x).state));
+      const r = battle(seed, side(a), side(b));
+      return { winner: r.winner, ticks: r.ticks, hash: r.hash };
+    },
     async replay(log) {
       const session = Session.fromLog(log);
       host.setSession(session);

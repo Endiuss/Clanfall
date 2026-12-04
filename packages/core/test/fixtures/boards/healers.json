@@ -1,0 +1,30 @@
+{
+ "seed": 104,
+ "commands": [
+  {
+   "type": "buy",
+   "kind": "spear-camp",
+   "tile": 21
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "buy",
+   "kind": "herb-hut",
+   "tile": 22
+  },
+  {
+   "type": "buyKin"
+  },
+  {
+   "type": "staff",
+   "uid": 2
+  }
+ ]
+}

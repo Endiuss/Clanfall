@@ -2,7 +2,7 @@
 
 # Structures
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 Structures stand on colonized hexes, one per hex. Buy them with Silver, move them freely between battles, and sell them for 50% of what you paid (rounded down) plus every Kin inside.
 

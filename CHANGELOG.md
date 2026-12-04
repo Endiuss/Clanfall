@@ -7,7 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 ## [Unreleased]
 
 ## [0.5.0] - 2026-12-04
-- Battle simulator v1
+- Battle simulator v1: battles between two settlements are computed headless, deterministic and fair.
+- Core: `battle(seed, a, b)` in `packages/core/src/battle`: integer fixed-timestep (20 ticks/s, 60 s cap), both sides resolved from one snapshot per tick so swapping sides mirrors the result; Hearthwarden per Longhearth, one unit per staffed Kin, Watch Fire towers, Herbwife healing, flat Armor (min 1), Rising Frost from 40 s; result with winner, ticks, per-structure stats, event log and a platform-free hash. Numbers in `RULES.battle` (rules v5).
+- Tools: `npm run battle -- --seed 7 a.json b.json [--events]`; `tools/battle-fixtures.ts` writes six board fixtures and five golden battles.
+- Client: `window.__game.battle` (no battle screen until 0.6.0).
+- Wiki: battle, units and Rising Frost pages.
+- Tests: determinism x1000, fairness under side swap, termination and Health bounds, dead units never act, armies always meet before Rising Frost, event log replays to final Health, golden battles; e2e checks browser == Node == golden.
 
 ## [0.4.0] - 2026-12-04
 - Structures, Kin and Silver: 8 Common structures with tags, buy from a build list, place, move, sell; Kin colonize hexes and staff camps; rounds pay Longhearth and structure income.

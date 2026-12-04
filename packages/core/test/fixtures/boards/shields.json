@@ -1,0 +1,30 @@
+{
+ "seed": 103,
+ "commands": [
+  {
+   "type": "buy",
+   "kind": "shieldwall-camp",
+   "tile": 21
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "buy",
+   "kind": "spear-camp",
+   "tile": 22
+  },
+  {
+   "type": "buyKin"
+  },
+  {
+   "type": "staff",
+   "uid": 2
+  }
+ ]
+}

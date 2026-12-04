@@ -1,7 +1,7 @@
 // Builds the game wiki from the core catalog and RULES. Pure: returns file path -> markdown.
 // tools/wiki.ts writes it to docs/wiki/; tools/test/wiki.test.ts fails when the files on disk differ.
 import {
-  FEATURES, FEATURE_INFO, LONGHEARTH_INFO, RULES, STRUCTURES, STRUCTURE_KINDS, TILE_INFO, TILE_TYPES, hexCount, kinPrice, priceOf,
+  FEATURES, FEATURE_INFO, LONGHEARTH_INFO, RULES, STRUCTURES, STRUCTURE_KINDS, TILE_INFO, TILE_TYPES, UNITS, UNIT_KINDS, hexCount, kinPrice, priceOf,
   type StructureKind,
 } from "@clanfall/core";
 
@@ -15,6 +15,8 @@ export const NAV: readonly [string, string][] = [
   ["Structures", "structures.md"],
   ["Kin", "kin.md"],
   ["Rounds", "round.md"],
+  ["Battle", "battle.md"],
+  ["Units", "units.md"],
   ["Rules", "rules.md"],
 ];
 const nav = NAV.map(([t, f]) => `[${t}](${f})`).join(" · ") + "\n\n";
@@ -43,6 +45,7 @@ function indexPage(): string {
       `- [Structures](structures.md): everything you can build, one page each\n` +
       `- [Kin](kin.md) and [currencies](currencies.md): your workers, Silver and Insight\n` +
       `- [Rounds](round.md): what happens each round\n` +
+      `- [Battle](battle.md), [units](units.md) and [Rising Frost](rising-frost.md): how settlements fight\n` +
       `- [Rules](rules.md): every balance number in one table\n\n` +
       `Version history: [CHANGELOG](../../CHANGELOG.md). Design target: [gameplay design](../design/GAMEPLAY.md).\n`,
   );
@@ -148,7 +151,58 @@ function roundPage(): string {
       `1. **Shop phase**: buy, place, move and sell structures; buy Kin; colonize hexes; staff camps. There is no timer.\n` +
       `2. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus ${inc.field} Silver per Field, ` +
       `${inc.woodshed} per Woodshed next to a Grove, and ${inc.quarry} per Quarry on Scree plus 1 per Kin working it.\n\n` +
-      `Battles join the round in 0.5.0 and 0.6.0.\n`,
+      `Battles are simulated from 0.5.0 (see [battle](battle.md)) and join the round with the battle viewer in 0.6.0.\n`,
+  );
+}
+
+function battlePage(): string {
+  const b = RULES.battle;
+  return page(
+    "Battle",
+    `Each battle is fought automatically between two settlements. It is computed, not animated: the same seed and the ` +
+      `same two boards always give the same result, on every machine, so a battle can be replayed and checked.\n\n` +
+      `- **Field**: both boards are placed front to front with a gap of ${b.gapHexes} hexes between their fronts. ` +
+      `Positions use ${b.hexUnits} battle units per hex.\n` +
+      `- **Units**: every camp sends one unit per Kin staffing it, at its hex; each Longhearth sends a [Hearthwarden](units.md). ` +
+      `Units sent by a level 2 or 3 structure have x2 or x3 Health and Damage.\n` +
+      `- **Clock**: ${b.ticksPerSecond} ticks per second, at most ${b.maxTicks / b.ticksPerSecond} seconds (${b.maxTicks} ticks).\n` +
+      `- **Each tick**: every unit picks the nearest enemy (ties go to the earlier unit), walks toward it and attacks when ` +
+      `in range and ready. Herbwives mend the most hurt ally in range instead. [Towers](structure-watch-fire.md) shoot from their hex. ` +
+      `Both sides act on the same snapshot, so neither side moves first.\n` +
+      `- **Armor** lowers every hit by its value, but a hit always deals at least 1.\n` +
+      `- **[Rising Frost](rising-frost.md)** ends long fights.\n` +
+      `- **Result**: the side with units left wins. Both sides wiped on the same tick, or both standing at the cap, is a ` +
+      `**draw**: nobody gains a Trophy or loses a Hearth.\n\n` +
+      `Structures cannot be attacked. Effects other than spawning and tower shots arrive with adjacency effects (0.9.0).\n`,
+  );
+}
+
+function unitsPage(): string {
+  const rows = UNIT_KINDS.map((k) => {
+    const u = UNITS[k];
+    const s = RULES.battle.units[k];
+    return [`**${u.name}**`, u.from ? `[${STRUCTURES[u.from].name}](${structFile(u.from)})` : LONGHEARTH_INFO.name, s.hp, s.heal > 0 ? `heals ${s.heal}` : s.damage, s.armor,
+      (s.range / RULES.battle.hexUnits).toFixed(1), (s.speed * RULES.battle.ticksPerSecond / RULES.battle.hexUnits).toFixed(1), (s.attackTicks / RULES.battle.ticksPerSecond).toFixed(1), u.summary];
+  });
+  const t = RULES.battle.towers["watch-fire"];
+  return page(
+    "Units",
+    `Numbers at level 1. Range in hexes, speed in hexes per second, a hit (or a mend) every so many seconds.\n\n` +
+      table(["Unit", "Sent by", "Health", "Damage", "Armor", "Range", "Speed", "Every (s)", "Notes"], rows) +
+      `\n## Towers\n\n` +
+      table(["Tower", "Damage", "Range", "Every (s)"], [[`[Watch Fire](structure-watch-fire.md)`, t.damage, (t.range / RULES.battle.hexUnits).toFixed(1), (t.attackTicks / RULES.battle.ticksPerSecond).toFixed(1)]]),
+  );
+}
+
+function frostPage(): string {
+  const b = RULES.battle;
+  const start = b.frostStartTick / b.ticksPerSecond;
+  return page(
+    "Rising Frost",
+    `From second ${start} of a battle, Rising Frost bites every unit once a second: ${b.frostBasePercent}% of its maximum ` +
+      `Health the first time, ${b.frostStepPercent}% more each further second (at least 1 Health, Armor does not help). ` +
+      `It ends stalemates long before the ${b.maxTicks / b.ticksPerSecond} second cap.\n\n` +
+      table(["Second", "Share of max Health"], [0, 1, 2, 3, 5, 10].map((n) => [start + n, `${b.frostBasePercent + b.frostStepPercent * n}%`])),
   );
 }
 
@@ -173,6 +227,9 @@ export function generateWiki(): ReadonlyMap<string, string> {
     ["kin.md", kinPage()],
     ["currencies.md", currenciesPage()],
     ["round.md", roundPage()],
+    ["battle.md", battlePage()],
+    ["units.md", unitsPage()],
+    ["rising-frost.md", frostPage()],
     ["rules.md", rulesPage()],
   ]);
 }

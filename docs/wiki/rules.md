@@ -2,13 +2,13 @@
 
 # Rules
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 Every balance number, straight from `packages/core/src/rules.ts`.
 
 | Rule | Value |
 | --- | --- |
-| `rulesVersion` | 4 |
+| `rulesVersion` | 5 |
 | `board.radius` | 4 |
 | `board.startRadius` | 1 |
 | `board.tileWeights.meadow` | 55 |
@@ -30,3 +30,48 @@ Every balance number, straight from `packages/core/src/rules.ts`.
 | `income.field` | 1 |
 | `income.woodshed` | 1 |
 | `income.quarry` | 2 |
+| `battle.ticksPerSecond` | 20 |
+| `battle.maxTicks` | 1200 |
+| `battle.hexUnits` | 100 |
+| `battle.gapHexes` | 2 |
+| `battle.frostStartTick` | 800 |
+| `battle.frostBasePercent` | 2 |
+| `battle.frostStepPercent` | 2 |
+| `battle.units.spearman.hp` | 60 |
+| `battle.units.spearman.damage` | 8 |
+| `battle.units.spearman.armor` | 2 |
+| `battle.units.spearman.range` | 120 |
+| `battle.units.spearman.speed` | 5 |
+| `battle.units.spearman.attackTicks` | 20 |
+| `battle.units.spearman.heal` | 0 |
+| `battle.units.slinger.hp` | 35 |
+| `battle.units.slinger.damage` | 6 |
+| `battle.units.slinger.armor` | 0 |
+| `battle.units.slinger.range` | 500 |
+| `battle.units.slinger.speed` | 4 |
+| `battle.units.slinger.attackTicks` | 24 |
+| `battle.units.slinger.heal` | 0 |
+| `battle.units.shieldbearer.hp` | 90 |
+| `battle.units.shieldbearer.damage` | 5 |
+| `battle.units.shieldbearer.armor` | 6 |
+| `battle.units.shieldbearer.range` | 120 |
+| `battle.units.shieldbearer.speed` | 4 |
+| `battle.units.shieldbearer.attackTicks` | 24 |
+| `battle.units.shieldbearer.heal` | 0 |
+| `battle.units.herbwife.hp` | 40 |
+| `battle.units.herbwife.damage` | 0 |
+| `battle.units.herbwife.armor` | 0 |
+| `battle.units.herbwife.range` | 500 |
+| `battle.units.herbwife.speed` | 4 |
+| `battle.units.herbwife.attackTicks` | 30 |
+| `battle.units.herbwife.heal` | 8 |
+| `battle.units.hearthwarden.hp` | 150 |
+| `battle.units.hearthwarden.damage` | 9 |
+| `battle.units.hearthwarden.armor` | 3 |
+| `battle.units.hearthwarden.range` | 120 |
+| `battle.units.hearthwarden.speed` | 4 |
+| `battle.units.hearthwarden.attackTicks` | 20 |
+| `battle.units.hearthwarden.heal` | 0 |
+| `battle.towers.watch-fire.damage` | 10 |
+| `battle.towers.watch-fire.range` | 600 |
+| `battle.towers.watch-fire.attackTicks` | 40 |

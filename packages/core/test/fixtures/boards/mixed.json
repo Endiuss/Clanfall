@@ -1,0 +1,65 @@
+{
+ "seed": 106,
+ "commands": [
+  {
+   "type": "buy",
+   "kind": "spear-camp",
+   "tile": 21
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "buy",
+   "kind": "sling-camp",
+   "tile": 22
+  },
+  {
+   "type": "buyKin"
+  },
+  {
+   "type": "staff",
+   "uid": 2
+  },
+  {
+   "type": "nextRound"
+  },
+  {
+   "type": "buyKin"
+  },
+  {
+   "type": "staff",
+   "uid": 2
+  },
+  {
+   "type": "buy",
+   "kind": "herb-hut",
+   "tile": 29
+  },
+  {
+   "type": "nextRound"
+  },
+  {
+   "type": "buyKin"
+  },
+  {
+   "type": "staff",
+   "uid": 3
+  },
+  {
+   "type": "buy",
+   "kind": "watch-fire",
+   "tile": 31
+  },
+  {
+   "type": "buy",
+   "kind": "field",
+   "tile": 38
+  }
+ ]
+}

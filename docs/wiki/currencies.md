@@ -2,7 +2,7 @@
 
 # Currencies
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 - **Silver** buys structures and Kin (and shop rerolls from 0.7.0).
 - **Insight** buys omens (from 0.12.0).

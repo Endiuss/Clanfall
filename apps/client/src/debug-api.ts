@@ -1,6 +1,6 @@
 // Contract of `window.__game`, the debug API that e2e tests and agents use to drive and inspect the game.
 // Types only: the e2e project imports this file, so it must not pull in Pixi or the DOM.
-import type { Command, CommandError, RunState } from "@clanfall/core";
+import type { BattleSide, Command, CommandError, RunState } from "@clanfall/core";
 import type { RunLog } from "./session.ts";
 
 export type { RunLog };
@@ -54,6 +54,8 @@ export interface ClanfallDebugApi {
   log(): RunLog;
   /** Apply one command as the UI would (refusals show in the HUD). */
   command(cmd: Command): { ok: true } | { ok: false; error: CommandError };
+  /** Simulate a battle in the browser (headless until the viewer in 0.6.0). Same result as `tools/battle.ts`. */
+  battle(seed: number, a: BattleSide | RunLog, b: BattleSide | RunLog): { winner: "a" | "b" | "draw"; ticks: number; hash: string };
   /** Start a fresh run from a seed. */
   newRun(seed: number): void;
   /** Start a new run from `log.seed` and apply every command in it. Returns the final state hash. */
