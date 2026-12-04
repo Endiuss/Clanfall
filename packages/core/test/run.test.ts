@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import {
-  RULES, applyAll, applyCommand, applyShopCommand, battle, bestStructure, botRun, botSeed, botTurn, createRun, fightOf,
+  RULES, STRUCTURES, applyAll, applyCommand, applyShopCommand, battle, bestStructure, botRun, botSeed, botTurn, createRun, fightOf, hashString, mergeTarget, priceOf,
   opponentOf, sideOf, type Command, type RunState,
 } from "../src/index.js";
 
@@ -147,4 +147,101 @@ describe("full runs", () => {
     }
     expect(won + lost).toBe(12);
   }, 60_000);
+});
+
+describe("points and best structure (exact)", () => {
+  it("each fight adds exactly the battle's damage dealt plus healing of side a to every standing structure", () => {
+    let s = createRun(11);
+    for (let i = 0; i < 3 && s.phase !== "lost" && s.phase !== "won"; i++) {
+      const built = botTurn(s).state;
+      const f = fightOf(built);
+      const r = battle(f.seed, f.a, f.b);
+      const after = must(built, { type: "fight" });
+      const want = new Map(built.points.map((p) => [p.uid, p.points]));
+      for (const st of built.structures) {
+        const x = r.stats.find((y) => y.side === "a" && y.source === st.uid);
+        want.set(st.uid, (want.get(st.uid) ?? 0) + (x ? x.damageDealt + x.healing : 0));
+      }
+      expect(after.points).toEqual([...want].map(([uid, points]) => ({ uid, points })).sort((a, b) => a.uid - b.uid));
+      s = after;
+    }
+    expect(s.points.some((p) => p.points > 0)).toBe(true);
+  });
+
+  it("best structure: highest points among standing structures, sold ones and zero scores ignored, first wins ties", () => {
+    const base = createRun(1);
+    const [a, b] = base.board.tiles.filter((t) => t.colonized && t.id !== base.board.hearth).map((t) => t.id);
+    const st = (points: { uid: number; points: number }[]) => ({
+      ...base,
+      structures: [{ uid: 1, kind: "spear-camp" as const, tile: a!, level: 1, kin: 0 }, { uid: 2, kind: "herb-hut" as const, tile: b!, level: 1, kin: 0 }],
+      points,
+    });
+    expect(bestStructure(st([]))).toBeNull();
+    expect(bestStructure(st([{ uid: 1, points: 0 }, { uid: 2, points: 0 }]))).toBeNull();
+    expect(bestStructure(st([{ uid: 1, points: 5 }, { uid: 2, points: 9 }]))).toEqual({ name: "Herb Hut", points: 9 });
+    expect(bestStructure(st([{ uid: 1, points: 9 }, { uid: 2, points: 5 }]))).toEqual({ name: "Spear Camp", points: 9 });
+    expect(bestStructure(st([{ uid: 1, points: 7 }, { uid: 2, points: 7 }]))).toEqual({ name: "Spear Camp", points: 7 });
+    expect(bestStructure(st([{ uid: 3, points: 99 }, { uid: 2, points: 4 }]))).toEqual({ name: "Herb Hut", points: 4 });
+  });
+
+  it("a draw in the Last Stand keeps the run in the Last Stand; a draw otherwise changes no record", () => {
+    for (let seed = 1; seed < 3000; seed++) {
+      const s = withRecord(createRun(seed), 2, 0, { phase: "last-stand" });
+      if (resultOf(s) !== "draw") continue;
+      expect(must(s, { type: "fight" })).toMatchObject({ phase: "last-stand", hearths: 0, trophies: 2, round: 2 });
+      return;
+    }
+  });
+});
+
+describe("bot behaviour", () => {
+  it("is pinned: the commands it plays for 20 seeds over 8 rounds (change only on purpose)", () => {
+    const out: string[] = [];
+    for (let seed = 1; seed <= 20; seed++) {
+      let s = createRun(seed);
+      for (let r = 1; r <= 8; r++) {
+        const t = botTurn(s);
+        out.push(`${seed}/${r}: ${t.commands.map((c) => JSON.stringify(c)).join(" ")}`);
+        s = (applyShopCommand(t.state, { type: "nextRound" }) as { value: RunState }).value;
+      }
+    }
+    expect(out).toHaveLength(160);
+    expect(hashString(out.join("\n")), "the simple bot changed: update this hash only if that was intended").toBe("15dee30fbd769ca5");
+  });
+
+  it("merges before it builds, puts fighters at the front and support at the back, and staffs its camps", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      let s = createRun(seed);
+      for (let r = 1; r <= 5; r++) {
+        const t = botTurn(s);
+        let cur = s;
+        for (const c of t.commands) {
+          if (c.type === "buy" && c.tile !== undefined) {
+            const kind = cur.shop.offers[c.slot]!;
+            const free = cur.board.tiles.filter((x) => x.colonized && !x.feature && x.id !== cur.board.hearth && !cur.structures.some((y) => y.tile === x.id))
+              .sort((x, y) => x.r - y.r || x.q - y.q).map((x) => x.id);
+            expect(c.tile).toBe(STRUCTURES[kind].role === "support" ? free.at(-1) : free[0]);
+            // No affordable merge was left waiting in the shop.
+            expect(cur.shop.offers.some((k) => k !== null && priceOf(k) <= cur.silver && mergeTarget(cur, k))).toBe(false);
+          }
+          cur = (applyShopCommand(cur, c) as { value: RunState }).value;
+        }
+        // It stops with no camp that has room while it still holds a free Kin.
+        expect(t.state.kinFree > 0 && t.state.structures.some((x) => STRUCTURES[x.kind].role === "camp" && x.kin < STRUCTURES[x.kind].kinCap)).toBe(false);
+        expect(t.commands.filter((c) => c.type === "reroll").length).toBeLessThanOrEqual(1);
+        s = (applyShopCommand(t.state, { type: "nextRound" }) as { value: RunState }).value;
+      }
+    }
+  });
+
+  it("bot seeds differ by round and run and stay in range", () => {
+    const seen = new Set<number>();
+    for (let run = 0; run < 20; run++) for (let r = 1; r <= 10; r++) {
+      const b = botSeed(run, r);
+      expect(b).toBeGreaterThanOrEqual(0);
+      expect(b).toBeLessThan(0x7fffffff);
+      seen.add(b);
+    }
+    expect(seen.size).toBeGreaterThan(190);
+  });
 });
