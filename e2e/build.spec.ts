@@ -83,8 +83,8 @@ test("buy Kin, colonize a hex, staff and unstaff a camp, sell it with its Kin", 
 
   await game.dragCardToHex("sling-camp", a!);
   await expect(game.testId("inspect-kin")).toHaveText("0 / 3");
+  // Two quick presses in a row must both count (mobile browsers can swallow the second tap's click).
   await game.press("action-staff");
-  await expect(game.testId("inspect-kin")).toHaveText("1 / 3");
   await game.press("action-staff");
   await expect(game.testId("inspect-kin")).toHaveText("2 / 3");
   await game.press("action-staff");

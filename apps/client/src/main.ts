@@ -7,6 +7,7 @@ import { BoardView, hexToWorld, HEX } from "./board-view.ts";
 import { CameraControl, attachPointerInput } from "./camera.ts";
 import { installDebugApi } from "./debug.ts";
 import { InspectPanel, inspectInfo, type InspectAction } from "./inspect.ts";
+import { onPress } from "./press.ts";
 import { Session } from "./session.ts";
 
 // URL params: ?seed=<int> fixes the run (tests, bug reports); ?debug=1 exposes window.__game in builds.
@@ -237,8 +238,8 @@ attachPointerInput(app.canvas, camera, {
   },
 });
 
-byTestId("buy-kin").addEventListener("click", () => apply({ type: "buyKin" }));
-byTestId("next-round").addEventListener("click", () => apply({ type: "nextRound" }));
+onPress(byTestId("buy-kin"), () => apply({ type: "buyKin" }));
+onPress(byTestId("next-round"), () => apply({ type: "nextRound" }));
 window.addEventListener("keydown", (e) => { if (e.key === "Escape") setPlacing(null); });
 
 app.renderer.on("resize", fit);

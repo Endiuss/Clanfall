@@ -1,4 +1,5 @@
 import type { InspectInfo } from "./debug-api.ts";
+import { onPress } from "./press.ts";
 import { FEATURE_INFO, LONGHEARTH_INFO, STRUCTURES, TILE_INFO, boardNeighbors, structureAt, type RunState } from "@clanfall/core";
 
 /** What can be done on this hex right now, ignoring cost (the command refuses with a reason if it cannot be paid). */
@@ -37,8 +38,8 @@ export type InspectAction = (typeof ACTIONS)[number];
 
 export class InspectPanel {
   constructor(private readonly root: HTMLElement, onClose: () => void, onAction: (a: InspectAction) => void) {
-    root.querySelector<HTMLButtonElement>("[data-testid=inspect-close]")!.addEventListener("click", onClose);
-    for (const a of ACTIONS) root.querySelector<HTMLButtonElement>(`[data-testid=action-${a}]`)!.addEventListener("click", () => onAction(a));
+    onPress(root.querySelector<HTMLButtonElement>("[data-testid=inspect-close]")!, onClose);
+    for (const a of ACTIONS) onPress(root.querySelector<HTMLButtonElement>(`[data-testid=action-${a}]`)!, () => onAction(a));
   }
 
   show(info: InspectInfo | null): void {
