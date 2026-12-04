@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+- Settlement board: private hex board from the seed (radius 4, tile types, Grove and Crag, 7 colonized start hexes around the Longhearth), pan, zoom and inspect; the prototype jobs economy is retired.
+
 ## [0.2.0] - 2026-12-03
 - Game wiki: `packages/core/src/catalog.ts` names and describes every resource, job and biome (numbers read from `RULES`); `tools/wiki.ts` (`npm run wiki`, `npm run wiki:check`) generates `docs/wiki/` (index, resources, jobs, map, turns, rules); `tools/test/wiki.test.ts` fails when the wiki drifts or a link breaks.
 - `claimCost` now goes through `claimCostFor`, so the wiki's claim table and the game share one formula.
