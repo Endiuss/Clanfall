@@ -59,6 +59,13 @@
       #battle-results table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 13px; }
       #battle-results td, #battle-results th { text-align: right; padding: 3px 4px; } #battle-results td:first-child, #battle-results th:first-child { text-align: left; }
       #battle-results tr[data-best="1"] { background: #f2c14e33; } #battle-results tr[data-best="1"] td:first-child::after { content: " ★"; color: #f2c14e; }
+      #last-stand { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); padding: 6px 12px; border-radius: 8px; background: #5a2a24ee; color: #fff; font: 600 14px system-ui; pointer-events: none; white-space: nowrap; }
+      #last-stand[hidden], #end-screen[hidden] { display: none; }
+      #end-screen { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 380px); padding: 16px 18px; box-sizing: border-box; text-align: center; z-index: 5; }
+      #end-screen h2 { margin: 0 0 6px; font-size: 26px; }
+      #end-screen h2[data-phase="won"] { color: #7bd36b; } #end-screen h2[data-phase="lost"] { color: #e0574f; }
+      body[data-mode="battle"] #last-stand, body[data-phase="won"] #tray, body[data-phase="lost"] #tray,
+      body[data-phase="won"] #hud button, body[data-phase="lost"] #hud button, body[data-phase="won"] #inspect, body[data-phase="lost"] #inspect { display: none !important; }
       #version { position: fixed; right: 8px; top: 30px; color: #e8dcc0; font: 11px system-ui, sans-serif; pointer-events: none; opacity: 0.6; }
     </style>
   </head>
@@ -69,10 +76,19 @@
       <span>Insight <b data-testid="hud-insight">0</b></span>
       <span>Kin <b data-testid="hud-kin">0</b></span>
       <button data-testid="buy-kin">Buy Kin (<span data-testid="kin-price">3</span>)</button>
-      <button data-testid="next-round">Next round</button>
+      <span>Trophies <b data-testid="hud-trophies">0</b>/<span data-testid="hud-trophies-goal">9</span></span>
+      <span>Hearths <b data-testid="hud-hearths">4</b></span>
       <button data-testid="fight" class="fight">Fight</button>
       <span>Seed <b data-testid="hud-seed">0</b></span>
     </div>
+    <div id="last-stand" data-testid="last-stand" hidden>Last Stand: no Hearths left. Win the next battle to get one back.</div>
+    <section id="end-screen" class="panel" data-testid="end-screen" hidden>
+      <h2 data-testid="end-title"></h2>
+      <p data-testid="end-record"></p>
+      <p>Rounds played <b data-testid="end-rounds"></b></p>
+      <p>Best structure <b data-testid="end-best"></b></p>
+      <button data-testid="new-run" class="fight">New run</button>
+    </section>
     <div id="hud-message" data-testid="hud-message" role="status" aria-live="polite"></div>
     <section id="inspect" class="panel" data-testid="inspect-panel" hidden>
       <button id="inspect-close" data-testid="inspect-close" aria-label="Close">×</button>

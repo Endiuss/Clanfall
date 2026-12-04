@@ -2,7 +2,7 @@
 
 # Battle
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 Each battle is fought automatically between two settlements. It is computed, not animated: the same seed and the same two boards always give the same result, on every machine, so a battle can be replayed and checked.
 
@@ -18,4 +18,4 @@ Structures cannot be attacked. Effects other than spawning and tower shots arriv
 
 ## Watching a battle
 
-Press **Fight** in the settlement. Both boards appear front to front, yours (blue) at the bottom and the opponent (red) at the top; until bots arrive (0.8.0) the opponent is a fixed training settlement. Press **Fight!** to start. Play at **1x, 2x or 4x**, **pause**, or **skip** to the end; the game remembers your speed. **Numbers** turns floating damage numbers on or off (on by default with a mouse, off on phones). The results show, for each of your structures, damage dealt and taken, healing and kills; the best one is starred. The battle screen only replays what the simulator computed.
+Press **Fight** in the settlement. Both boards appear front to front, yours (blue) at the bottom and the opponent (red) at the top: a bot settlement (see [run](run.md)). Press **Fight!** to start. Play at **1x, 2x or 4x**, **pause**, or **skip** to the end; the game remembers your speed. **Numbers** turns floating damage numbers on or off (on by default with a mouse, off on phones). The results show, for each of your structures, damage dealt and taken, healing and kills; the best one is starred. The battle screen only replays what the simulator computed.

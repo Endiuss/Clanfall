@@ -38,7 +38,7 @@ test("settlement: structures over three rounds from the shop, staffed camp, colo
 
   for (const [i, kind] of first.entries()) await game.dragCardToHex(kind, ring[i]!);
   await expect(game.testId("hud-silver")).toHaveText("1");
-  await game.press("next-round");
+  await game.endRound();
   await expect(game.testId("hud-round")).toHaveText("2");
   // Round 2: buy every offer we can afford, left to right: tap to merge, or tap then tap a free hex to place.
   let free = 3;
@@ -57,7 +57,7 @@ test("settlement: structures over three rounds from the shop, staffed camp, colo
   await expect(game.testId("inspect-kin")).toHaveText("1 / 3");
   await game.press("action-staff");
   await expect(game.testId("inspect-kin")).toHaveText("2 / 3");
-  await game.press("next-round");
+  await game.endRound();
   await expect(game.testId("hud-round")).toHaveText("3");
   await game.press("buy-kin");
   await expect(game.testId("hud-kin")).toHaveText("1");

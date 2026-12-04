@@ -50,7 +50,7 @@ This is the first version that plays like the target game end to end; everything
 
 ## Wiki impact
 
-- Pages: run.md, trophies-and-hearths.md (new); index.md (how to play)
+- Pages: run.md (new, holds Trophies and Hearths); round.md, battle.md, index.md
 
 ## Assets
 
@@ -73,3 +73,4 @@ no specs are agreed and no plan is made while any remain.
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
 - 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.
+- 2026-12-04: Trophies and Hearths documented on run.md instead of a separate page; specs agreed, plan done.

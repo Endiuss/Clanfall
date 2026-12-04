@@ -15,7 +15,10 @@ export type Command =
   | { type: "colonize"; tile: number }
   | { type: "staff"; uid: number }
   | { type: "unstaff"; uid: number }
-  | { type: "nextRound" };
+  /** Advance to the next round without a battle: bots and fixtures (the player's round ends with `fight`). */
+  | { type: "nextRound" }
+  /** Fight this round's opponent, record the result and start the next round (0.8.0). */
+  | { type: "fight" };
 
 export type CommandError =
   | "unknown-command"
@@ -31,7 +34,8 @@ export type CommandError =
   | "no-free-kin"
   | "kin-cap-reached"
   | "no-kin-to-remove"
-  | "takes-no-kin";
+  | "takes-no-kin"
+  | "run-over";
 
 const fail = (error: CommandError): Result<RunState, CommandError> => ({ ok: false, error });
 const ok = (value: RunState): Result<RunState, CommandError> => ({ ok: true, value });
@@ -115,8 +119,17 @@ export function incomeOf(state: RunState): { silver: number; insight: number; li
   };
 }
 
-/** Validate and apply one command. Pure: never mutates `state`; an invalid command returns why. */
-export function applyCommand(state: RunState, cmd: Command): Result<RunState, CommandError> {
+/** Pay income and open the next round's shop (redrawn unless locked). */
+export function advanceRound(state: RunState): RunState {
+  const income = incomeOf(state);
+  const next = { ...state, round: state.round + 1, silver: state.silver + income.silver, insight: state.insight + income.insight };
+  // A locked shop survives exactly one round start (0.7.0); otherwise the shop is redrawn.
+  if (state.shop.locked) return { ...next, shop: { ...state.shop, locked: false, rerolls: 0 } };
+  return restock(next);
+}
+
+/** Validate and apply one shop-phase command (everything but `fight`, which `game.ts` resolves). Pure. */
+export function applyShopCommand(state: RunState, cmd: Command): Result<RunState, CommandError> {
   switch (cmd.type) {
     case "buy": {
       const kind = Number.isInteger(cmd.slot) ? state.shop.offers[cmd.slot] : undefined;
@@ -187,26 +200,10 @@ export function applyCommand(state: RunState, cmd: Command): Result<RunState, Co
       if (s.kin < 1) return fail("no-kin-to-remove");
       return ok({ ...withStructure(state, { ...s, kin: s.kin - 1 }), kinFree: state.kinFree + 1 });
     }
-    case "nextRound": {
-      const income = incomeOf(state);
-      const next = { ...state, round: state.round + 1, silver: state.silver + income.silver, insight: state.insight + income.insight };
-      // A locked shop survives exactly one round start (0.7.0); otherwise the shop is redrawn.
-      if (state.shop.locked) return ok({ ...next, shop: { ...state.shop, locked: false, rerolls: 0 } });
-      return ok(restock(next));
-    }
+    case "nextRound":
+      return ok(advanceRound(state));
     default:
       return fail("unknown-command");
   }
 }
 
-/** Apply commands in order, skipping invalid ones; returns the state and the index and reason of each refusal. */
-export function applyAll(state: RunState, cmds: readonly Command[]): { state: RunState; rejected: { index: number; error: CommandError }[] } {
-  let s = state;
-  const rejected: { index: number; error: CommandError }[] = [];
-  cmds.forEach((c, index) => {
-    const r = applyCommand(s, c);
-    if (r.ok) s = r.value;
-    else rejected.push({ index, error: r.error });
-  });
-  return { state: s, rejected };
-}

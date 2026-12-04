@@ -1,7 +1,7 @@
 // Every balance number lives here so it can be tuned in one file, and the mutation tests catch any untested change.
 // `rulesVersion` goes up with every change to a rule; a run keeps the rules it started with (from 0.15.0).
 export const RULES = {
-  rulesVersion: 6,
+  rulesVersion: 7,
   board: {
     /** Hexes from the centre to the edge: radius 4 is 61 hexes. */
     radius: 4,
@@ -12,6 +12,8 @@ export const RULES = {
     /** Chance in percent that a hex outside the start area holds a terrain feature (Grove or Crag). */
     featurePercent: 5,
   },
+  /** A run: win at trophiesToWin Trophies; lose a Hearth per lost battle, then one Last Stand (0.8.0). */
+  run: { trophiesToWin: 9, hearths: 4 },
   /** Longhearth income per round at levels 1, 2, 3. */
   hearth: { silver: [10, 12, 14], insight: [4, 5, 6] },
   economy: {

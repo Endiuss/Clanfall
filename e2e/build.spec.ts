@@ -103,7 +103,7 @@ test("buy Kin, colonize a hex, staff and unstaff a camp, sell it with its Kin", 
   await expect(game.testId("inspect-structure")).toHaveText("nothing");
 });
 
-test("next round pays the Longhearth and every Field level: a second Field merges into the first and pays double", async ({ game }) => {
+test("the round's end pays the Longhearth and every Field level: a second Field merges into the first and pays double", async ({ game }) => {
   await game.open({ seed: 1234, offering: ["field", "field"] });
   const [a, b] = await ring(game);
   await game.dragCardToHex("field", a!);
@@ -111,6 +111,6 @@ test("next round pays the Longhearth and every Field level: a second Field merge
   await game.dragCardToHex("field", b!);
   await expect(game.testId("hud-silver")).toHaveText("4");
   expect((await game.call("state")).structures).toMatchObject([{ kind: "field", tile: a, level: 2 }]);
-  await game.press("next-round");
+  await game.endRound();
   await expect.poll(() => game.hud()).toEqual({ round: 2, silver: 16, insight: 8, kin: 2 });
 });

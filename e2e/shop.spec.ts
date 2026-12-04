@@ -32,7 +32,7 @@ test("lock keeps the offers through one round start, then unlocks", async ({ gam
   const offers = (await game.call("state")).shop.offers;
   await game.press("lock");
   await expect(game.testId("lock")).toHaveAttribute("aria-pressed", "true");
-  await game.press("next-round");
+  await game.endRound();
   await expect(game.testId("hud-round")).toHaveText("2");
   const st = await game.call("state");
   expect(st.shop.offers).toEqual(offers);

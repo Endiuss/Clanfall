@@ -1,6 +1,6 @@
 // The training opponent: a fixed sample settlement every player fights until bots (0.8.0) and ghosts (0.16.0).
 // Same build as the "mixed" board fixture; a test keeps them equal.
-import { applyAll } from "../commands.js";
+import { applyAll } from "../game.js";
 import { createRun } from "../run.js";
 import type { Command } from "../commands.js";
 import { sideOf, type BattleSide } from "./battle.js";
@@ -38,7 +38,4 @@ export function trainingSide(): BattleSide {
   return sideOf(applyAll(createRun(TRAINING_LOG.seed), TRAINING_LOG.commands).state);
 }
 
-/** The seed of a run's battle in a round: fixed by the run seed and round, so a battle can be replayed. */
-export function battleSeed(runSeed: number, round: number): number {
-  return (Math.imul(runSeed ^ 0x6a7f3c1d, 31) + Math.imul(round, 0x9e3779b1)) >>> 0;
-}
+export { battleSeed } from "./seed.js";

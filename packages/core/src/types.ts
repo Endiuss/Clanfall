@@ -55,6 +55,26 @@ export interface RunState {
   readonly shop: Shop;
   /** The shop's own random stream, advanced by every draw. */
   readonly shopRng: number;
+  /** shop: building and fighting; last-stand: no Hearths left, the next battle decides; won and lost: the run is over. */
+  readonly phase: RunPhase;
+  readonly trophies: number;
+  readonly hearths: number;
+  /** The Last Stand gives a Hearth back once per run. */
+  readonly lastStandUsed: boolean;
+  /** Every battle fought, in order. */
+  readonly history: readonly BattleRecord[];
+  /** Damage dealt plus healing by each structure over the run, by uid (for the end screen's best structure). */
+  readonly points: readonly { readonly uid: number; readonly points: number }[];
+}
+
+export type RunPhase = "shop" | "last-stand" | "won" | "lost";
+
+export interface BattleRecord {
+  readonly round: number;
+  readonly result: "win" | "loss" | "draw";
+  readonly lastStand: boolean;
+  /** The battle's hash, so a replay can be checked battle by battle. */
+  readonly hash: string;
 }
 
 /** This round's offers. A bought offer leaves its slot empty (null) until the shop is redrawn. */

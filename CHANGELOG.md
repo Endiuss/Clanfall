@@ -7,7 +7,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 ## [Unreleased]
 
 ## [0.8.0] - 2026-12-04
-- complete run against bots
+- A complete run: every round ends with Fight against a bot settlement; a win earns a Trophy, a loss costs a Hearth; 9 Trophies win, and losing the last of 4 Hearths starts the Last Stand (win it once to get a Hearth back). The end screen shows the record, rounds and best structure, with New run. The run is saved in the browser and resumes after a reload.
+- Core: `fight` command and run phases in `game.ts` (`applyCommand`, `applyAll`, `fightOf`, `opponentOf`, `bestStructure`), simple bot `bots/simple.ts` (`botTurn`, `botRun`, `botSeed`), `advanceRound`, refusal `run-over`; rules v7 (`RULES.run`).
+- Client: Trophies and Hearths in the HUD (Next round is gone), Last Stand banner, end screen, save and resume; debug `autoShop` and `pendingFight`.
+- Wiki: run page; rounds and battle pages.
+- Tests: run rules (win, loss, draw, Last Stand, end), bot legality over 1000 runs, full bot runs replay; e2e Victory and Defeat runs to the end screen on desktop and touch, both replayed in Node, and resume after reload.
 
 ## [0.7.0] - 2026-12-04
 - Shop: each round offers 4 random structures by rarity odds; reroll (1, 2, 4, 8, 12 Silver, resets each round), lock the offers for one round, and buy a copy of something you own to merge it to level 2 and 3 (income, sell value and unit strength x level).

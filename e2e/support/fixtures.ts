@@ -92,6 +92,16 @@ export class Game {
     await this.drag(await this.centerOf(await this.card(kind)), await this.call("hexCenter", hex), 12);
   }
 
+  /** End the round as a player does (0.8.0): Fight, skip the battle, Back to the settlement, which applies the result. */
+  async endRound(): Promise<void> {
+    await this.press("fight");
+    await expect.poll(async () => (await this.call("battleView")).phase).toBe("preview");
+    await this.press("battle-skip");
+    await expect(this.testId("battle-back")).toBeVisible();
+    await this.press("battle-back");
+    await expect.poll(async () => (await this.call("battleView")).phase).toBe("idle");
+  }
+
   /** Drag whatever stands on one hex to another hex, or to a page point (the sell zone). */
   async dragHex(from: number, to: number | { x: number; y: number }): Promise<void> {
     const start = await this.call("hexCenter", from);

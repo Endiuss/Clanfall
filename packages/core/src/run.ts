@@ -20,5 +20,11 @@ export function createRun(seed: number): RunState {
     nextUid: 1,
     shop: { offers: [], locked: false, rerolls: 0 },
     shopRng: shopSeed(s),
+    phase: "shop",
+    trophies: 0,
+    hearths: RULES.run.hearths,
+    lastStandUsed: false,
+    history: [],
+    points: [],
   });
 }

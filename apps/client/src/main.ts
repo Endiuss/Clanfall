@@ -1,6 +1,6 @@
 import { Application } from "pixi.js";
 import {
-  STRUCTURES, RULES, battleSeed, hexDistance, kinPrice, mergeTarget, priceOf, rerollPrice, sideOf, structureAt, trainingSide,
+  STRUCTURES, RULES, bestStructure, fightOf, hexDistance, kinPrice, mergeTarget, priceOf, rerollPrice, structureAt,
   type Command, type CommandError, type StructureKind,
 } from "@clanfall/core";
 import { BattleMode } from "./battle-mode.ts";
@@ -35,6 +35,7 @@ export const REFUSAL: Record<CommandError, string> = {
   "kin-cap-reached": "That structure is fully staffed.",
   "no-kin-to-remove": "No Kin works there.",
   "takes-no-kin": "That structure takes no Kin.",
+  "run-over": "This run is over. Start a new run.",
 };
 
 const app = new Application();
@@ -48,7 +49,10 @@ const byTestId = <T extends HTMLElement = HTMLElement>(id: string): T => {
   return el;
 };
 
-let session = new Session(Number.isFinite(seedParam) ? seedParam : Date.now() & 0x7fffffff);
+const newSeed = (): number => Date.now() & 0x7fffffff;
+// ?seed starts that run; otherwise the saved run resumes (0.8.0 Q3), or a new one starts.
+let session = Number.isFinite(seedParam) ? new Session(seedParam) : (Session.load() ?? new Session(newSeed()));
+session.save();
 const view = new BoardView();
 app.stage.addChild(view.world);
 const camera = new CameraControl(view.world, () => app.screen);
@@ -58,15 +62,50 @@ const sellZone = byTestId("sell-zone");
 const tray = byTestId("tray");
 byTestId("version").textContent = `Clanfall ${__APP_VERSION__}`;
 
-const battleMode = new BattleMode(app, () => { view.world.visible = true; render(); fit(); }, HUD_TOP);
+/** True while the battle on screen is this round's fight: leaving it applies the `fight` command. */
+let pendingFight = false;
+const battleMode = new BattleMode(app, () => {
+  view.world.visible = true;
+  if (pendingFight) {
+    pendingFight = false;
+    const before = session.state;
+    if (apply({ type: "fight" }).ok) say(fightMessage(before));
+  }
+  render();
+  fit();
+}, HUD_TOP);
 
-/** Leave the settlement for a battle against the training settlement (bots from 0.8.0). */
+/** What the last battle changed, in player words. */
+function fightMessage(before: { trophies: number; hearths: number; phase: string }): string {
+  const st = session.state;
+  const last = st.history.at(-1);
+  if (!last) return "";
+  if (last.lastStand) return last.result === "win" ? "Last Stand won: one Hearth is back." : last.result === "loss" ? "" : "Draw: the Last Stand goes on.";
+  if (last.result === "draw") return "Draw: nothing gained, nothing lost.";
+  if (last.result === "win") return st.phase === "won" ? "" : `Victory: Trophy ${st.trophies} of ${RULES.run.trophiesToWin}.`;
+  return st.phase === "last-stand" ? "Defeat: your last Hearth is gone." : `Defeat: ${before.hearths - st.hearths} Hearth lost, ${st.hearths} left.`;
+}
+
+/** Leave the settlement for this round's battle against the bot settlement. */
 function fight(): void {
+  if (session.state.phase === "won" || session.state.phase === "lost") return;
   placing = null;
   select(null);
   view.world.visible = false;
-  const st = session.state;
-  battleMode.preview(battleSeed(st.seed, st.round), sideOf(st), trainingSide());
+  const f = fightOf(session.state);
+  pendingFight = true;
+  battleMode.preview(f.seed, f.a, f.b);
+}
+
+/** Forget the current run and start a new one. */
+function newRun(seed = newSeed()): void {
+  session = new Session(seed);
+  session.save();
+  view.selected = null;
+  placing = null;
+  say("");
+  render();
+  fit();
 }
 
 /** The shop slot tapped for tap-to-place, or null. */
@@ -78,6 +117,7 @@ function say(text: string): void {
 
 function apply(cmd: Command): { ok: true } | { ok: false; error: CommandError } {
   const r = session.apply(cmd);
+  if (r.ok) session.save();
   say(r.ok ? "" : REFUSAL[r.error]);
   render();
   return r;
@@ -189,8 +229,32 @@ function render(): void {
   byTestId("hud-insight").textContent = String(st.insight);
   byTestId("hud-kin").textContent = String(st.kinFree);
   byTestId("kin-price").textContent = String(kinPrice(st.kinBought));
+  byTestId("hud-trophies").textContent = String(st.trophies);
+  byTestId("hud-trophies-goal").textContent = String(RULES.run.trophiesToWin);
+  byTestId("hud-hearths").textContent = String(st.hearths);
+  byTestId("fight").textContent = st.phase === "last-stand" ? "Last Stand" : "Fight";
+  byTestId("last-stand").hidden = st.phase !== "last-stand";
+  document.body.dataset["phase"] = st.phase;
+  renderEnd();
   renderShop();
   select(view.selected);
+}
+
+/** The end screen once the run is won or lost. */
+function renderEnd(): void {
+  const st = session.state;
+  const over = st.phase === "won" || st.phase === "lost";
+  byTestId("end-screen").hidden = !over || battleMode.active;
+  if (!over) return;
+  const title = byTestId("end-title");
+  title.textContent = st.phase === "won" ? "Victory!" : "Defeat";
+  title.dataset["phase"] = st.phase;
+  const wins = st.history.filter((h) => h.result === "win").length;
+  const losses = st.history.filter((h) => h.result === "loss").length;
+  byTestId("end-record").textContent = `${st.trophies} Trophies · ${st.hearths} Hearths · ${wins} won, ${losses} lost`;
+  byTestId("end-rounds").textContent = String(st.round);
+  const best = bestStructure(st);
+  byTestId("end-best").textContent = best ? `${best.name} (${best.points})` : "none";
 }
 
 function setPlacing(slot: number | null): void {
@@ -307,7 +371,7 @@ attachPointerInput(app.canvas, camera, {
 });
 
 onPress(byTestId("buy-kin"), () => apply({ type: "buyKin" }));
-onPress(byTestId("next-round"), () => apply({ type: "nextRound" }));
+onPress(byTestId("new-run"), () => newRun());
 onPress(byTestId("fight"), fight);
 window.addEventListener("keydown", (e) => { if (e.key === "Escape") setPlacing(null); });
 
@@ -322,7 +386,7 @@ if (import.meta.env.DEV || params.has("debug")) {
     view,
     camera,
     getSession: () => session,
-    setSession: (s) => { session = s; view.selected = null; placing = null; say(""); render(); fit(); },
+    setSession: (s) => { session = s; session.save(); view.selected = null; placing = null; say(""); render(); fit(); },
     select,
     fit,
     apply,

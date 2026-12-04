@@ -78,6 +78,10 @@ export interface ClanfallDebugApi {
   previewBattle(seed: number, a: BattleSide | RunLog, b: BattleSide | RunLog): void;
   /** The first run seed at or after `from` whose opening shop offers every kind listed (repeats count). Tests use it to pick a fair seed instead of rigging the shop. */
   seedOffering(kinds: StructureKind[], from?: number): number;
+  /** Play this round's shop phase with the simple bot's policy, through `command` (tests reach late rounds fast). Returns the commands applied. */
+  autoShop(): Command[];
+  /** The battle the Fight button opens now: seed, both sides and the core's result. */
+  pendingFight(): { seed: number; winner: "a" | "b" | "draw"; hash: string };
   /** Start a fresh run from a seed. */
   newRun(seed: number): void;
   /** Start a new run from `log.seed` and apply every command in it. Returns the final state hash. */

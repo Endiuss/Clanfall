@@ -2,12 +2,11 @@
 
 # Rounds
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
-A run is a series of rounds. Round 1 starts with the Longhearth's income already paid.
+A [run](run.md) is a series of rounds. Round 1 starts with the Longhearth's income already paid.
 
 1. **Shop phase**: buy from the [shop](shop.md), place, move and sell structures; reroll or lock the shop; buy Kin; colonize hexes; staff camps. There is no timer.
-2. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus 1 Silver per Field, 1 per Woodshed next to a Grove, 2 per Quarry on Scree plus 1 per Kin working it, 2 per Market Square plus 1 per neighbouring Trade structure, and 1 per Hunting Blind (2 on Thicket). Insight: 1 per Levy structure next to a Mead Hall, and 1 per Rune Stone next to a Crag. Every amount is multiplied by the structure's level.
-3. **New shop**: the shop is redrawn, unless you locked it.
-
-Press **Fight** to watch a battle against the training settlement (see [battle](battle.md)); from 0.8.0 every round ends in a battle.
+2. **Fight**: press Fight to battle this round's opponent (see [battle](battle.md)); a win earns a Trophy, a loss costs a Hearth (see [run](run.md)).
+3. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus 1 Silver per Field, 1 per Woodshed next to a Grove, 2 per Quarry on Scree plus 1 per Kin working it, 2 per Market Square plus 1 per neighbouring Trade structure, and 1 per Hunting Blind (2 on Thicket). Insight: 1 per Levy structure next to a Mead Hall, and 1 per Rune Stone next to a Crag. Every amount is multiplied by the structure's level.
+4. **New shop**: the shop is redrawn, unless you locked it.

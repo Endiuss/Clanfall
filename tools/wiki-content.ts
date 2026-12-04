@@ -16,6 +16,7 @@ export const NAV: readonly [string, string][] = [
   ["Shop", "shop.md"],
   ["Structures", "structures.md"],
   ["Kin", "kin.md"],
+  ["Run", "run.md"],
   ["Rounds", "round.md"],
   ["Battle", "battle.md"],
   ["Units", "units.md"],
@@ -47,6 +48,7 @@ function indexPage(): string {
       `- [Shop](shop.md): offers, rarity odds, rerolls, lock and merging\n` +
       `- [Structures](structures.md): everything you can build, one page each\n` +
       `- [Kin](kin.md) and [currencies](currencies.md): your workers, Silver and Insight\n` +
+      `- [Run](run.md): how a run is won or lost: Trophies, Hearths and the Last Stand\n` +
       `- [Rounds](round.md): what happens each round\n` +
       `- [Battle](battle.md), [units](units.md) and [Rising Frost](rising-frost.md): how settlements fight\n` +
       `- [Rules](rules.md): every balance number in one table\n\n` +
@@ -152,20 +154,52 @@ function currenciesPage(): string {
   );
 }
 
+function runPage(): string {
+  const r = RULES.run;
+  return page(
+    "Run",
+    `A run is one game, from round 1 to Victory or Defeat. Every round you build in the [shop](shop.md), then press **Fight** ` +
+      `to battle that round's opponent. Until ghosts of other players arrive (0.16.0) the opponent is a **bot**: a simple player ` +
+      `that played the same number of rounds from its own seed, so every round brings a different settlement of about your stage.
+
+` +
+      `- **Win** a battle: +1 **Trophy**. ${r.trophiesToWin} Trophies win the run.
+` +
+      `- **Lose** a battle: -1 **Hearth**. You start with ${r.hearths}.
+` +
+      `- **Draw**: nothing changes.
+` +
+      `- **Last Stand**: when the last Hearth is lost, the next battle is the Last Stand. Win it and one Hearth comes back ` +
+      `(once per run); lose it and the run ends. Losing your last Hearth again after that ends the run at once.
+
+` +
+      `The end screen shows Victory or Defeat, your Trophies and Hearths, rounds played and your best structure (most damage ` +
+      `plus healing over the run). **New run** starts over with a new seed.
+
+` +
+      `## Saving
+
+The run is saved in this browser after every action and resumes when you come back. It is stored as the ` +
+      `seed and the list of your actions, so the same run always replays to the same state.
+`,
+  );
+}
+
 function roundPage(): string {
   const inc = RULES.income;
   return page(
     "Rounds",
-    `A run is a series of rounds. Round 1 starts with the Longhearth's income already paid.\n\n` +
+    `A [run](run.md) is a series of rounds. Round 1 starts with the Longhearth's income already paid.\n\n` +
       `1. **Shop phase**: buy from the [shop](shop.md), place, move and sell structures; reroll or lock the shop; buy Kin; ` +
       `colonize hexes; staff camps. There is no timer.\n` +
-      `2. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus ${inc.field} Silver per Field, ` +
+      `2. **Fight**: press Fight to battle this round's opponent (see [battle](battle.md)); a win earns a Trophy, a loss costs ` +
+      `a Hearth (see [run](run.md)).\n` +
+      `3. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus ${inc.field} Silver per Field, ` +
       `${inc.woodshed} per Woodshed next to a Grove, ${inc.quarry} per Quarry on Scree plus 1 per Kin working it, ` +
       `${inc.marketSquare} per Market Square plus ${inc.marketPerTrade} per neighbouring Trade structure, and ${inc.huntingBlind} per ` +
       `Hunting Blind (${inc.huntingBlindThicket} on Thicket). Insight: ${inc.meadHallPerLevy} per Levy structure next to a Mead Hall, ` +
       `and ${inc.runeStone} per Rune Stone next to a Crag. Every amount is multiplied by the structure's level.\n` +
-      `3. **New shop**: the shop is redrawn, unless you locked it.\n\n` +
-      `Press **Fight** to watch a battle against the training settlement (see [battle](battle.md)); from 0.8.0 every round ends in a battle.\n`,
+      `4. **New shop**: the shop is redrawn, unless you locked it.\n`,
   );
 }
 
@@ -189,7 +223,7 @@ function battlePage(): string {
       `**draw**: nobody gains a Trophy or loses a Hearth.\n\n` +
       `Structures cannot be attacked. Effects other than spawning and tower shots arrive with adjacency effects (0.9.0).\n\n` +
       `## Watching a battle\n\nPress **Fight** in the settlement. Both boards appear front to front, yours (blue) at the bottom and ` +
-      `the opponent (red) at the top; until bots arrive (0.8.0) the opponent is a fixed training settlement. Press **Fight!** to ` +
+      `the opponent (red) at the top: a bot settlement (see [run](run.md)). Press **Fight!** to ` +
       `start. Play at **1x, 2x or 4x**, **pause**, or **skip** to the end; the game remembers your speed. **Numbers** turns ` +
       `floating damage numbers on or off (on by default with a mouse, off on phones). The results show, for each of your ` +
       `structures, damage dealt and taken, healing and kills; the best one is starred. The battle screen only replays what the ` +
@@ -271,6 +305,7 @@ export function generateWiki(): ReadonlyMap<string, string> {
     ...STRUCTURE_KINDS.map((k) => [structFile(k), structurePage(k)] as [string, string]),
     ["kin.md", kinPage()],
     ["currencies.md", currenciesPage()],
+    ["run.md", runPage()],
     ["round.md", roundPage()],
     ["battle.md", battlePage()],
     ["units.md", unitsPage()],

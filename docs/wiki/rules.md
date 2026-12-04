@@ -2,13 +2,13 @@
 
 # Rules
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 Every balance number, straight from `packages/core/src/rules.ts`.
 
 | Rule | Value |
 | --- | --- |
-| `rulesVersion` | 6 |
+| `rulesVersion` | 7 |
 | `board.radius` | 4 |
 | `board.startRadius` | 1 |
 | `board.tileWeights.meadow` | 55 |
@@ -16,6 +16,8 @@ Every balance number, straight from `packages/core/src/rules.ts`.
 | `board.tileWeights.scree` | 15 |
 | `board.tileWeights.thicket` | 10 |
 | `board.featurePercent` | 5 |
+| `run.trophiesToWin` | 9 |
+| `run.hearths` | 4 |
 | `hearth.silver` | 10, 12, 14 |
 | `hearth.insight` | 4, 5, 6 |
 | `economy.price.common` | 3 |
