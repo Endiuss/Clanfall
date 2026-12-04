@@ -2,7 +2,7 @@
 
 # Shop
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Effects](effects.md) · [Tags](tags.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 Each round the shop, the column on the right of the screen, offers 4 structures. Each offer rolls a rarity with the season's odds, then picks a structure of that rarity at random (if that rarity has none yet, the next lower one). Offers are not used up: the same structure can be offered again, even twice in one shop. The shop draws from its own random stream of the run seed, so the same seed and the same choices always give the same shops.
 

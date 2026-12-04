@@ -2,9 +2,9 @@
 
 # Woodshed
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Effects](effects.md) · [Tags](tags.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
-Next to a Grove: pays 1 Silver each round. Neighbouring Ranged units get +3 Damage.
+Next to a Grove: pays 1 Silver each round. Neighbouring Ranged units get +2 Damage.
 
 | Property | Value |
 | --- | --- |
@@ -18,12 +18,12 @@ Next to a Grove: pays 1 Silver each round. Neighbouring Ranged units get +3 Dama
 
 ## Levels
 
-Buy another copy from the [shop](shop.md) to merge it into this one.
+Buy another copy from the [shop](shop.md) to merge it into this one. Units and towers get x1, x2 or x3 Health and Damage; [effects](effects.md) use the values of the level.
 
-| Level | Copies bought | Income and unit strength |
+| Level | Copies bought | Does |
 | --- | --- | --- |
-| 1 | 1 | x1 |
-| 2 | 2 | x2 |
-| 3 | 3 | x3 |
+| 1 | 1 | Next to a Grove: pays 1 Silver each round. Neighbouring Ranged units get +2 Damage. |
+| 2 | 2 | Next to a Grove: pays 2 Silver each round. Neighbouring Ranged units get +4 Damage. |
+| 3 | 3 | Next to a Grove: pays 3 Silver each round. Neighbouring Ranged units get +6 Damage. |
 
 Back to [all structures](structures.md).

@@ -2,7 +2,7 @@
 
 # Clanfall wiki
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Effects](effects.md) · [Tags](tags.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 Clanfall is a roguelike settlement auto-battler. In one run you grow a small hex settlement round by round, buy structures, draw omens from patron spirits, and watch your settlement fight other players' settlements automatically. Opponents are ghosts: saved snapshots of other runs at the same stage.
 
@@ -12,6 +12,7 @@ This wiki is generated from the game's own data, so every number here is the num
 - [Tiles](tiles.md): tile types and terrain features
 - [Shop](shop.md): offers, rarity odds, rerolls, lock and merging
 - [Structures](structures.md): everything you can build, one page each
+- [Effects](effects.md) and [tags](tags.md): how structures help their neighbours and the treasury
 - [Kin](kin.md) and [currencies](currencies.md): your workers, Silver and Insight
 - [Run](run.md): how a run is won or lost: Trophies, Hearths and the Last Stand
 - [Rounds](round.md): what happens each round

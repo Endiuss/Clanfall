@@ -2,9 +2,9 @@
 
 # Shieldwall Camp
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Effects](effects.md) · [Tags](tags.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
-Sends one Shieldbearer per Kin. Neighbouring units get +15 Armor.
+Sends one Shieldbearer per Kin. Neighbouring units get +2 Armor.
 
 | Property | Value |
 | --- | --- |
@@ -18,12 +18,12 @@ Sends one Shieldbearer per Kin. Neighbouring units get +15 Armor.
 
 ## Levels
 
-Buy another copy from the [shop](shop.md) to merge it into this one.
+Buy another copy from the [shop](shop.md) to merge it into this one. Units and towers get x1, x2 or x3 Health and Damage; [effects](effects.md) use the values of the level.
 
-| Level | Copies bought | Income and unit strength |
+| Level | Copies bought | Does |
 | --- | --- | --- |
-| 1 | 1 | x1 |
-| 2 | 2 | x2 |
-| 3 | 3 | x3 |
+| 1 | 1 | Sends one Shieldbearer per Kin. Neighbouring units get +2 Armor. |
+| 2 | 2 | Sends one Shieldbearer per Kin. Neighbouring units get +4 Armor. |
+| 3 | 3 | Sends one Shieldbearer per Kin. Neighbouring units get +6 Armor. |
 
 Back to [all structures](structures.md).

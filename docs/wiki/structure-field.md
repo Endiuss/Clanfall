@@ -2,9 +2,9 @@
 
 # Field
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Effects](effects.md) · [Tags](tags.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
-Pays 1 Silver each round. Neighbouring units get +20 Health; on Loam, 4 more each round.
+Pays 1 Silver each round. Neighbouring units get +20 Health. On Loam: neighbouring units get +4 Health more for each round it has stood.
 
 | Property | Value |
 | --- | --- |
@@ -18,12 +18,12 @@ Pays 1 Silver each round. Neighbouring units get +20 Health; on Loam, 4 more eac
 
 ## Levels
 
-Buy another copy from the [shop](shop.md) to merge it into this one.
+Buy another copy from the [shop](shop.md) to merge it into this one. Units and towers get x1, x2 or x3 Health and Damage; [effects](effects.md) use the values of the level.
 
-| Level | Copies bought | Income and unit strength |
+| Level | Copies bought | Does |
 | --- | --- | --- |
-| 1 | 1 | x1 |
-| 2 | 2 | x2 |
-| 3 | 3 | x3 |
+| 1 | 1 | Pays 1 Silver each round. Neighbouring units get +20 Health. On Loam: neighbouring units get +4 Health more for each round it has stood. |
+| 2 | 2 | Pays 2 Silver each round. Neighbouring units get +40 Health. On Loam: neighbouring units get +8 Health more for each round it has stood. |
+| 3 | 3 | Pays 3 Silver each round. Neighbouring units get +60 Health. On Loam: neighbouring units get +12 Health more for each round it has stood. |
 
 Back to [all structures](structures.md).

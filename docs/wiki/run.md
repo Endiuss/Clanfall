@@ -2,7 +2,7 @@
 
 # Run
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Effects](effects.md) · [Tags](tags.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 A run is one game, from round 1 to Victory or Defeat. Every round you build in the [shop](shop.md), then press **Fight** to battle that round's opponent. Until ghosts of other players arrive (0.16.0) the opponent is a **bot**: a simple player that played the same number of rounds from its own seed, so every round brings a different settlement of about your stage.
 

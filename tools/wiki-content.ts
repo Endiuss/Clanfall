@@ -1,9 +1,9 @@
 // Builds the game wiki from the core catalog and RULES. Pure: returns file path -> markdown.
 // tools/wiki.ts writes it to docs/wiki/; tools/test/wiki.test.ts fails when the files on disk differ.
 import {
-  FEATURES, FEATURE_INFO, LONGHEARTH_INFO, RARITIES, RULES, SEASONS, STRUCTURES, STRUCTURE_KINDS, TILE_INFO, TILE_TYPES, UNITS, UNIT_KINDS, hexCount, kinPrice, poolOf,
-  priceOf, rerollPrice,
-  type StructureKind,
+  FEATURES, FEATURE_INFO, LONGHEARTH_INFO, RARITIES, RULES, SEASONS, STRUCTURES, STRUCTURE_KINDS, TAGS, TILE_INFO, TILE_TYPES, UNITS, UNIT_KINDS, hexCount, kinPrice, poolOf,
+  effectText, priceOf, rerollPrice, structureText,
+  type Effect, type StructureKind,
 } from "@clanfall/core";
 
 export const WIKI_DIR = "docs/wiki";
@@ -15,6 +15,8 @@ export const NAV: readonly [string, string][] = [
   ["Tiles", "tiles.md"],
   ["Shop", "shop.md"],
   ["Structures", "structures.md"],
+  ["Effects", "effects.md"],
+  ["Tags", "tags.md"],
   ["Kin", "kin.md"],
   ["Run", "run.md"],
   ["Rounds", "round.md"],
@@ -47,6 +49,7 @@ function indexPage(): string {
       `- [Tiles](tiles.md): tile types and terrain features\n` +
       `- [Shop](shop.md): offers, rarity odds, rerolls, lock and merging\n` +
       `- [Structures](structures.md): everything you can build, one page each\n` +
+      `- [Effects](effects.md) and [tags](tags.md): how structures help their neighbours and the treasury\n` +
       `- [Kin](kin.md) and [currencies](currencies.md): your workers, Silver and Insight\n` +
       `- [Run](run.md): how a run is won or lost: Trophies, Hearths and the Last Stand\n` +
       `- [Rounds](round.md): what happens each round\n` +
@@ -103,8 +106,8 @@ function structuresPage(): string {
       `- **Camps** send one unit into battle for each Kin staffing them (at most 3).\n` +
       `- **Towers** fight from their hex.\n- **Support** structures pay income or strengthen their neighbours.\n\n` +
       `Buying a copy of a structure you own **merges** it: the copy levels up the one on the board, up to level ${RULES.maxLevel}. ` +
-      `Each level multiplies its income and the Health and Damage of the units or tower it fields (x2 at level 2, x3 at level 3).\n\n` +
-      `Effects other than income become active with adjacency effects (0.9.0).\n\n` +
+      `Each level multiplies the Health and Damage of the units or tower it fields (x2 at level 2, x3 at level 3), and its ` +
+      `[effects](effects.md) use their level 2 or 3 values.\n\n` +
       table(["Structure", "Rarity", "Price", "Tags", "Does"], rows),
   );
 }
@@ -124,8 +127,9 @@ function structurePage(k: StructureKind): string {
         ["Sells for", `${Math.floor((priceOf(k) * RULES.economy.sellRefundPercent) / 100)} Silver at level 1`],
         ["Icon key", `\`${s.icon}\``],
       ]) +
-      `\n## Levels\n\nBuy another copy from the [shop](shop.md) to merge it into this one.\n\n` +
-      table(["Level", "Copies bought", "Income and unit strength"], Array.from({ length: RULES.maxLevel }, (_, i) => [i + 1, i + 1, `x${i + 1}`])) +
+      `\n## Levels\n\nBuy another copy from the [shop](shop.md) to merge it into this one. Units and towers get x1, x2 or x3 Health ` +
+      `and Damage; [effects](effects.md) use the values of the level.\n\n` +
+      table(["Level", "Copies bought", "Does"], Array.from({ length: RULES.maxLevel }, (_, i) => [i + 1, i + 1, structureText(s, i + 1)])) +
       `\nBack to [all structures](structures.md).\n`,
   );
 }
@@ -221,7 +225,8 @@ function battlePage(): string {
       `- **[Rising Frost](rising-frost.md)** ends long fights.\n` +
       `- **Result**: the side with units left wins. Both sides wiped on the same tick, or both standing at the cap, is a ` +
       `**draw**: nobody gains a Trophy or loses a Hearth.\n\n` +
-      `Structures cannot be attacked. Effects other than spawning and tower shots arrive with adjacency effects (0.9.0).\n\n` +
+      `Structures cannot be attacked. Before the battle each unit gets the [effects](effects.md) of its structure and its ` +
+      `neighbours: extra Health, Damage, Armor and Mending. Crit and Regen are counted now and take effect with status effects (0.10.0).\n\n` +
       `## Watching a battle\n\nPress **Fight** in the settlement. Both boards appear front to front, yours (blue) at the bottom and ` +
       `the opponent (red) at the top: a bot settlement (see [run](run.md)). Press **Fight!** to ` +
       `start. Play at **1x, 2x or 4x**, **pause**, or **skip** to the end; the game remembers your speed. **Numbers** turns ` +
@@ -284,6 +289,52 @@ function shopPage(): string {
   );
 }
 
+/** The first catalog effect matching a test, with its structure, for generated examples. */
+function exampleOf(test: (e: Effect) => boolean): string {
+  for (const k of STRUCTURE_KINDS) {
+    const e = STRUCTURES[k].effects.find(test);
+    if (e) return `[${STRUCTURES[k].name}](${structFile(k)}): "${effectText(e, undefined, STRUCTURES[k].role === "tower")}"`;
+  }
+  return "none yet";
+}
+
+function effectsPage(): string {
+  const shapes: [string, string, (e: Effect) => boolean][] = [
+    ["Give", "neighbouring structures' units (or only those with a tag) get a bonus", (e) => e.shape === "give" && !e.per && !e.where && !e.growth],
+    ["Collect", "this structure's own units or tower get a bonus per neighbouring structure with a tag", (e) => e.shape === "self" && !!e.per && "neighbour" in e.per],
+    ["Count", "the amount is multiplied by structures with a tag you own anywhere, empty colonized hexes, Silver held or Kin working it", (e) => !!e.per && !("neighbour" in e.per)],
+    ["Tile", "works only, works double, or adds more on a tile type or next to a Grove or Crag", (e) => !!e.where && !(e.shape === "give" && e.growth)],
+    ["Round", "grows each round the structure has stood on the board", (e) => e.shape === "give" && !!e.growth],
+    ["Income", "Silver or Insight paid at the start of each round", (e) => e.shape === "income" && !e.per && !e.where],
+  ];
+  return page(
+    "Effects",
+    `What a structure does is data: a list of effects. The rules text on cards, in the inspect panel and on this wiki is ` +
+      `written from that data, so they always agree with the game.\n\n` +
+      `- **Neighbours** are the six touching hexes.\n` +
+      `- Effects that raise battle stats land on structures that field units (camps) or shoot (towers); every unit a camp sends ` +
+      `gets its camp's bonuses.\n` +
+      `- The same bonus from two sources **adds up**. Values are whole numbers, for levels 1, 2 and 3 (written a/b/c).\n` +
+      `- Effects are worked out from the settlement as it stands when the battle starts or the round's income is paid; the ` +
+      `order you built in never matters.\n` +
+      `- **Armor** lowers each hit by its value (a hit still deals at least 1). **Mending** adds to a healer's heal. **Crit** ` +
+      `and **Regen** are counted now and take effect with status effects (0.10.0).\n\n` +
+      `## Shapes\n\n` +
+      table(["Shape", "What it does", "Example"], shapes.map(([n, d, t]) => [`**${n}**`, d, exampleOf(t)])) +
+      `\nIn the settlement, tap a structure to see what it gives and gets right now; while dragging a structure or a card, ` +
+      `each hex shows what it would give and get there.\n`,
+  );
+}
+
+function tagsPage(): string {
+  const rows = TAGS.map((t) => [`**${cap(t)}**`, STRUCTURE_KINDS.filter((k) => (STRUCTURES[k].tags as readonly string[]).includes(t))
+    .map((k) => `[${STRUCTURES[k].name}](${structFile(k)})`).join(", ") || "none yet"]);
+  return page(
+    "Tags",
+    `Every structure has tags. [Effects](effects.md) and, from 0.12.0, omens pick their targets by tag.\n\n` + table(["Tag", "Structures"], rows),
+  );
+}
+
 function rulesPage(): string {
   const rows: (string | number)[][] = [];
   const walk = (prefix: string, v: unknown): void => {
@@ -301,6 +352,8 @@ export function generateWiki(): ReadonlyMap<string, string> {
     ["board.md", boardPage()],
     ["tiles.md", tilesPage()],
     ["shop.md", shopPage()],
+    ["effects.md", effectsPage()],
+    ["tags.md", tagsPage()],
     ["structures.md", structuresPage()],
     ...STRUCTURE_KINDS.map((k) => [structFile(k), structurePage(k)] as [string, string]),
     ["kin.md", kinPage()],

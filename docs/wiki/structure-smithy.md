@@ -2,9 +2,9 @@
 
 # Smithy
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Effects](effects.md) · [Tags](tags.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
-Neighbouring units get +10 Armor per Melee structure you own; on Scree, 8 more.
+Neighbouring units get +1 Armor per Melee structure you own; on Scree, 2 more.
 
 | Property | Value |
 | --- | --- |
@@ -18,12 +18,12 @@ Neighbouring units get +10 Armor per Melee structure you own; on Scree, 8 more.
 
 ## Levels
 
-Buy another copy from the [shop](shop.md) to merge it into this one.
+Buy another copy from the [shop](shop.md) to merge it into this one. Units and towers get x1, x2 or x3 Health and Damage; [effects](effects.md) use the values of the level.
 
-| Level | Copies bought | Income and unit strength |
+| Level | Copies bought | Does |
 | --- | --- | --- |
-| 1 | 1 | x1 |
-| 2 | 2 | x2 |
-| 3 | 3 | x3 |
+| 1 | 1 | Neighbouring units get +1 Armor per Melee structure you own; on Scree, 2 more. |
+| 2 | 2 | Neighbouring units get +2 Armor per Melee structure you own; on Scree, 4 more. |
+| 3 | 3 | Neighbouring units get +3 Armor per Melee structure you own; on Scree, 6 more. |
 
 Back to [all structures](structures.md).

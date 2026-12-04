@@ -2,7 +2,7 @@
 
 # Battle
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Effects](effects.md) · [Tags](tags.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 Each battle is fought automatically between two settlements. It is computed, not animated: the same seed and the same two boards always give the same result, on every machine, so a battle can be replayed and checked.
 
@@ -14,7 +14,7 @@ Each battle is fought automatically between two settlements. It is computed, not
 - **[Rising Frost](rising-frost.md)** ends long fights.
 - **Result**: the side with units left wins. Both sides wiped on the same tick, or both standing at the cap, is a **draw**: nobody gains a Trophy or loses a Hearth.
 
-Structures cannot be attacked. Effects other than spawning and tower shots arrive with adjacency effects (0.9.0).
+Structures cannot be attacked. Before the battle each unit gets the [effects](effects.md) of its structure and its neighbours: extra Health, Damage, Armor and Mending. Crit and Regen are counted now and take effect with status effects (0.10.0).
 
 ## Watching a battle
 
