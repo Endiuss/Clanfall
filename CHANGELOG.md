@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-04
+- Tags and the effect DSL
+
 ## [0.8.1] - 2026-12-04
 - Fix: The shop is a column on the right that shows all four cards, Reroll and Lock whole, with no scroll bar
   - Symptom: the bottom shop strip cut its cards off and showed a scroll bar (Andrei, on 0.7.0); phones had to scroll sideways.
