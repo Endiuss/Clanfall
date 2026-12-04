@@ -17,7 +17,8 @@ const byVersion = (a, b) => {
 };
 
 createServer((req, res) => {
-  const url = decodeURIComponent((req.url ?? "/").split("?")[0]);
+  let url;
+  try { url = decodeURIComponent((req.url ?? "/").split("?")[0]); } catch { res.writeHead(400); res.end("bad request"); return; }
   if (url === "/") {
     const builds = existsSync(root) ? readdirSync(root).filter((d) => /^v\d+\.\d+\.\d+$/.test(d)).sort(byVersion) : [];
     const items = builds.map((b) => `<li><a href="/${b}/">${b}</a> <small>built ${statSync(join(root, b)).mtime.toISOString().slice(0, 16).replace("T", " ")} UTC</small></li>`).join("");

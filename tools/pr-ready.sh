@@ -16,5 +16,5 @@ if [[ "$branch" != harness/* ]]; then
   if grep -q "| OPEN |" "$d/intent.md"; then echo "$d/intent.md has unanswered questions (OPEN)"; exit 1; fi
 fi
 bash scripts/local-ci.sh --mutation --e2e
-gh pr ready
+if command -v gh >/dev/null 2>&1; then gh pr ready; else node scripts/github-pr.mjs ready; fi
 echo "PR is ready. CodeRabbit reviews once. For a re-review after fixes comment: @coderabbitai review"

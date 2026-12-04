@@ -1,0 +1,4 @@
+# Lane worktrees (tools/lane.sh) live inside the repo folder but are never committed.
+worktrees/
+# Personal Claude Code settings stay on one machine.
+settings.local.json

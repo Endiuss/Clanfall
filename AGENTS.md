@@ -6,6 +6,14 @@ a human (the producer) approves merges and releases. The full plan is in `docs/P
 `docs/design/GAMEPLAY.md`, assets `docs/ASSETS.md`, agent tools and producer inputs `harness/TOOLS.md`; the agent workflow (team, PR flow,
 testing, local CI) is in `harness/README.md`.
 
+**Working directory: `D:\Clanfall`.** All work, by every agent and subagent, happens in `D:\Clanfall` or in a lane
+worktree inside it (`D:\Clanfall\.claude\worktrees\<lane>`, via `tools/lane.sh`). Never `D:\Any-Project-Pipeline`,
+never `D:\Clanfall-lanes`, never another folder. Claude Code hooks in `.claude/settings.json` enforce it (`CLAUDE.md`).
+
+**Delegated work goes only to the role agents** in `.claude/agents/`, one per role in the team table (`harness/README.md`).
+The lead (main session, `ship-feature`) hands each piece to the role that owns its files; the guard hook refuses any
+other subagent and logs every delegation (`node scripts/agent-log.mjs`).
+
 ## Stack (fixed by the job spec)
 HTML5 + TypeScript, PixiJS v8 (Canvas/WebGL/WebGPU), Vite, Git/GitHub, TexturePacker + Spine
 (+ Adobe Animate exports), Node backend API with analytics, Vitest + fast-check + Stryker.
@@ -20,6 +28,7 @@ HTML5 + TypeScript, PixiJS v8 (Canvas/WebGL/WebGPU), Vite, Git/GitHub, TexturePa
 | `tools/` | all | Scripts agents run: replay, balance, wiki, feature/fix/PR/release flow. |
 | `docs/wiki/` | generated | Player wiki built by `npm run wiki` from `packages/core/src/catalog.ts` + `RULES`. Never edit by hand. |
 | `.claude/skills/` | all | One skill per role. Load yours before working. |
+| `.claude/agents/` | all | One subagent per role; it preloads its skill and states the working directory. |
 
 ## Non-negotiables
 1. **Determinism.** In `packages/core`: no `Math.random`, `Date`, `performance.now`, floats in state, or input mutation. Use `rng.ts`. Balance numbers only in `rules.ts`.
@@ -43,8 +52,8 @@ HTML5 + TypeScript, PixiJS v8 (Canvas/WebGL/WebGPU), Vite, Git/GitHub, TexturePa
 9. **Every finished version gets a verified test link.** Run `tools/test-build.sh`: it builds the version, serves it
    at `http://localhost:4300/v<version>/`, runs the full e2e suite against that URL and checks the dev server on 5173
    reports the same version. E2E is mandatory. Report the link, commit and e2e result; without them the version is not done.
-10. **Work in parallel lanes.** Independent work runs at the same time in separate worktrees (`tools/lane.sh new <branch>`),
-   each with its own ports. Merge order is still version order (`harness/README.md`, Parallel lanes).
+10. **Work in parallel lanes.** Independent work runs at the same time in separate worktrees (`tools/lane.sh new <branch>`,
+   inside `D:\Clanfall\.claude\worktrees\`; remove only with `tools/lane.sh rm`), each with its own ports. Merge order is still version order (`harness/README.md`, Parallel lanes).
 11. **Stay in your lane.** Change files outside your role's paths only when the feature needs it, and say so in the PR.
 
 ## Commands

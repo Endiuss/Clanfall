@@ -8,7 +8,7 @@ number and never appears in the game `CHANGELOG.md` or the 30-version roadmap in
 ## 1. What counts as harness
 
 The list is `harness/paths.txt` (read by `scripts/check-version.mjs`). Today:
-`.claude/`, `.githooks/`, `.github/`, `harness/`, `scripts/`, `tools/*.sh`, `.mcp.json`, `.coderabbit.yaml`,
+`.claude/` (settings, hooks, agents, skills), `.githooks/`, `.github/`, `harness/`, `scripts/`, `tools/*.sh`, `.mcp.json`, `.coderabbit.yaml`,
 `stryker.config.json`, `AGENTS.md`, `CLAUDE.md`, `Makefile`.
 
 Everything else is **game**: `packages/`, `apps/`, `assets/`, `docs/` (plan, design, assets, wiki),
@@ -71,15 +71,40 @@ Later (once hosting exists, see `harness/TOOLS.md`) the same step also publishes
 
 Work runs in parallel wherever the roadmap allows. Each independent piece (a game version whose intent is
 agreed, a harness change, intent drafting, asset work) gets its own lane: `tools/lane.sh new <branch>` makes a
-git worktree in `../Clanfall-lanes/<branch>` with its own ports (lane N: dev 5200+10N, preview 5202+10N), sharing
+git worktree inside the repo folder, `D:\Clanfall\.claude\worktrees\<branch>` (git-ignored, skipped by Stryker), with its own ports (lane N: dev 5200+10N, preview 5202+10N), sharing
 `node_modules` with the main checkout. `scripts/local-ci.sh --e2e` and `tools/test-build.sh` use the lane's
 ports, so lanes never collide; all test builds still appear on http://localhost:4300/.
 Rules that do not change: one agent per lane, no two lanes edit the same files, an agreed intent before code,
 e2e and local CI before done, wiki updates, harness separate, and **merge order is version order** (a lane
 lands on `main` only after every lower version has landed; it rebases first). `tools/lane.sh list` shows lanes,
-`tools/lane.sh rm <branch>` removes one (unlinking the shared `node_modules` first).
+`tools/lane.sh rm <branch>` removes one (unlinking the shared `node_modules` first; the guard hook refuses a raw
+`git worktree remove`, which once followed the junction and deleted the main checkout's files).
 
-## 3. Agent tools and producer inputs
+## 3. Claude Code setup (in the repo)
+
+Everything a Claude Code session needs is committed; nothing in `~/.claude` is required (`CLAUDE.md` lists each piece).
+
+- **Working directory `D:\Clanfall`** for every session and subagent. `.claude/hooks/session-start.mjs` (SessionStart)
+  states it with the branch and versions, says STOP when a session runs elsewhere, and installs `.githooks`.
+  `.claude/hooks/guard.mjs` (PreToolUse, rules in `rules.mjs`) refuses `D:\Any-Project-Pipeline` and `D:\Clanfall-lanes`
+  paths, pushes to `main`, PR merges and raw `git worktree remove`, in every permission mode. Another machine (a CI
+  runner, a cloud session) sets `CLANFALL_ROOT` to its own checkout.
+- **Subagents** in `.claude/agents/<role>.md`, one per role in section 4, each preloading its skill. They are the only
+  agents that take delegated work: the guard refuses general-purpose agents, forks and Workflows (read-only Explore, Plan,
+  claude-code-guide and web-fetch stay allowed), and logs every delegation to `reports/agents.log`
+  (`node scripts/agent-log.mjs` shows which agent did what).
+- **Self-check**: `scripts/check-harness.mjs` and `node --test scripts/test/` run in `scripts/local-ci.sh`: settings
+  parse, hook files exist, agents and skills match, the working directory is stated, nothing executable points outside
+  the repo, shell scripts are LF.
+- **Fresh-clone proof**: `scripts/verify-fresh-clone.sh [--claude]` clones the branch into an empty temp folder, runs
+  `npm ci`, the self-check, the hooks and local CI, and with `--claude` a headless Claude Code run that must load every
+  agent and skill, run the SessionStart hook and be refused by the guard. Run it before a harness PR leaves draft.
+- **Version gate base**: `scripts/check-version.mjs` compares with `main` or the `release/*` branch the work stacks on,
+  whichever shares more history, so a fresh GitHub clone works while a release PR is still open.
+- **PRs without `gh`**: `tools/pr-draft.sh` (env `PR_BASE`, `PR_ASSIGNEE`) and `tools/pr-ready.sh` fall back to
+  `scripts/github-pr.mjs`, which uses git's stored GitHub credential. It has no merge command.
+
+## 3b. Agent tools and producer inputs
 
 See `harness/TOOLS.md`.
 

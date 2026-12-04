@@ -5,6 +5,22 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-04
+- The whole Claude Code setup lives in the repo, and the working directory is `D:\Clanfall` for every session and subagent.
+- `.claude/settings.json` (project scope): permissions for routine CI commands, the `chrome-devtools` MCP server enabled, and two hooks.
+  SessionStart (`.claude/hooks/session-start.mjs`) states the working directory, branch and versions, says STOP when a session runs outside `D:\Clanfall` (or a lane inside it), and installs `.githooks`.
+  PreToolUse (`.claude/hooks/guard.mjs`, rules in `rules.mjs`) refuses paths in `D:\Any-Project-Pipeline` or `D:\Clanfall-lanes`, pushes to `main`, PR merges and raw `git worktree remove`.
+- `.claude/agents/`: one subagent per role (core-sim, economy-design, client-rendering, asset-pipeline, pvp-backend, qa-mutation, release-devops, review-liaison), each preloading its skill and stating the working directory. They are the only agents that take delegated work: the guard refuses any other subagent (general-purpose, forks; read-only Explore, Plan, claude-code-guide, web-fetch stay allowed) and multi-agent Workflows, in the main session and in subagents, and logs every delegation to `reports/agents.log` (`node scripts/agent-log.mjs`). `ship-feature` delegates each step to its role.
+- Lanes move inside the repo folder: `tools/lane.sh` creates them in `.claude/worktrees/` (git-ignored by `.claude/.gitignore`, skipped by Stryker), never in `../Clanfall-lanes`.
+- Lane `node_modules` (`scripts/lane-modules.mjs`): installed packages link to the main checkout, but `@clanfall/*` link to the lane's own workspaces. A single junction to the main `node_modules` made lanes test the main checkout's `@clanfall/core` (another branch's code). `tools/lane.sh rm` removes only the links.
+- `scripts/check-harness.mjs` and `scripts/test/hooks.test.mjs` (node --test) run in `scripts/local-ci.sh`: the setup is complete and points nowhere outside the repo.
+- `scripts/verify-fresh-clone.sh [--claude]`: clones a branch into an empty folder and runs `npm ci`, the self-check, the hooks and local CI there; `--claude` adds a headless Claude Code run that must load every agent and skill, run SessionStart and be refused by the guard.
+- `scripts/check-version.mjs` takes as base `main` or the `release/*` branch the work stacks on (whichever shares more history, local or any remote), so it works in a fresh GitHub clone while a release PR is open.
+- `scripts/github-pr.mjs` (create, ready, view; no merge) for PRs without the `gh` CLI; `tools/pr-draft.sh` (`PR_BASE`, `PR_ASSIGNEE`), `pr-ready.sh` and `release.sh` use it and push to the `github` remote when there is one.
+- `CLAUDE.md`, `AGENTS.md`, `harness/README.md` (new section 3), `harness/TOOLS.md` (what stays outside the repo) and `ship-feature` updated.
+- Review fixes: the guard refuses `Write`/`Edit`/`NotebookEdit` outside the checkout (its lanes, the temp dir and `~/.claude` stay allowed) and pushes to `refs/heads/main`; SessionStart installs `.githooks` only in the approved checkout and never replaces an existing `core.hooksPath`; `check-version.mjs` passes ref names to git as arguments, not shell text; `github-pr.mjs` bounds the credential lookup and reports an unparseable remote; a failing harness self-check now fails local CI.
+- Review fixes from PR #1 (harness files): `verify-client` documents the real debug API and test ids; the version gate's "- Version:" regex keeps its backslashes; local CI tests and stops only a preview it started; `serve-builds.mjs` answers 400 to malformed URLs instead of crashing; `tools/lane.sh new` takes the smallest free lane number under a lock; `new-fix.sh` and `new-harness.sh` branch from `main` without checking it out and stop on a dirty tree.
+
 ## [1.6.0] - 2026-12-03
 - Intent + specs -> plan -> code: every game version has `intent.md`, `specs.md` and `plan.md` in `docs/versions/<version>/`. New templates `harness/templates/specs.md` and `plan.md`; `scripts/new-version-docs.mjs` (was `new-intent.mjs`) creates all three from `tools/new-feature.sh` and `tools/new-fix.sh`.
 - Intent questions move to a **Questions** section: asked to the producer in chat, answers recorded in the intent with their date.

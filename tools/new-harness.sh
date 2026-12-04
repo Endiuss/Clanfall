@@ -5,7 +5,11 @@
 set -euo pipefail
 slug="${1:?slug required, e.g. server-verify-skill}"; note="${2:?changelog note required}"; kind="${3:-minor}"
 git fetch origin main 2>/dev/null || true
-git switch main && (git pull --ff-only 2>/dev/null || true)
+# Start from main without checking it out (another worktree may hold it), and stop if it cannot be found.
+[ -z "$(git status --porcelain)" ] || { echo "working tree not clean: commit or set your changes aside first"; exit 1; }
+start=main
+git rev-parse --verify --quiet origin/main >/dev/null && git merge-base --is-ancestor main origin/main && start=origin/main
+git switch --detach "$start"
 version=$(node scripts/bump-version.mjs --harness "$kind" "$note")
 git switch -c "harness/${slug}"
 git add harness/VERSION harness/CHANGELOG.md

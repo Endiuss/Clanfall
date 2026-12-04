@@ -13,13 +13,13 @@ change is not done until you have seen it work in a real browser, on both projec
 | Piece | Where | What it is for |
 | --- | --- | --- |
 | Playwright suite | `e2e/*.spec.ts`, `playwright.config.ts` | Repeatable checks. Projects: `desktop` (1280x720, mouse), `mobile` (Pixel 7, touch), `perf` (CDP) |
-| Fixtures | `e2e/support/fixtures.ts` | `game` (open, tapTile, press, hud, call) and an automatic console-error guard |
+| Fixtures | `e2e/support/fixtures.ts` | `game` (open, tapHex, press, drag, dragCardToHex, dragHex, pinch, endRound, hud, expectInspectMatches, call) and an automatic console-error guard |
 | CDP helpers | `e2e/support/cdp.ts` | CPU/network throttling, heap/DOM metrics, network totals, FPS, Chrome traces |
-| Debug API | `window.__game`, contract in `apps/client/src/debug-api.ts` | Read state, seed, queue orders, end/advance turns, export and replay order logs, tile coordinates |
-| Test ids | `data-testid` on every HUD field and control | `hud-turn hud-food hud-wood hud-gold hud-renown hud-claim-cost hud-queued hud-message`, `end-turn`, `jobs-panel jobs-idle`, `job-<farmer|woodcutter|miner>-<inc|dec|count>`, `board` (canvas), `version` |
+| Debug API | `window.__game`, contract in `apps/client/src/debug-api.ts` | Read state, apply commands, start or replay runs, battles, hex coordinates, camera, previews |
+| Test ids | `data-testid` on every HUD field and control | HUD `hud-round hud-silver hud-insight hud-kin hud-trophies hud-hearths hud-seed hud-message`, `buy-kin fight new-run`, shop `tray shop-<slot> reroll lock`, `inspect-*` and `action-*`, `sell-zone`, battle `battle-*`, `speed-<1|2|4>`, `results-*`, end `end-*`, `board` (canvas), `version` (full list: `apps/client/index.html`) |
 | Chrome DevTools MCP | `.mcp.json` (`chrome-devtools`) | Interactive DevTools for an agent: console, network, traces with insights, CPU/network emulation, heap snapshots, Lighthouse |
 
-The debug API is on in the dev server and in builds opened with `?debug=1`. `?seed=<int>` fixes the map.
+The debug API is on in the dev server and in builds opened with `?debug=1`. `?seed=<int>` fixes the run.
 
 ## 1. Run the suite
 
@@ -40,22 +40,23 @@ Outputs (not committed) are under `reports/e2e/`: `html/`, `results/`, `perf/*.j
 ## 2. Test a change as a user
 
 1. Write or extend a spec first (`/tdd`): import `test, expect` from `./support/fixtures.ts`.
-2. Act only through what a user has: `game.tapTile(id)` (touch tap on mobile, mouse click on desktop, on the
-   real canvas), `game.press("<testid>")` for DOM controls. Use `game.call(...)` to **read** state or to set up
+2. Act only through what a user has: `game.tapHex(id)` (touch tap on mobile, mouse click on desktop, on the
+   real canvas), `game.dragCardToHex(kind, id)`, `game.press("<testid>")` for DOM controls. Use `game.call(...)` to **read** state or to set up
    a position you cannot reach quickly by hand, never as a shortcut for the behaviour under test.
-3. Assert what the user sees (`expect(game.testId("hud-wood")).toHaveText("10")`) and that it matches the sim
-   (`await game.expectHudMatchesState()`).
+3. Assert what the user sees (`expect(game.testId("hud-silver")).toHaveText("7")`) and that it matches the sim
+   (`await game.hud()` against `await game.call("state")`, `await game.expectInspectMatches(id)`).
 4. Run it on both projects. A test that only passes on one is a bug in the game or in the test.
 5. Any new HUD element or control gets a `data-testid` in the same change, and a line in the table above.
 6. A new debug API method goes in `debug-api.ts` (contract) and `debug.ts`, with a test in `debug-api.spec.ts`.
 
-Recipe, adjacent claim on a seeded match:
+Recipe, build a Field from the shop on a seeded run:
 ```ts
-test("claim", async ({ game }) => {
-  await game.open({ seed: 1234 });
-  await game.tapTile(1);
-  await expect(game.testId("hud-queued")).toHaveText("1");
-  await game.expectHudMatchesState();
+test("build", async ({ game }) => {
+  await game.open({ seed: 1, offering: ["field"] });
+  const hex = (await game.call("state")).board.tiles.find((t) => t.colonized && !t.feature && t.id !== 0)!.id;
+  await game.dragCardToHex("field", hex);
+  await expect.poll(async () => (await game.call("state")).structures.length).toBe(1);
+  await game.expectInspectMatches(hex);
 });
 ```
 
@@ -63,17 +64,19 @@ test("claim", async ({ game }) => {
 
 | Call | Returns / does |
 | --- | --- |
-| `me()`, `state()`, `preview()`, `queued()` | local player id, confirmed state, state with queued orders, queued orders |
-| `hash()` | sha256 of the state, same as `tools/replay.ts` prints |
-| `newMatch(seed, players?)` | fresh match; first player is the local user |
-| `queue(cmd)`, `clearQueue()` | queue as a tap would (`{ok}` or `{ok:false,error}`) |
-| `endTurn(rivalOrders?)`, `advanceTurns(n)` | resolve turns; the rival passes unless given orders |
-| `orderLog()`, `replay(log)` | export the match in `tools/replay.ts` format; replay one and return its hash |
-| `tileCenter(id)` | page coordinates of a tile, for real clicks and taps |
+| `state()`, `hash()`, `log()` | run state (copy); its sha256, same as `tools/replay.ts` prints; the command log in that format |
+| `command(cmd)` | apply one command as the UI would (`{ok}` or `{ok:false,error}`) |
+| `newRun(seed)`, `replay(log)` | start a fresh run; start one from `log.seed`, apply its commands and return the final hash |
+| `seedOffering(kinds, from?)`, `autoShop()` | first seed whose opening shop offers those kinds; play this round's shop as the bot |
+| `battle(seed, a, b)`, `pendingFight()`, `fightUnits()` | headless battle result; the battle Fight opens now; side a's deployed units |
+| `battleView()`, `previewBattle(seed, a, b)` | battle screen state; open the battle screen for any two sides |
+| `hexCenter(id)`, `select(id)`, `selected()`, `inspect()` | page coordinates of a hex for real taps; selection and the inspect panel |
+| `camera()`, `setCamera(c)`, `fit()` | read, set and reset the camera |
+| `preview()` | the drag preview on screen now, or null |
 | `stats()` | Pixi FPS, frames, board children, renderer |
 
-Determinism check from any test: `expect(await game.call("hash")).toBe(replayInNode(await game.call("orderLog"), file))`.
-To reproduce a bug report: save its order log as JSON, `game.call("replay", log)`, then look.
+Determinism check from any test: `expect(await game.call("hash")).toBe(replayInNode(await game.call("log"), file))`.
+To reproduce a bug report: save its command log as JSON, `game.call("replay", log)`, then look.
 
 ## 4. Visual regression
 

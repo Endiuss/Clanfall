@@ -4,12 +4,14 @@
 // - a branch changes either game paths or harness paths (harness/paths.txt), never both;
 // - a game change bumps VERSION above main and has a "## [x.y.z]" section in CHANGELOG.md;
 // - a harness change leaves VERSION alone, bumps harness/VERSION above main and documents it in harness/CHANGELOG.md.
-// Base: origin/main, or local main when it is ahead of origin/main.
-import { execSync } from "node:child_process";
+// Base: main or the release/* branch the current branch stacks on (findBase), local or remote.
+import { execFileSync, execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { isHarnessPath, loadHarnessPatterns } from "./harness-paths.mjs";
 
 const sh = (c) => execSync(c, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+// Ref names go to git as arguments, never through a shell (a branch name may hold $, ( or ;).
+const git = (...args) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 const parse = (v) => v.trim().split(".").map(Number);
 const gt = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 const semver = /^\d+\.\d+\.\d+$/;
@@ -27,17 +29,12 @@ for (const p of ["package.json", "packages/core/package.json", "apps/client/pack
 let branch = "";
 try { branch = sh("git rev-parse --abbrev-ref HEAD"); } catch { /* not a repo */ }
 if (branch && branch !== "main" && !branch.startsWith("release/")) {
-  // Base: origin/main, or local main when it already contains origin/main (landed but not yet pushed).
-  const exists = (ref) => { try { sh(`git rev-parse --verify ${ref}`); return true; } catch { return false; } };
-  let baseRef = exists("origin/main") ? "origin/main" : exists("main") ? "main" : null;
-  if (baseRef === "origin/main" && exists("main")) {
-    try { sh("git merge-base --is-ancestor origin/main main"); baseRef = "main"; } catch { /* main is behind or diverged */ }
-  }
+  const baseRef = findBase(branch);
   if (baseRef) {
-    const show = (file, fallback) => { try { return sh(`git show ${baseRef}:${file}`); } catch { return fallback; } };
+    const show = (file, fallback) => { try { return git("show", `${baseRef}:${file}`); } catch { return fallback; } };
     const baseGame = show("VERSION", "0.0.0").trim();
     const baseHarness = show("harness/VERSION", "0.0.0").trim();
-    const mergeBase = sh(`git merge-base ${baseRef} HEAD`);
+    const mergeBase = git("merge-base", baseRef, "HEAD");
     const changed = [...new Set([
       ...sh(`git diff --name-only ${mergeBase}`).split("\n"),
       ...sh("git ls-files --others --exclude-standard").split("\n"),
@@ -82,7 +79,7 @@ function checkIntent(v, gameFiles) {
     const file = `${dir}/${name}.md`;
     if (!existsSync(file)) fail(`${file} is missing: every version has intent.md, specs.md and plan.md (scripts/new-version-docs.mjs creates them)`);
     const text = readFileSync(file, "utf8");
-    if (!new RegExp(`^- Version: ${v.replaceAll(".", "\.")}\s*$`, "m").test(text)) fail(`${file} has no "- Version: ${v}" line`);
+    if (!new RegExp(`^- Version: ${v.replaceAll(".", "\\.")}\\s*$`, "m").test(text)) fail(`${file} has no "- Version: ${v}" line`);
     if (!/^- Date: \d{4}-\d{2}-\d{2}\s*$/m.test(text)) fail(`${file} has no "- Date: YYYY-MM-DD" line`);
     const m = text.match(/^- Status: ([a-z-]+)\s*$/m);
     if (!m || !rule.statuses.includes(m[1])) fail(`${file} has no valid "- Status:" line (${rule.statuses.join(", ")})`);
@@ -102,6 +99,24 @@ function checkIntent(v, gameFiles) {
   }
 }
 console.log(`version ${version} ok (harness ${harnessVersion})`);
+
+// The branch this one will merge into: among main and release/* (local and every remote), the one sharing the
+// most history with HEAD. That is main normally, and release/vX.Y.Z for work stacked on an unmerged release PR
+// (a fresh clone of GitHub while main still holds only the first commit). Ties go to main.
+function findBase(current) {
+  const refs = sh("git for-each-ref --format=%(refname:short) refs/heads refs/remotes")
+    .split("\n")
+    .filter((r) => r && r !== current && /^(?:[^/]+\/)?(?:main|release\/.+)$/.test(r) && !r.endsWith("/HEAD"));
+  let best = null;
+  for (const ref of refs.sort((a, b) => Number(!a.endsWith("main")) - Number(!b.endsWith("main")))) {
+    let mb;
+    try { mb = git("merge-base", ref, "HEAD"); } catch { continue; }
+    if (!best) { best = { ref, mb }; continue; }
+    if (mb === best.mb) continue;
+    try { git("merge-base", "--is-ancestor", best.mb, mb); best = { ref, mb }; } catch { /* not newer */ }
+  }
+  return best?.ref ?? null;
+}
 
 function fail(msg) {
   console.error(`version check failed: ${msg}`);
