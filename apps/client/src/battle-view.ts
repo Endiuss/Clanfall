@@ -14,12 +14,13 @@ export const fieldToWorld = (x: number, y: number): { x: number; y: number } => 
 
 export const SIDE_COLOR: Record<Side, number> = { a: 0x4f9be0, b: 0xe0574f };
 const UNIT_R = 10;
-const MAX_FLOATERS = 40;
+const MAX_FLOATERS = 24;
 
 class UnitSprite extends Container {
   readonly body = new Graphics();
   readonly bar = new Graphics();
   dead = false;
+  private shown = -1;
 
   constructor(side: Side, letter: string) {
     super();
@@ -29,7 +30,10 @@ class UnitSprite extends Container {
     this.addChild(this.body, t, this.bar);
   }
 
+  /** Redraws the bar only when Health changed: most units are untouched on most frames. */
   setHealth(hp: number, max: number): void {
+    if (hp === this.shown) return;
+    this.shown = hp;
     const w = 22;
     const f = max > 0 ? hp / max : 0;
     this.bar.clear().rect(-w / 2, -UNIT_R - 7, w, 4).fill(0x2b2f36).rect(-w / 2, -UNIT_R - 7, Math.round(w * f), 4).fill(f > 0.5 ? 0x7bd36b : f > 0.25 ? 0xf2c14e : 0xe0574f);
@@ -51,6 +55,7 @@ export class BattleView {
   private readonly fxLayer = new Container();
   private sprites = new Map<number, UnitSprite>();
   private fx: Fx[] = [];
+  private floaters = 0;
   private box = { x: 0, y: 0, width: 1, height: 1 };
   showNumbers = true;
 
@@ -127,7 +132,10 @@ export class BattleView {
       f.g.y -= f.rise * dtFrames;
     }
     const gone = this.fx.filter((f) => f.life <= 0);
-    for (const f of gone) f.g.destroy();
+    for (const f of gone) {
+      if (f.g instanceof Text) this.floaters--;
+      f.g.destroy();
+    }
     this.fx = this.fx.filter((f) => f.life > 0);
   }
 
@@ -162,7 +170,8 @@ export class BattleView {
   }
 
   private number(p: { x: number; y: number }, text: string, color: number): void {
-    if (!this.showNumbers || this.fx.filter((f) => f.g instanceof Text).length >= MAX_FLOATERS) return;
+    if (!this.showNumbers || this.floaters >= MAX_FLOATERS) return;
+    this.floaters++;
     const t = new Text({ text, style: { fill: color, fontSize: 13, fontFamily: "system-ui", fontWeight: "700" } });
     t.anchor.set(0.5);
     t.position.set(p.x, p.y - UNIT_R - 10);
@@ -183,6 +192,7 @@ export class BattleView {
     for (const c of [this.ground, this.structures, this.unitLayer, this.fxLayer]) c.removeChildren().forEach((x) => x.destroy({ children: true }));
     this.sprites.clear();
     this.fx = [];
+    this.floaters = 0;
   }
 }
 
