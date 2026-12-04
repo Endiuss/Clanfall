@@ -47,7 +47,9 @@ test("zoom: wheel on desktop, pinch on touch, clamped", async ({ game, page }) =
   await game.open();
   const z0 = (await game.call("camera")).zoom;
   const box = (await game.testId("board").boundingBox())!;
-  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  // The visible board is the part left of the shop column (0.8.1); fingers pinch there, not over the shop.
+  const shopLeft = (await game.testId("tray").boundingBox())!.x;
+  const centre = { x: box.x + (shopLeft - box.x) / 2, y: box.y + box.height / 2 };
   if (game.touch) {
     await game.pinch(centre, 80, 200);
     await expect.poll(async () => (await game.call("camera")).zoom).toBeGreaterThan(z0 * 1.5);
