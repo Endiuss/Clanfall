@@ -8,11 +8,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [0.8.1] - 2026-12-04
 - Fix: The shop is a column on the right that shows all four cards, Reroll and Lock whole, with no scroll bar
-  - Symptom: TODO
-  - Cause: TODO
-  - Change: TODO
-  - Test: TODO
-  - Risk: TODO
+  - Symptom: the bottom shop strip cut its cards off and showed a scroll bar (Andrei, on 0.7.0); phones had to scroll sideways.
+  - Cause: four 112 px cards with full rules text in a 104 px tall strip with overflow scrolling.
+  - Change: the shop is a right-hand column (Reroll and Lock, then four cards sized to fit, nothing scrolls); the board is fitted beside it; phones get a narrower column without rules text; the sell zone and inspect panel moved clear of it; a card drag cancels only over the shop.
+  - Test: e2e layout spec on desktop and mobile (no overflow, every card whole, every colonized hex left of the shop); all gameplay specs; new visual baselines.
+  - Risk: very short landscape screens make the cards short.
 
 ## [0.8.0] - 2026-12-04
 - A complete run: every round ends with Fight against a bot settlement; a win earns a Trophy, a loss costs a Hearth; 9 Trophies win, and losing the last of 4 Hearths starts the Last Stand (win it once to get a Hearth back). The end screen shows the record, rounds and best structure, with New run. The run is saved in the browser and resumes after a reload.

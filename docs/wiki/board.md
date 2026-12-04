@@ -14,4 +14,4 @@ Every run gives you a private hex board of radius 4 (61 hexes), generated from t
 
 ## Controls
 
-Drag to pan, scroll or pinch to zoom, tap a hex to inspect it. Drag a [shop](shop.md) card onto a hex to build (or tap the card, then the hex); tap a card marked **Merge** to level up the copy you own. Drag a structure to move it, or drop it on the sell zone.
+Drag to pan, scroll or pinch to zoom, tap a hex to inspect it. Drag a card from the [shop](shop.md) column on the right onto a hex to build (or tap the card, then the hex); tap a card marked **Merge** to level up the copy you own. Drag a structure to move it, or drop it on the sell zone.

@@ -1,44 +1,52 @@
-# Specs: v0.8.1 vertical-shop
+# Specs: v0.8.1 Vertical shop
 
 - Version: 0.8.1
 - Date: 2026-12-04
-- Status: draft
+- Status: agreed
 - Intent: intent.md
-
-How the intent is built, precisely enough that two agents would write the same code. Status moves
-draft -> agreed -> shipped. It can be agreed only after every question in the intent is answered; anything
-that depends on an answer says "(depends on Q<n>)" until then. Questions about the logic go in the intent.
 
 ## 1. Data model
 
-Types and state changes (integers only in game state).
+None.
 
 ## 2. Rules and algorithms
 
-Formulas, order of resolution, edge cases, new `RULES` keys with starting values, command and error names.
+None. `CameraControl.fit(box, top, maxZoom, bottom, right)` gains `right`: the board is fitted and centred in the
+screen minus that width.
 
 ## 3. Client
 
-Rendering, input, UI fields and `data-testid`s, debug API changes, performance approach.
+- CSS variables `--shop-w` (188 px; 104 px at 600 px wide or less) and `--shop-top` (64 px; 96 px on phones).
+- `#tray`: fixed column `right: 0`, `top: var(--shop-top)`, `bottom: 0`, `overflow: hidden`, flex column; controls row
+  (column on phones), then four cards `flex: 1 1 0` with a 150 px cap; `touch-action: none` (no strip to scroll).
+- Card meta split into `.price` and `.tags`; phones hide `.tags` and `.text`.
+- Inspect panel sits left of the shop (desktop right edge at the shop, bottom 12 px; phones from the left edge to the
+  shop). Sell zone bottom-left on desktop, top-left under the HUD on phones.
+- `fit()` reserves `--shop-w` on the right instead of a 104 px bottom strip.
+- A card drag is cancelled only when released over the shop's rectangle (was: anywhere below the strip's top edge).
 
 ## 4. Server, tools and data
 
-API changes, replay and balance tools, fixtures, migrations and compatibility.
+None.
 
 ## 5. Catalog and wiki
 
-Catalog entries and the generated wiki pages that change.
+`board.md` controls and `shop.md` say where the shop is.
 
 ## 6. Assets
 
-Placeholder or final assets, names per `docs/ASSETS.md`.
+None.
 
 ## 7. Test plan
 
-Unit, property (invariants listed), e2e (specs, test ids, visual baselines), perf thresholds, mutation targets.
+- e2e `layout.spec.ts` (desktop + mobile): shop flush right, taller than half the screen, no scroll overflow inside it or
+  on the page, Reroll, Lock and the 4 cards inside the screen and at least 30 px tall, every colonized hex left of it.
+- All build, shop, run, playthrough, viewer and battle specs pass; visual baselines updated.
 
 ## 8. Files touched, by lane
 
-Paths grouped by role lane so lanes can run in parallel without editing the same files.
+One lane: `apps/client/index.html`, `apps/client/src/main.ts`, `apps/client/src/camera.ts`, `e2e`, `tools/wiki-content.ts`, `docs/wiki`.
 
 ## 9. Risks
+
+- Very short landscape phones: the four cards get short; their 30 px floor is checked only on the tested sizes.

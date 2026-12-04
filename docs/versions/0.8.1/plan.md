@@ -1,26 +1,21 @@
-# Plan: v0.8.1 vertical-shop
+# Plan: v0.8.1 Vertical shop
 
 - Version: 0.8.1
 - Date: 2026-12-04
-- Status: draft
+- Status: done
 - Derived from: intent.md, specs.md
-
-The work for this version, derived from the agreed intent and specs; it adds no new decisions (a gap found
-here goes back to the intent's questions or the specs). Status moves draft -> ready -> done. The plan becomes
-`ready` only when the intent and specs are both `agreed`; no code is written before that.
 
 ## Lanes
 
-Parallel lanes (`tools/lane.sh new <branch>`), what each owns, and which must land first.
-
 | Lane | Role | Owns (paths) | Depends on |
 | --- | --- | --- | --- |
+| layout | client + e2e + wiki | `apps/client`, `e2e`, `tools/wiki-content.ts`, `docs/wiki` | 0.8.0 |
 
 ## Steps
 
-Ordered within each lane. Each step: test first, then code, then the check that proves it.
-
-1. 
+1. Failing test first: `e2e/layout.spec.ts`.
+2. CSS column, camera fit with a right reserve, card meta split, drag cancel by rectangle.
+3. Visual baselines; wiki lines.
 
 ## Verification
 
@@ -30,6 +25,8 @@ Ordered within each lane. Each step: test first, then code, then the check that 
 
 ## Merge order
 
-Lanes rebase on the version branch in the order above; the version lands on `main` only after every lower version.
+Fast-forward `fix/v0.8.1-vertical-shop` into `main`, tag `v0.8.1`.
 
 ## Risks and rollback
+
+Revert the merge; the bottom strip returns.

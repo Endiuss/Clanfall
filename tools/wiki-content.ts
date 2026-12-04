@@ -69,7 +69,7 @@ function boardPage(): string {
       `${TILE_INFO.loam.name}, ${TILE_INFO.scree.name} or ${TILE_INFO.thicket.name} hex.\n` +
       `- **Terrain features** (${FEATURES.map((f) => FEATURE_INFO[f].name).join(", ")}) appear only outside the start area.\n` +
       `- The top edge of the board is the **front**: in battle it faces the enemy.\n\n` +
-      `## Controls\n\nDrag to pan, scroll or pinch to zoom, tap a hex to inspect it. Drag a [shop](shop.md) card onto a hex to build ` +
+      `## Controls\n\nDrag to pan, scroll or pinch to zoom, tap a hex to inspect it. Drag a card from the [shop](shop.md) column on the right onto a hex to build ` +
       `(or tap the card, then the hex); tap a card marked **Merge** to level up the copy you own. Drag a structure to move it, ` +
       `or drop it on the sell zone.\n`,
   );
@@ -269,7 +269,7 @@ function shopPage(): string {
   rerolls.push([`${sh.reroll.length + 1} and later`, `${rerollPrice(sh.reroll.length)} Silver`]);
   return page(
     "Shop",
-    `Each round the shop offers ${sh.size} structures. Each offer rolls a rarity with the season's odds, then picks a structure ` +
+    `Each round the shop, the column on the right of the screen, offers ${sh.size} structures. Each offer rolls a rarity with the season's odds, then picks a structure ` +
       `of that rarity at random (if that rarity has none yet, the next lower one). Offers are not used up: the same structure ` +
       `can be offered again, even twice in one shop. The shop draws from its own random stream of the run seed, so the same ` +
       `seed and the same choices always give the same shops.\n\n` +

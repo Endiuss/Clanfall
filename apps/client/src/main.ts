@@ -15,7 +15,8 @@ import { Session } from "./session.ts";
 const params = new URLSearchParams(location.search);
 const seedParam = Number.parseInt(params.get("seed") ?? "", 10);
 const HUD_TOP = 64;
-const TRAY_H = 104;
+/** Width the shop column takes on the right, read from the page so CSS stays the one source. */
+const shopWidth = (): number => Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--shop-w")) || 0;
 const FIT_MAX_ZOOM = 1.4;
 const DRAG_PX = 6;
 
@@ -144,7 +145,7 @@ function fit(): void {
   const r = Math.min(b.radius, reach);
   const w = HEX * Math.sqrt(3) * (2 * r + 1);
   const top = hexToWorld(0, -r).y - HEX;
-  camera.fit({ x: -w / 2, y: top, width: w, height: hexToWorld(0, r).y + HEX - top }, HUD_TOP, FIT_MAX_ZOOM, TRAY_H);
+  camera.fit({ x: -w / 2, y: top, width: w, height: hexToWorld(0, r).y + HEX - top }, HUD_TOP, FIT_MAX_ZOOM, 0, shopWidth());
 }
 
 /** The shop row: reroll and lock controls, then one card per offer slot. Card contents are filled by render(). */
@@ -158,7 +159,7 @@ function buildTray(): void {
     card.dataset["testid"] = `shop-${slot}`;
     card.setAttribute("role", "button");
     card.setAttribute("aria-pressed", "false");
-    card.innerHTML = `<div class="name"></div><div class="meta"></div><div class="text"></div><div class="badge" data-testid="merge-badge-${slot}"></div>`;
+    card.innerHTML = `<div class="name"></div><div class="meta"><span class="price"></span><span class="tags"></span></div><div class="text"></div><div class="badge" data-testid="merge-badge-${slot}"></div>`;
     attachCardDrag(card, slot);
     return card;
   });
@@ -187,7 +188,8 @@ function renderShop(): void {
       card.dataset["sold"] = "1";
       card.title = "Sold";
       card.querySelector(".name")!.textContent = "Sold";
-      card.querySelector(".meta")!.textContent = "";
+      card.querySelector(".price")!.textContent = "";
+      card.querySelector(".tags")!.textContent = "";
       card.querySelector(".text")!.textContent = "";
       badge.textContent = "";
       return;
@@ -200,7 +202,8 @@ function renderShop(): void {
     card.dataset["sold"] = "0";
     card.title = `${info.name}: ${info.text}`;
     card.querySelector(".name")!.textContent = info.name;
-    card.querySelector(".meta")!.textContent = `${priceOf(k)} Silver · ${info.rarity} · ${info.tags.join(", ")}`;
+    card.querySelector(".price")!.textContent = `${priceOf(k)} Silver`;
+    card.querySelector(".tags")!.textContent = ` · ${info.rarity} · ${info.tags.join(", ")}`;
     card.querySelector(".text")!.textContent = info.text;
     badge.textContent = target ? `Merge → Lv ${target.level + 1}` : "";
   });
@@ -273,7 +276,10 @@ const overSell = (clientX: number, clientY: number): boolean => {
   const r = sellZone.getBoundingClientRect();
   return r.width > 0 && clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
 };
-const overTray = (clientY: number): boolean => clientY >= tray.getBoundingClientRect().top;
+const overTray = (clientX: number, clientY: number): boolean => {
+  const r = tray.getBoundingClientRect();
+  return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
+};
 function hexUnder(clientX: number, clientY: number): number | null {
   const p = canvasPoint(clientX, clientY);
   const w = camera.toWorld(p.x, p.y);
@@ -315,7 +321,7 @@ function attachCardDrag(card: HTMLElement, slot: number): void {
       return;
     }
     dragging = false;
-    if (e.type !== "pointerup" || overTray(e.clientY)) return;
+    if (e.type !== "pointerup" || overTray(e.clientX, e.clientY)) return;
     const id = hexUnder(e.clientX, e.clientY);
     if (id === null || !kind) return;
     buy(slot, id);

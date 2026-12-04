@@ -22,12 +22,13 @@ export class CameraControl {
   }
 
   /** Centre the box (world units) in the screen area between `top` and `bottom` px from the edges, at the zoom that fits it, at most `maxZoom`. */
-  fit(box: { x: number; y: number; width: number; height: number }, top: number, maxZoom: number, bottom = 0): void {
+  fit(box: { x: number; y: number; width: number; height: number }, top: number, maxZoom: number, bottom = 0, right = 0): void {
     const s = this.screen();
     const h = Math.max(1, s.height - top - bottom);
-    const zoom = clampZoom(Math.min(maxZoom, (s.width * 0.94) / box.width, (h * 0.94) / box.height));
+    const w = Math.max(1, s.width - right);
+    const zoom = clampZoom(Math.min(maxZoom, (w * 0.94) / box.width, (h * 0.94) / box.height));
     this.cam.zoom = zoom;
-    this.cam.x = s.width / 2 - (box.x + box.width / 2) * zoom;
+    this.cam.x = w / 2 - (box.x + box.width / 2) * zoom;
     this.cam.y = top + h / 2 - (box.y + box.height / 2) * zoom;
     this.apply();
   }
