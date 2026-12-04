@@ -6,7 +6,11 @@ set -euo pipefail
 slug="${1:?slug required, e.g. starving-renown}"; intent="${2:?intent required}"; kind="${3:-Fix}"
 case "$kind" in Fix|Tune) ;; *) echo "kind must be Fix or Tune"; exit 2 ;; esac
 git fetch origin main 2>/dev/null || true
-git switch main && (git pull --ff-only 2>/dev/null || true)
+# Start from main without checking it out (another worktree may hold it), and stop if it cannot be found.
+[ -z "$(git status --porcelain)" ] || { echo "working tree not clean: commit or set your changes aside first"; exit 1; }
+start=main
+git rev-parse --verify --quiet origin/main >/dev/null && git merge-base --is-ancestor main origin/main && start=origin/main
+git switch --detach "$start"
 version=$(node scripts/bump-version.mjs patch "${kind}: ${intent}")
 node -e '
 const fs = require("fs");
@@ -19,7 +23,7 @@ const at = log.indexOf(line, log.indexOf(head));
 if (at < 0) { console.error("new-fix: CHANGELOG entry not found"); process.exit(1); }
 fs.writeFileSync("CHANGELOG.md", log.slice(0, at + line.length) + fields + log.slice(at + line.length));
 ' "$version" "$kind" "$intent"
-git switch -c "fix/v${version}-${slug}"
+git switch -c "fix/v${version}-${slug}"  # carries the version bump made on the detached main
 node scripts/new-version-docs.mjs "$version" fix "$slug" "$intent"
 git add VERSION CHANGELOG.md "docs/versions/${version}" package.json packages/*/package.json apps/*/package.json
 git commit -m "chore: start v${version} fix ${slug}" --no-verify

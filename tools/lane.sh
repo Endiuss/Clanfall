@@ -26,7 +26,16 @@ case "$cmd" in
     if git show-ref --verify --quiet "refs/heads/$branch"; then git worktree add "$dir" "$branch"; else git worktree add -b "$branch" "$dir" "$base"; fi
     # Installed packages are links into the main checkout; @clanfall/* link to this lane's own workspaces.
     [ -e "$dir/node_modules" ] || node scripts/lane-modules.mjs link "$dir" "$main_root"
-    n=$(( $(git worktree list --porcelain | grep -c '^worktree ') - 1 ))
+    # The smallest lane number no other lane holds (removing a lane frees its ports), under a lock so two
+    # concurrent `new` calls cannot take the same one.
+    lock="$(git rev-parse --git-common-dir)/lane.lock"
+    locked=0
+    for _ in $(seq 1 50); do if mkdir "$lock" 2>/dev/null; then locked=1; break; fi; sleep 0.2; done
+    [ "$locked" = 1 ] || { echo "another tools/lane.sh new holds $lock (remove it if no such run is going)"; exit 1; }
+    trap 'rmdir "$lock" 2>/dev/null || true' EXIT
+    used=" $(git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r w; do
+      e="$(git -C "$w" rev-parse --absolute-git-dir 2>/dev/null)/lane.env"; [ -f "$e" ] && sed -n 's/^LANE=//p' "$e"; done | tr '\n' ' ')"
+    n=1; while [[ "$used" == *" $n "* ]]; do n=$((n + 1)); done
     gitdir=$(git -C "$dir" rev-parse --absolute-git-dir)
     printf 'LANE=%s\nLANE_DEV_PORT=%s\nLANE_E2E_PORT=%s\nLANE_PREVIEW_PORT=%s\n' "$n" $((5200 + 10*n)) $((5201 + 10*n)) $((5202 + 10*n)) > "$gitdir/lane.env"
     echo "lane $n: $dir on $branch"; cat "$gitdir/lane.env"

@@ -41,9 +41,20 @@ if [ "$E2E" = 1 ]; then
       local pid; pid=$(netstat -ano 2>/dev/null | awk -v p=":$1" '$2 ~ p"$" && /LISTEN/ {print $NF; exit}')
       [ -n "$pid" ] && { taskkill //F //T //PID "$pid" >/dev/null 2>&1 || kill "$pid" 2>/dev/null || true; }
     }
-    (cd apps/client && npx vite preview --port "$LANE_PREVIEW_PORT" --strictPort >/dev/null 2>&1) &
-    trap 'stop_port "$LANE_PREVIEW_PORT"' EXIT
-    for _ in $(seq 1 40); do curl -fs "http://localhost:$LANE_PREVIEW_PORT/" >/dev/null 2>&1 && break; sleep 0.5; done
+    # Test only a preview this run started: a server already on the port would be another build.
+    if curl -fs "http://localhost:$LANE_PREVIEW_PORT/" >/dev/null 2>&1; then
+      echo "port $LANE_PREVIEW_PORT already serves something; stop it and rerun"; exit 1
+    fi
+    (cd apps/client && exec npx vite preview --port "$LANE_PREVIEW_PORT" --strictPort >/dev/null 2>&1) &
+    preview_pid=$!
+    # Clean up only what this run started: the port's listener once it is ours, else the process we spawned.
+    trap 'if [ -n "${preview_ready:-}" ]; then stop_port "$LANE_PREVIEW_PORT"; fi; kill "$preview_pid" 2>/dev/null || true' EXIT
+    for _ in $(seq 1 40); do
+      kill -0 "$preview_pid" 2>/dev/null || { echo "vite preview exited before it was ready"; exit 1; }
+      curl -fs "http://localhost:$LANE_PREVIEW_PORT/" >/dev/null 2>&1 && { preview_ready=1; break; }
+      sleep 0.5
+    done
+    [ -n "${preview_ready:-}" ] || { echo "vite preview did not answer on port $LANE_PREVIEW_PORT"; exit 1; }
     E2E_BASE_URL="http://localhost:$LANE_PREVIEW_PORT/" CI=1 npx playwright test --reporter=line
   else
     step "e2e (Playwright on the built client)"; E2E_TARGET=preview npx playwright test --reporter=line

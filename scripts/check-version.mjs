@@ -79,7 +79,7 @@ function checkIntent(v, gameFiles) {
     const file = `${dir}/${name}.md`;
     if (!existsSync(file)) fail(`${file} is missing: every version has intent.md, specs.md and plan.md (scripts/new-version-docs.mjs creates them)`);
     const text = readFileSync(file, "utf8");
-    if (!new RegExp(`^- Version: ${v.replaceAll(".", "\.")}\s*$`, "m").test(text)) fail(`${file} has no "- Version: ${v}" line`);
+    if (!new RegExp(`^- Version: ${v.replaceAll(".", "\\.")}\\s*$`, "m").test(text)) fail(`${file} has no "- Version: ${v}" line`);
     if (!/^- Date: \d{4}-\d{2}-\d{2}\s*$/m.test(text)) fail(`${file} has no "- Date: YYYY-MM-DD" line`);
     const m = text.match(/^- Status: ([a-z-]+)\s*$/m);
     if (!m || !rule.statuses.includes(m[1])) fail(`${file} has no valid "- Status:" line (${rule.statuses.join(", ")})`);
