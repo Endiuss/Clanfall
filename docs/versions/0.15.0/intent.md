@@ -3,7 +3,7 @@
 - Version: 0.15.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: questions-open
+- Status: agreed
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.15.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -62,11 +62,12 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
-| 1 | Guest accounts with a device token and a copyable account link, email login later (0.29.0)? Proposal: Yes. | OPEN |
-| 2 | Keep run history and replays for 90 days, ghosts for 30 days? Proposal: Yes. | OPEN |
-| 3 | Offline play: when the server is down, let the run continue locally and sync later? Proposal: No; show 'reconnecting' and pause, which keeps anti-cheat simple. | OPEN |
+| 1 | Guest accounts with a device token and a copyable account link, email login later (0.29.0)? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 2 | Keep run history and replays for 90 days, ghosts for 30 days? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 3 | Offline play: when the server is down, let the run continue locally and sync later? Proposal: No; show 'reconnecting' and pause, which keeps anti-cheat simple. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
+- 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.

@@ -2,22 +2,17 @@
 
 # Rules
 
-[Home](index.md) · [Resources](resources.md) · [Jobs](jobs.md) · [Map](map.md) · [Turns](turns.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Rules](rules.md)
 
 Every balance number, straight from `packages/core/src/rules.ts`.
 
 | Rule | Value |
 | --- | --- |
-| `startingVillagers` | 5 |
-| `startingResources.food` | 30 |
-| `startingResources.wood` | 20 |
-| `startingResources.gold` | 0 |
-| `startingResources.renown` | 0 |
-| `foodPerFarmer` | 2 |
-| `woodPerWoodcutter` | 2 |
-| `goldPerMiner` | 1 |
-| `foodPerVillager` | 1 |
-| `renownPerTile` | 1 |
-| `claimWoodPerOwnedTile` | 10 |
-| `ticksPerTurn` | 12 |
-| `mapSize` | 6 |
+| `rulesVersion` | 3 |
+| `board.radius` | 4 |
+| `board.startRadius` | 1 |
+| `board.tileWeights.meadow` | 55 |
+| `board.tileWeights.loam` | 15 |
+| `board.tileWeights.scree` | 15 |
+| `board.tileWeights.thicket` | 10 |
+| `board.featurePercent` | 5 |

@@ -3,7 +3,7 @@
 - Version: 0.24.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: questions-open
+- Status: agreed
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.24.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -60,10 +60,11 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
-| 1 | Art source: AI-generated then hand-cleaned, commissioned artist, or both? Proposal: AI concepts plus cleanup, with provenance per file; commission key art later. | OPEN |
-| 2 | Can you confirm the TexturePacker licence (CLI use) before this version? Proposal: Needed by 0.24.0. | OPEN |
+| 1 | Art source: AI-generated then hand-cleaned, commissioned artist, or both? Proposal: AI concepts plus cleanup, with provenance per file; commission key art later. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 2 | Can you confirm the TexturePacker licence (CLI use) before this version? Proposal: Needed by 0.24.0. | Not confirmed yet (2026-12-04). Until Andrei confirms the TexturePacker licence, atlases are packed by our own free packer script; TexturePacker is a drop-in later. |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
+- 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.

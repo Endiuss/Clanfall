@@ -8,6 +8,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [0.3.0] - 2026-12-04
 - Settlement board: private hex board from the seed (radius 4, tile types, Grove and Crag, 7 colonized start hexes around the Longhearth), pan, zoom and inspect; the prototype jobs economy is retired.
+- Core: `hex.ts` (axial hex math), `generateBoard(seed)` (own rng stream, tile weights and features in `RULES.board`, guaranteed special start hex), `createRun(seed)`; the square grid, jobs, resources, turns and claims are removed. Server keeps only health and analytics until stored runs (0.15.0).
+- Client: hex board renderer, camera (drag pan, wheel and pinch zoom, clamps, refit on resize), tap-to-inspect panel, seed in the HUD, FRONT band; `window.__game` reworked for runs (`newRun`, `hexCenter`, `select`, `inspect`, `camera`, `setCamera`, `fit`).
+- Wiki: board, tiles and rules pages generated from the catalog; jobs, map, resources and turns pages removed.
+- Tests: hex and board properties over 1000 seeds, golden board, e2e rewritten (inspect, pan, zoom, pinch over CDP touch, rotation, board tour replay, visual baselines, perf and memory).
 
 ## [0.2.0] - 2026-12-03
 - Game wiki: `packages/core/src/catalog.ts` names and describes every resource, job and biome (numbers read from `RULES`); `tools/wiki.ts` (`npm run wiki`, `npm run wiki:check`) generates `docs/wiki/` (index, resources, jobs, map, turns, rules); `tools/test/wiki.test.ts` fails when the wiki drifts or a link breaks.

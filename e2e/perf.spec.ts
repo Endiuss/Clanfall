@@ -1,6 +1,6 @@
 // Performance and DevTools diagnostics over CDP. Runs as its own project after the functional ones.
 // Every test writes its numbers to reports/e2e/perf/<name>.json and attaches them to the HTML report.
-// Budgets come from docs/PLAN.md (client-rendering gate): 60 FPS desktop, >= 30 FPS on a throttled phone.
+// Budgets: 60 FPS desktop, >= 30 FPS on a throttled phone.
 import { mkdirSync, statSync, writeFileSync } from "node:fs";
 import { devices } from "@playwright/test";
 import { NETWORK, cdp, measureFps, metrics, recordNetwork, throttleCpu, throttleNetwork, trace } from "./support/cdp.ts";
@@ -13,7 +13,7 @@ const save = async (name: string, data: unknown, testInfo: import("@playwright/t
   await testInfo.attach(`${name}.json`, { body, contentType: "application/json" });
 };
 
-test("desktop: frame rate, heap and DOM on a fresh match", async ({ game, page }, testInfo) => {
+test("desktop: frame rate, heap and DOM on a fresh board", async ({ game, page }, testInfo) => {
   const s = await cdp(page);
   const net = await recordNetwork(s);
   await game.open();
@@ -25,7 +25,7 @@ test("desktop: frame rate, heap and DOM on a fresh match", async ({ game, page }
   expect(net().failed).toEqual([]);
 });
 
-test("throttled phone: 4x CPU + slow 4G, load time and frame rate", async ({ browser }, testInfo) => {
+test("throttled phone: 4x CPU + slow 4G, load time and frame rate while panning", async ({ browser }, testInfo) => {
   test.setTimeout(120_000);
   const context = await browser.newContext({ ...devices["Pixel 7"] });
   const page = await context.newPage();
@@ -37,48 +37,50 @@ test("throttled phone: 4x CPU + slow 4G, load time and frame rate", async ({ bro
   const t0 = Date.now();
   await game.open();
   const loadMs = Date.now() - t0;
-  const fps = await measureFps(page, 4000);
-  // A turn under throttle: the whole board is rebuilt, which is the heaviest thing the client does today.
-  const t1 = Date.now();
-  await game.press("end-turn");
-  await expect(game.testId("hud-turn")).toHaveText("1");
-  const turnMs = Date.now() - t1;
+  const fpsPromise = measureFps(page, 4000);
+  for (let i = 0; i < 20; i++) await game.call("setCamera", { x: 150 + (i % 5) * 10, zoom: 0.8 + (i % 4) * 0.2 });
+  const fps = await fpsPromise;
   const m = await metrics(s);
-  await save("mobile-throttled", { cpuThrottle: 4, network: "slow4g", loadMs, turnMs, fps, metrics: m, transfer: net() }, testInfo);
+  await save("mobile-throttled", { cpuThrottle: 4, network: "slow4g", loadMs, fps, metrics: m, transfer: net() }, testInfo);
   await context.close();
   expect(fps.fps, "throttled mobile FPS").toBeGreaterThanOrEqual(30);
-  // The dev server ships ~7 MB of unbundled modules, so the load budget only means something for the build.
+  // The dev server ships unbundled modules, so the load budget only means something for the build.
   if (process.env["E2E_TARGET"] === "preview") expect(loadMs, "time to first playable frame on slow 4G").toBeLessThan(15_000);
 });
 
-test("memory: 40 turns of play do not leak board objects", async ({ game, page }, testInfo) => {
+test("memory: 300 selections and camera moves do not leak", async ({ game, page }, testInfo) => {
   const s = await cdp(page);
   await game.open();
-  // Warm up first: JIT, Pixi's lazy event listeners and GPU caches settle in the first turns.
-  for (let i = 0; i < 10; i++) await game.press("end-turn");
+  const run = (n: number) => page.evaluate((n) => {
+    const g = window.__game!;
+    for (let i = 0; i < n; i++) {
+      g.select(i % 61);
+      g.setCamera({ zoom: 0.6 + (i % 10) * 0.2, x: 100 + (i % 7) * 20 });
+    }
+    g.select(null);
+  }, n);
+  await run(100); // warm up: JIT, Pixi's lazy caches
   const before = await metrics(s, { gc: true });
-  for (let i = 0; i < 40; i++) await game.press("end-turn");
-  await expect(game.testId("hud-turn")).toHaveText("50");
+  await run(300);
   const after = await metrics(s, { gc: true });
   const growthMB = Math.round((after.jsHeapUsedMB - before.jsHeapUsedMB) * 100) / 100;
   await save("memory", { before, after, growthMB, pixi: await game.call("stats") }, testInfo);
-  // Before the persistent-tile fix this was ~6 MB (about 150 KB per turn).
-  expect(growthMB, "heap growth over 40 turns").toBeLessThan(1);
+  expect(growthMB, "heap growth over 300 operations").toBeLessThan(1);
   expect(after.domNodes - before.domNodes, "DOM nodes").toBeLessThanOrEqual(0);
   expect(after.jsEventListeners - before.jsEventListeners, "event listeners").toBeLessThanOrEqual(0);
-  expect((await game.call("stats")).boardChildren).toBe(36);
+  expect((await game.call("stats")).boardChildren).toBe(61);
 });
 
-test("trace: Chrome Performance trace of five turns", async ({ game, page, browser }, testInfo) => {
+test("trace: Chrome Performance trace of taps, pans and zooms", async ({ game, page, browser }, testInfo) => {
   await game.open();
-  const path = "reports/e2e/traces/five-turns.json";
+  const path = "reports/e2e/traces/board-input.json";
+  const { hearth } = (await game.call("state")).board;
   await trace(browser, page, path, async () => {
     for (let i = 0; i < 5; i++) {
-      await game.tapTile(1); // claimed on the first turn, refused after: both paths show in the trace
-      await game.press("end-turn");
+      await game.tapHex(hearth);
+      await page.mouse.wheel(0, i % 2 ? 200 : -200);
     }
   });
-  await expect(game.testId("hud-turn")).toHaveText("5");
   expect(statSync(path).size).toBeGreaterThan(10_000);
-  await testInfo.attach("five-turns.trace.json", { path, contentType: "application/json" });
+  await testInfo.attach("board-input.trace.json", { path, contentType: "application/json" });
 });

@@ -3,7 +3,7 @@
 - Version: 0.20.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: questions-open
+- Status: agreed
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.20.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -58,9 +58,10 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
-| 1 | Balance thresholds: each clan 45 to 55% run win rate; no structure in more than 60% of winning boards; no omen above 65% win rate when bought? Proposal: Yes as the first gate. | OPEN |
+| 1 | Balance thresholds: each clan 45 to 55% run win rate; no structure in more than 60% of winning boards; no omen above 65% win rate when bought? Proposal: Yes as the first gate. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
+- 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.

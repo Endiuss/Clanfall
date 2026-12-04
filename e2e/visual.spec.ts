@@ -8,27 +8,20 @@ const shot = (game: { testId(id: string): import("@playwright/test").Locator }) 
   fullPage: true,
 });
 
-test("seeded board at match start", async ({ game, page }) => {
+test("seeded board at run start", async ({ game, page }) => {
   await game.open({ seed: 1234 });
   await expect(page).toHaveScreenshot("board-start.png", shot(game));
 });
 
-test("board after claims, job changes and two turns", async ({ game, page }) => {
+test("inspect panel on the Longhearth", async ({ game, page }) => {
   await game.open({ seed: 1234 });
-  await game.press("job-farmer-dec");
-  await game.press("job-woodcutter-inc");
-  await game.tapTile(1);
-  await game.press("end-turn");
-  await game.tapTile(6);
-  await game.tapTile(2);
-  await game.press("end-turn");
-  await expect(game.testId("hud-turn")).toHaveText("2");
-  await expect(page).toHaveScreenshot("board-turn-2.png", shot(game));
+  await game.tapHex((await game.call("state")).board.hearth);
+  await expect(game.testId("inspect-title")).toHaveText("Longhearth");
+  await expect(page).toHaveScreenshot("inspect-hearth.png", shot(game));
 });
 
-test("refused tap shows the reason", async ({ game, page }) => {
+test("whole board zoomed out", async ({ game, page }) => {
   await game.open({ seed: 1234 });
-  await game.tapTile(35);
-  await expect(game.testId("hud-message")).toHaveText("tile-owned");
-  await expect(page).toHaveScreenshot("board-refused.png", shot(game));
+  await game.call("setCamera", { zoom: 0.55 });
+  await expect(page).toHaveScreenshot("board-zoomed-out.png", shot(game));
 });

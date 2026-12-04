@@ -3,7 +3,7 @@
 - Version: 0.13.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: questions-open
+- Status: agreed
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.13.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -62,11 +62,12 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
-| 1 | Patrons Vedra the Stormmother, Orm the Stonewarden, Ilsa the Seer and Skarn the Coiled, with the themes in GAMEPLAY.md? Proposal: Yes. | OPEN |
-| 2 | Devotion thresholds 2 / 4 / 7, and 3 of 4 patrons per run? Proposal: Yes. | OPEN |
-| 3 | Skarn's Shapeshift (turn a structure into a random higher-rarity one) now, or with the content wave in 0.22.0? Proposal: 0.22.0, once there are enough Rares and Epics to land on. | OPEN |
+| 1 | Patrons Vedra the Stormmother, Orm the Stonewarden, Ilsa the Seer and Skarn the Coiled, with the themes in GAMEPLAY.md? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 2 | Devotion thresholds 2 / 4 / 7, and 3 of 4 patrons per run? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 3 | Skarn's Shapeshift (turn a structure into a random higher-rarity one) now, or with the content wave in 0.22.0? Proposal: 0.22.0, once there are enough Rares and Epics to land on. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
+- 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.

@@ -1,58 +1,34 @@
-import type { RngState } from "./rng.js";
+export type TileType = "meadow" | "loam" | "scree" | "thicket";
+export const TILE_TYPES: readonly TileType[] = ["meadow", "loam", "scree", "thicket"];
+/** Tile types that make a start area interesting; every start ring holds at least one. */
+export const SPECIAL_TILE_TYPES: readonly TileType[] = ["loam", "scree", "thicket"];
 
-export type PlayerId = string & { readonly __brand: "PlayerId" };
-export type TileId = number & { readonly __brand: "TileId" };
+export type Feature = "grove" | "crag";
+export const FEATURES: readonly Feature[] = ["grove", "crag"];
 
-export const asPlayerId = (s: string): PlayerId => s as PlayerId;
-export const asTileId = (n: number): TileId => n as TileId;
-
-export type Biome = "plains" | "forest" | "mountain" | "coast";
-export type Job = "farmer" | "woodcutter" | "miner";
-export const JOBS: readonly Job[] = ["farmer", "woodcutter", "miner"];
-
-export interface Resources {
-  food: number;
-  wood: number;
-  gold: number;
-  renown: number;
+export interface BoardTile {
+  /** Index in `Board.tiles`; tiles are ordered front row first. */
+  readonly id: number;
+  readonly q: number;
+  readonly r: number;
+  readonly type: TileType;
+  /** Terrain feature: never built on, counts as Terrain for neighbours. */
+  readonly feature: Feature | null;
+  readonly colonized: boolean;
 }
 
-export interface Tile {
-  id: TileId;
-  biome: Biome;
-  owner: PlayerId | null;
-  neighbors: readonly TileId[];
+export interface Board {
+  readonly radius: number;
+  readonly tiles: readonly BoardTile[];
+  /** Tile id of the Longhearth (the centre hex). */
+  readonly hearth: number;
 }
 
-export interface Clan {
-  id: PlayerId;
-  resources: Resources;
-  villagers: number;
-  jobs: Record<Job, number>;
+/** One player's run. Grows with every version; always replayable from `seed` and the command log. */
+export interface RunState {
+  readonly rulesVersion: number;
+  readonly seed: number;
+  readonly board: Board;
 }
-
-export interface MatchState {
-  seed: number;
-  rng: RngState;
-  turn: number;
-  tick: number;
-  tiles: Tile[];
-  clans: Clan[];
-}
-
-export type Command =
-  | { type: "assign"; job: Job; count: number }
-  | { type: "claim"; tile: TileId };
-
-export type Orders = ReadonlyMap<PlayerId, readonly Command[]>;
-
-export type CommandError =
-  | "unknown-player"
-  | "not-enough-villagers"
-  | "invalid-count"
-  | "tile-not-found"
-  | "tile-owned"
-  | "tile-not-adjacent"
-  | "not-enough-wood";
 
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };

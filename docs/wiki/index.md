@@ -2,16 +2,14 @@
 
 # Clanfall wiki
 
-[Home](index.md) · [Resources](resources.md) · [Jobs](jobs.md) · [Map](map.md) · [Turns](turns.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Rules](rules.md)
 
-Clanfall is an asynchronous 1v1 strategy game. Two clans share a 6x6 island, put villagers to work, claim land and race for renown. Both players send orders whenever they like; the turn resolves when both are in.
+Clanfall is a roguelike settlement auto-battler. In one run you grow a small hex settlement round by round, buy structures, draw omens from patron spirits, and watch your settlement fight other players' settlements automatically. Opponents are ghosts: saved snapshots of other runs at the same stage.
 
 This wiki is generated from the game's own data, so every number here is the number the game uses.
 
-- [Resources](resources.md): what each resource does and where it comes from
-- [Jobs](jobs.md): what villagers can do
-- [Map](map.md): biomes, starting positions and claiming land
-- [Turns](turns.md): how a turn resolves and how the economy ticks
+- [Board](board.md): your settlement board, colonized hexes and the front
+- [Tiles](tiles.md): tile types and terrain features
 - [Rules](rules.md): every balance number in one table
 
 Version history: [CHANGELOG](../../CHANGELOG.md). Design target: [gameplay design](../design/GAMEPLAY.md).

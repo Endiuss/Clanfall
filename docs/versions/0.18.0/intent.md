@@ -3,7 +3,7 @@
 - Version: 0.18.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: questions-open
+- Status: agreed
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.18.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -60,10 +60,11 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
-| 1 | Rating: an Elo-style change from final Trophies against the average ghost rating, bounded to +-40 per run? Proposal: Yes. | OPEN |
-| 2 | Rank tiers with names (for example Thrall to Jarl), or only a number? Proposal: Number plus five named tiers of our own. | OPEN |
+| 1 | Rating: an Elo-style change from final Trophies against the average ghost rating, bounded to +-40 per run? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 2 | Rank tiers with names (for example Thrall to Jarl), or only a number? Proposal: Number plus five named tiers of our own. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
+- 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.

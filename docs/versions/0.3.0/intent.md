@@ -3,7 +3,7 @@
 - Version: 0.3.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: questions-open
+- Status: agreed
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.3.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -71,12 +71,13 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
-| 1 | Board size: radius 4 (61 hexes, 7 colonized at start) or smaller radius 3 (37 hexes) for phones? Proposal: Radius 4; the camera zooms to fit the colonized area. | OPEN |
-| 2 | Orientation: pointy-top hexes with the front edge always at the top of the screen on phone and desktop? Proposal: Yes, same orientation everywhere so layouts read the same. | OPEN |
-| 3 | Retire the prototype economy (jobs, resources, biomes, turn button) completely in this version? Proposal: Yes; nothing of it fits the new loop, and keeping it doubles the wiki and tests. | OPEN |
-| 4 | Tile mix per board: about 55% Meadow, 15% Loam, 15% Scree, 10% Thicket and 5% features (Grove, Crag)? Proposal: Yes as a starting value; tuned later as a patch. | OPEN |
+| 1 | Board size: radius 4 (61 hexes, 7 colonized at start) or smaller radius 3 (37 hexes) for phones? Proposal: Radius 4; the camera zooms to fit the colonized area. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 2 | Orientation: pointy-top hexes with the front edge always at the top of the screen on phone and desktop? Proposal: Yes, same orientation everywhere so layouts read the same. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 3 | Retire the prototype economy (jobs, resources, biomes, turn button) completely in this version? Proposal: Yes; nothing of it fits the new loop, and keeping it doubles the wiki and tests. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 4 | Tile mix per board: about 55% Meadow, 15% Loam, 15% Scree, 10% Thicket and 5% features (Grove, Crag)? Proposal: Yes as a starting value; tuned later as a patch. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
+- 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.

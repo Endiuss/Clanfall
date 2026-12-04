@@ -1,51 +1,64 @@
 // Contract of `window.__game`, the debug API that e2e tests and agents use to drive and inspect the game.
 // Types only: the e2e project imports this file, so it must not pull in Pixi or the DOM.
-import type { CommandError, Job, MatchState, Rejection } from "@clanfall/core";
-import type { OrderLog } from "./session.ts";
+import type { RunState } from "@clanfall/core";
+import type { RunLog } from "./session.ts";
 
-export type { OrderLog };
+export type { RunLog };
 
-/** A command as plain JSON (tile ids unbranded), so tests can pass it through `page.evaluate`. */
-export type DebugCommand = { type: "assign"; job: Job; count: number } | { type: "claim"; tile: number };
+/** What the inspect panel shows for one hex. Plain data, also returned by the debug API. */
+export interface InspectInfo {
+  id: number;
+  title: string;
+  type: string;
+  feature: string;
+  colonized: string;
+  structure: string;
+  coords: string;
+  text: string;
+}
 
 export interface DebugStats {
   /** Pixi ticker FPS, smoothed. */
   fps: number;
   /** Frames rendered since the page loaded. */
   frames: number;
-  /** Display objects on the board. */
+  /** Hex views on the board. */
   boardChildren: number;
   renderer: string;
+}
+
+export interface DebugCamera {
+  /** Screen position (CSS px, canvas-relative) of the world origin, the Longhearth's centre. */
+  x: number;
+  y: number;
+  zoom: number;
 }
 
 export interface ClanfallDebugApi {
   readonly version: string;
   /** True once the first frame is drawn and the HUD is filled. */
   readonly ready: boolean;
-  /** Player id of the local user (first player of the match). */
-  me(): string;
-  /** Confirmed match state (deep copy). */
-  state(): MatchState;
-  /** State with this turn's queued orders applied, as the HUD shows it (deep copy). */
-  preview(): MatchState;
-  queued(): DebugCommand[];
+  /** Current run state (deep copy). */
+  state(): RunState;
   /** sha256 of `JSON.stringify(state())`, the same hash `tools/replay.ts` prints. */
   hash(): Promise<string>;
-  /** Start a fresh match. Players default to ["you", "rival"]; the first is the local user. */
-  newMatch(seed: number, players?: [string, string]): void;
-  /** Queue an order for the local user, exactly as a tap would. */
-  queue(cmd: DebugCommand): { ok: true } | { ok: false; error: CommandError };
-  clearQueue(): void;
-  /** Resolve the turn with the queued orders; the rival plays `rivalOrders` (default: pass). */
-  endTurn(rivalOrders?: DebugCommand[]): { turn: number; rejected: Rejection[] };
-  /** End `n` turns, the local user passing unless orders are queued. Returns the new turn number. */
-  advanceTurns(n: number): number;
-  /** Every turn resolved in this match, in `tools/replay.ts` format. */
-  orderLog(): OrderLog;
-  /** Start a new match from `log.seed` and resolve every turn in it. Returns the final state hash. */
-  replay(log: OrderLog): Promise<string>;
-  /** Centre of a tile in page CSS pixels, for real mouse clicks and touch taps on the canvas. */
-  tileCenter(tile: number): { x: number; y: number };
+  /** The command log of this run, in `tools/replay.ts` format. */
+  log(): RunLog;
+  /** Start a fresh run from a seed. */
+  newRun(seed: number): void;
+  /** Start a new run from `log.seed` and apply every command in it. Returns the final state hash. */
+  replay(log: RunLog): Promise<string>;
+  /** Centre of a hex in page CSS pixels, for real mouse clicks and touch taps on the canvas. */
+  hexCenter(id: number): { x: number; y: number };
+  /** Select a hex (opens the inspect panel) or clear the selection with null. */
+  select(id: number | null): void;
+  selected(): number | null;
+  /** What the inspect panel shows, or null when it is closed. */
+  inspect(): InspectInfo | null;
+  camera(): DebugCamera;
+  setCamera(c: Partial<DebugCamera>): void;
+  /** Reset the camera to fit the settlement. */
+  fit(): void;
   stats(): DebugStats;
 }
 

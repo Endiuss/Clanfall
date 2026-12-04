@@ -3,7 +3,7 @@
 - Version: 0.4.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: questions-open
+- Status: agreed
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.4.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -70,12 +70,13 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
-| 1 | Kin price: 3 Silver, then +2 for every Kin already bought this run, any number per round? Proposal: Yes; the rising price is the brake, no per-round cap. | OPEN |
-| 2 | Selling: refund half the price (rounded down, by level paid) and return every Kin inside? Proposal: Yes. | OPEN |
-| 3 | Undo: allow undo of the last buy or move until the next action? Proposal: No undo; moves are free and selling is the way back. Keeps the command log simple. | OPEN |
-| 4 | Longhearth income 10 / 12 / 14 Silver and 4 / 5 / 6 Insight at levels 1 / 2 / 3, unspent currency carries over? Proposal: Yes. | OPEN |
+| 1 | Kin price: 3 Silver, then +2 for every Kin already bought this run, any number per round? Proposal: Yes; the rising price is the brake, no per-round cap. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 2 | Selling: refund half the price (rounded down, by level paid) and return every Kin inside? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 3 | Undo: allow undo of the last buy or move until the next action? Proposal: No undo; moves are free and selling is the way back. Keeps the command log simple. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 4 | Longhearth income 10 / 12 / 14 Silver and 4 / 5 / 6 Insight at levels 1 / 2 / 3, unspent currency carries over? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
+- 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.

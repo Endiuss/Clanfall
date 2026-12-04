@@ -1,23 +1,20 @@
 // Shared e2e fixtures. Every spec imports `test` and `expect` from here, never from @playwright/test directly.
-//   game          drives the real page: open a seeded match, tap tiles (touch on mobile, mouse on desktop),
+//   game          drives the real page: open a seeded run, tap hexes (touch on mobile, mouse on desktop),
 //                 read the HUD, call the window.__game debug API.
 //   consoleGuard  (automatic) fails any test that logs a console error, throws a page error or loses a request.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test as base, expect, type Page } from "@playwright/test";
-import type { ClanfallDebugApi, OrderLog } from "../../apps/client/src/debug-api.ts";
+import type { ClanfallDebugApi, RunLog } from "../../apps/client/src/debug-api.ts";
 
 type Api = ClanfallDebugApi;
 type Method = { [K in keyof Api]: Api[K] extends (...a: never[]) => unknown ? K : never }[keyof Api];
 
-export const HUD_FIELDS = ["turn", "food", "wood", "gold", "renown", "claim-cost", "queued"] as const;
-export type HudField = (typeof HUD_FIELDS)[number];
-
 export class Game {
   constructor(readonly page: Page, readonly touch: boolean) {}
 
-  /** Open a seeded match with the debug API on and wait for the first frame. */
+  /** Open a seeded run with the debug API on and wait for the first frame. */
   async open({ seed = 1234 }: { seed?: number } = {}): Promise<void> {
     await this.page.goto(`./?debug=1&seed=${seed}`);
     await this.page.waitForFunction(() => window.__game?.ready === true);
@@ -31,44 +28,68 @@ export class Game {
     ) as Promise<Awaited<ReturnType<Api[M]>>>;
   }
 
-  /** Tap a board tile the way this device would: a touch tap on mobile, a mouse click on desktop. */
-  async tapTile(tile: number): Promise<void> {
-    const { x, y } = await this.call("tileCenter", tile);
+  /** Tap a board hex the way this device would: a touch tap on mobile, a mouse click on desktop. */
+  async tapHex(id: number): Promise<void> {
+    const { x, y } = await this.call("hexCenter", id);
     if (this.touch) await this.page.touchscreen.tap(x, y);
     else await this.page.mouse.click(x, y);
+  }
+
+  /** Drag on the canvas from one point to another: mouse drag, or one-finger touch drag over CDP. */
+  async drag(from: { x: number; y: number }, to: { x: number; y: number }, steps = 8): Promise<void> {
+    if (!this.touch) {
+      await this.page.mouse.move(from.x, from.y);
+      await this.page.mouse.down();
+      await this.page.mouse.move(to.x, to.y, { steps });
+      await this.page.mouse.up();
+      return;
+    }
+    await this.touches([[from]], ...Array.from({ length: steps }, (_, i) => [[lerp(from, to, (i + 1) / steps)]]));
+  }
+
+  /** Two-finger pinch around a centre, from one finger spread to another (CSS px). */
+  async pinch(centre: { x: number; y: number }, fromSpread: number, toSpread: number, steps = 8): Promise<void> {
+    const at = (s: number) => [{ x: centre.x - s / 2, y: centre.y }, { x: centre.x + s / 2, y: centre.y }];
+    await this.touches([at(fromSpread)], ...Array.from({ length: steps }, (_, i) => [at(fromSpread + ((toSpread - fromSpread) * (i + 1)) / steps)]));
+  }
+
+  /** Raw touch sequence over CDP: first frame starts, the rest move, then all fingers lift. */
+  private async touches(...frames: { x: number; y: number }[][][]): Promise<void> {
+    const s = await this.page.context().newCDPSession(this.page);
+    const points = (ps: { x: number; y: number }[]) => ps.map((p, id) => ({ x: p.x, y: p.y, id }));
+    const flat = frames.map((f) => f[0]!);
+    await s.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points(flat[0]!) });
+    for (const f of flat.slice(1)) await s.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: points(f) });
+    await s.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await s.detach();
   }
 
   testId(id: string) {
     return this.page.getByTestId(id);
   }
 
-  /** Press a DOM control (end turn, job +/-) as this device would. */
+  /** Press a DOM control as this device would. */
   async press(testId: string): Promise<void> {
     const el = this.testId(testId);
     if (this.touch) await el.tap();
     else await el.click();
   }
 
-  async hud(): Promise<Record<HudField, number>> {
-    const out = {} as Record<HudField, number>;
-    for (const f of HUD_FIELDS) out[f] = Number(await this.testId(`hud-${f}`).textContent());
-    return out;
-  }
-
-  /** The HUD must show exactly the previewed state: what the user sees is what the sim holds. */
-  async expectHudMatchesState(): Promise<void> {
-    const [s, queued, me] = await Promise.all([this.call("preview"), this.call("queued"), this.call("me")]);
-    const clan = s.clans.find((c) => c.id === me)!;
-    const owned = s.tiles.filter((t) => t.owner === me).length;
-    await expect.poll(() => this.hud()).toEqual({
-      turn: s.turn, food: clan.resources.food, wood: clan.resources.wood, gold: clan.resources.gold,
-      renown: clan.resources.renown, "claim-cost": owned * 10, queued: queued.length,
-    });
+  /** The inspect panel must show exactly what the debug API reports for the selected hex. */
+  async expectInspectMatches(id: number): Promise<void> {
+    const info = await this.call("inspect");
+    expect(info?.id).toBe(id);
+    await expect(this.testId("inspect-panel")).toBeVisible();
+    for (const f of ["title", "type", "feature", "colonized", "structure", "coords", "text"] as const) {
+      await expect(this.testId(`inspect-${f}`)).toHaveText(info![f]);
+    }
   }
 }
 
-/** Replay an order log with the real `tools/replay.ts` in Node and return its state hash. */
-export function replayInNode(log: OrderLog, file: string): string {
+const lerp = (a: { x: number; y: number }, b: { x: number; y: number }, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+
+/** Replay a run log with the real `tools/replay.ts` in Node and return its state hash. */
+export function replayInNode(log: RunLog, file: string): string {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(log, null, 1));
   const out = execFileSync(process.execPath, ["--import", "tsx", join("tools", "replay.ts"), file], { encoding: "utf8" });

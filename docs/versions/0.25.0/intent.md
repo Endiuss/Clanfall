@@ -3,7 +3,7 @@
 - Version: 0.25.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: questions-open
+- Status: agreed
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.25.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -60,10 +60,11 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
-| 1 | Can you confirm the Spine licence (Essential or Professional) before this version? Proposal: Needed by 0.25.0. | OPEN |
-| 2 | Music and sound: licensed library packs or generated audio? Proposal: Licensed library packs with provenance. | OPEN |
+| 1 | Can you confirm the Spine licence (Essential or Professional) before this version? Proposal: Needed by 0.25.0. | Not confirmed yet (2026-12-04). Until Andrei confirms the Spine licence, units animate with code-driven tweens; the Spine runtime is a drop-in later. |
+| 2 | Music and sound: licensed library packs or generated audio? Proposal: Licensed library packs with provenance. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
+- 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.

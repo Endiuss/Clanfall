@@ -1,108 +1,64 @@
-// Player-facing description of every game element. The wiki (tools/wiki.ts) and later the client's
-// tooltips read this, so names, text and numbers never drift from the rules. Numbers come from RULES only.
+// Player-facing description of every game element. The wiki (tools/wiki.ts) and the client's panels read this,
+// so names, text and numbers never drift from the rules. Numbers come from RULES only.
 import { RULES } from "./rules.js";
-import type { Biome, Job, Resources } from "./types.js";
+import type { Feature, TileType } from "./types.js";
 
-export type ResourceKey = keyof Resources;
-
-export interface ResourceInfo {
+export interface TileInfo {
   name: string;
   icon: string;
   summary: string;
-  start: number;
+  /** Percent chance on a hex without a feature. */
+  weight: number;
 }
 
-export interface JobInfo {
-  name: string;
-  icon: string;
-  summary: string;
-  produces: ResourceKey;
-  perTick: number;
-}
-
-export interface BiomeInfo {
+export interface FeatureInfo {
   name: string;
   icon: string;
   summary: string;
 }
 
-export const RESOURCE_ORDER: readonly ResourceKey[] = ["food", "wood", "gold", "renown"];
-
-export const RESOURCES: Readonly<Record<ResourceKey, ResourceInfo>> = {
-  food: {
-    name: "Food",
-    icon: "icon.resource.food",
-    summary: "Feeds villagers. Every villager eats each tick; at zero food the clan starves and its woodcutters and miners stop working.",
-    start: RULES.startingResources.food,
+export const TILE_INFO: Readonly<Record<TileType, TileInfo>> = {
+  meadow: {
+    name: "Meadow",
+    icon: "tile.meadow",
+    summary: "Open grass. The plain ground most of a settlement stands on; nothing special grows here.",
+    weight: RULES.board.tileWeights.meadow,
   },
-  wood: {
-    name: "Wood",
-    icon: "icon.resource.wood",
-    summary: "Spent to claim new territory. Each claim costs more than the last.",
-    start: RULES.startingResources.wood,
+  loam: {
+    name: "Loam",
+    icon: "tile.loam",
+    summary: "Dark, rich soil. Fields and other growing things do better on Loam.",
+    weight: RULES.board.tileWeights.loam,
   },
-  gold: {
-    name: "Gold",
-    icon: "icon.resource.gold",
-    summary: "Mined from the hills. Stored for buildings, trade and the army in later versions.",
-    start: RULES.startingResources.gold,
+  scree: {
+    name: "Scree",
+    icon: "tile.scree",
+    summary: "Loose stone and gravel. Quarries and smiths want Scree.",
+    weight: RULES.board.tileWeights.scree,
   },
-  renown: {
-    name: "Renown",
-    icon: "icon.resource.renown",
-    summary: "The clan's fame. Every owned tile adds renown each tick; the higher renown leads the match.",
-    start: RULES.startingResources.renown,
+  thicket: {
+    name: "Thicket",
+    icon: "tile.thicket",
+    summary: "Wild brush and brambles. Hunters and beasts thrive in a Thicket.",
+    weight: RULES.board.tileWeights.thicket,
   },
 };
 
-export const JOB_INFO: Readonly<Record<Job, JobInfo>> = {
-  farmer: {
-    name: "Farmer",
-    icon: "icon.job.farmer",
-    summary: "Works the fields. The only source of food, so keep enough farmers to feed everyone.",
-    produces: "food",
-    perTick: RULES.foodPerFarmer,
+export const FEATURE_INFO: Readonly<Record<Feature, FeatureInfo>> = {
+  grove: {
+    name: "Grove",
+    icon: "feature.grove",
+    summary: "A stand of old trees. Nothing can be built on it, but it counts as Terrain for its neighbours.",
   },
-  woodcutter: {
-    name: "Woodcutter",
-    icon: "icon.job.woodcutter",
-    summary: "Fells trees for wood, which pays for new territory. Idle while the clan is starving.",
-    produces: "wood",
-    perTick: RULES.woodPerWoodcutter,
-  },
-  miner: {
-    name: "Miner",
-    icon: "icon.job.miner",
-    summary: "Digs gold. Idle while the clan is starving.",
-    produces: "gold",
-    perTick: RULES.goldPerMiner,
+  crag: {
+    name: "Crag",
+    icon: "feature.crag",
+    summary: "A rocky outcrop. Nothing can be built on it, but it counts as Terrain for its neighbours.",
   },
 };
 
-export const BIOME_INFO: Readonly<Record<Biome, BiomeInfo>> = {
-  plains: {
-    name: "Plains",
-    icon: "tile.plains",
-    summary: "Open grassland. Every clan's capital starts on plains.",
-  },
-  forest: {
-    name: "Forest",
-    icon: "tile.forest",
-    summary: "Birch and pine woods.",
-  },
-  mountain: {
-    name: "Mountain",
-    icon: "tile.mountain",
-    summary: "Rocky high ground.",
-  },
-  coast: {
-    name: "Coast",
-    icon: "tile.coast",
-    summary: "Shoreline facing the cold sea.",
-  },
-};
-
-/** Wood needed to claim one more tile when the clan already owns `owned` tiles. */
-export function claimCostFor(owned: number): number {
-  return owned * RULES.claimWoodPerOwnedTile;
-}
+export const LONGHEARTH_INFO = {
+  name: "Longhearth",
+  icon: "structure.longhearth",
+  summary: "The great hall at the centre of every settlement. It never moves and cannot be sold.",
+} as const;

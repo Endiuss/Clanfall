@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`settlement board > matches the golden board for seed 1234 1`] = `"CsmmmmlmmmmlmssmmmsmlmmlCtmmlmmtsmtmsslsmmmmmsmsmmlmsmlmmGmms"`;

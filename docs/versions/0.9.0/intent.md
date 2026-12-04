@@ -3,7 +3,7 @@
 - Version: 0.9.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: questions-open
+- Status: agreed
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.9.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -66,11 +66,12 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
-| 1 | Rules text on cards and wiki generated from the effect data only, never hand-written? Proposal: Yes, so the game and wiki can never disagree. | OPEN |
-| 2 | While dragging, preview the buffs given and received on every hex? Proposal: Yes, on the hex under the finger plus its neighbours. | OPEN |
-| 3 | Stacking: the same buff from two sources adds up, and percentage buffs add before they multiply? Proposal: Yes. | OPEN |
+| 1 | Rules text on cards and wiki generated from the effect data only, never hand-written? Proposal: Yes, so the game and wiki can never disagree. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 2 | While dragging, preview the buffs given and received on every hex? Proposal: Yes, on the hex under the finger plus its neighbours. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 3 | Stacking: the same buff from two sources adds up, and percentage buffs add before they multiply? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
+- 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.

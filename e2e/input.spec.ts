@@ -1,66 +1,87 @@
-// Real input on the canvas and DOM controls: mouse on the desktop project, touch on the mobile project.
+// Real input on the canvas: mouse on the desktop project, touch on the mobile project.
 import { expect, test } from "./support/fixtures.ts";
 
-test("tapping an adjacent tile queues a claim and pays wood", async ({ game }) => {
+test("tapping the Longhearth opens the inspect panel; tapping it again closes it", async ({ game }) => {
   await game.open({ seed: 1234 });
-  await game.tapTile(1);
-  await expect(game.testId("hud-queued")).toHaveText("1");
-  await expect(game.testId("hud-wood")).toHaveText("10");
-  await expect(game.testId("hud-claim-cost")).toHaveText("20");
-  const s = await game.call("preview");
-  expect(s.tiles[1]!.owner).toBe("you");
-  await game.expectHudMatchesState();
+  const { hearth } = (await game.call("state")).board;
+  await game.tapHex(hearth);
+  await expect(game.testId("inspect-title")).toHaveText("Longhearth");
+  await expect(game.testId("inspect-colonized")).toHaveText("colonized");
+  await game.expectInspectMatches(hearth);
+  await game.tapHex(hearth);
+  await expect(game.testId("inspect-panel")).toBeHidden();
+  expect(await game.call("selected")).toBeNull();
 });
 
-test("tapping a tile that is not adjacent explains why and queues nothing", async ({ game }) => {
+test("inspect shows tile type, feature and colonized state for any hex", async ({ game }) => {
   await game.open({ seed: 1234 });
-  await game.tapTile(14);
-  await expect(game.testId("hud-message")).toHaveText("tile-not-adjacent");
-  await expect(game.testId("hud-queued")).toHaveText("0");
+  const b = (await game.call("state")).board;
+  const outer = b.tiles.find((t) => !t.colonized && !t.feature && Math.abs(t.q) + Math.abs(t.r) <= 3)!;
+  await game.tapHex(outer.id);
+  await expect(game.testId("inspect-colonized")).toHaveText("uncolonized");
+  await expect(game.testId("inspect-structure")).toHaveText("nothing");
+  await game.expectInspectMatches(outer.id);
+  const feature = b.tiles.find((t) => t.feature);
+  if (feature) {
+    await game.call("setCamera", { zoom: 0.6 });
+    await game.tapHex(feature.id);
+    await expect(game.testId("inspect-feature")).not.toHaveText("none");
+    await game.expectInspectMatches(feature.id);
+  }
+  await game.press("inspect-close");
+  await expect(game.testId("inspect-panel")).toBeHidden();
 });
 
-test("tapping the rival capital is refused", async ({ game }) => {
-  await game.open({ seed: 1234 });
-  await game.tapTile(35);
-  await expect(game.testId("hud-message")).toHaveText("tile-owned");
+test("dragging pans the board and does not select a hex", async ({ game }) => {
+  await game.open();
+  const before = await game.call("camera");
+  const box = (await game.testId("board").boundingBox())!;
+  const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await game.drag(from, { x: from.x - 80, y: from.y + 60 });
+  await expect.poll(async () => (await game.call("camera")).x).toBeLessThan(before.x - 40);
+  expect((await game.call("camera")).y).toBeGreaterThan(before.y + 20);
+  expect(await game.call("selected")).toBeNull();
 });
 
-test("job buttons move villagers through idle", async ({ game }) => {
-  await game.open({ seed: 1234 });
-  await expect(game.testId("job-woodcutter-inc")).toBeDisabled();
-  await game.press("job-farmer-dec");
-  await expect(game.testId("jobs-idle")).toHaveText("1");
-  await expect(game.testId("job-farmer-count")).toHaveText("4");
-  await game.press("job-woodcutter-inc");
-  await expect(game.testId("job-woodcutter-count")).toHaveText("1");
-  await expect(game.testId("jobs-idle")).toHaveText("0");
-  await expect(game.testId("job-miner-dec")).toBeDisabled();
-  expect(await game.call("queued")).toEqual([
-    { type: "assign", job: "farmer", count: 4 },
-    { type: "assign", job: "woodcutter", count: 1 },
-  ]);
+test("zoom: wheel on desktop, pinch on touch, clamped", async ({ game, page }) => {
+  await game.open();
+  const z0 = (await game.call("camera")).zoom;
+  const box = (await game.testId("board").boundingBox())!;
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  if (game.touch) {
+    await game.pinch(centre, 80, 200);
+    await expect.poll(async () => (await game.call("camera")).zoom).toBeGreaterThan(z0 * 1.5);
+    await game.pinch(centre, 240, 60);
+    await expect.poll(async () => (await game.call("camera")).zoom).toBeLessThan(z0);
+  } else {
+    await page.mouse.move(centre.x, centre.y);
+    await page.mouse.wheel(0, -400);
+    await expect.poll(async () => (await game.call("camera")).zoom).toBeGreaterThan(z0 * 1.3);
+    for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 2000);
+    await expect.poll(async () => (await game.call("camera")).zoom).toBe(0.4);
+  }
+  await game.call("setCamera", { zoom: 99 });
+  expect((await game.call("camera")).zoom).toBe(3);
 });
 
-test("end turn resolves orders and runs the economy", async ({ game }) => {
-  await game.open({ seed: 1234 });
-  await game.press("job-farmer-dec");
-  await game.press("job-farmer-dec");
-  await game.press("job-woodcutter-inc");
-  await game.press("job-woodcutter-inc");
-  await game.tapTile(1);
-  await game.press("end-turn");
-  // 12 ticks: wood 20 - 10 claim + 2 woodcutters * 2 * 12; food 30 + (3 * 2 - 5) * 12; renown 2 tiles * 12.
-  await expect.poll(() => game.hud()).toEqual({ turn: 1, food: 42, wood: 58, gold: 0, renown: 24, "claim-cost": 20, queued: 0 });
-  await game.expectHudMatchesState();
+test("after zooming and panning, taps still land on the right hex", async ({ game }) => {
+  await game.open();
+  const b = (await game.call("state")).board;
+  await game.call("setCamera", { zoom: 2.2 });
+  await game.tapHex(b.hearth);
+  await game.expectInspectMatches(b.hearth);
+  const ring = b.tiles.find((t) => t.colonized && t.id !== b.hearth)!;
+  await game.tapHex(ring.id);
+  await game.expectInspectMatches(ring.id);
 });
 
-test("board resizes with the viewport and taps still land", async ({ game, page }) => {
-  await game.open({ seed: 1234 });
+test("the board refits when the viewport rotates and taps still land", async ({ game, page }) => {
+  await game.open();
   const vp = page.viewportSize()!;
-  const before = await game.call("tileCenter", 1);
-  await page.setViewportSize({ width: vp.height, height: vp.width }); // rotate
-  await expect.poll(() => game.call("tileCenter", 1)).not.toEqual(before);
-  await game.tapTile(6);
-  await expect(game.testId("hud-queued")).toHaveText("1");
-  expect((await game.call("preview")).tiles[6]!.owner).toBe("you");
+  const { hearth } = (await game.call("state")).board;
+  const before = await game.call("hexCenter", hearth);
+  await page.setViewportSize({ width: vp.height, height: vp.width });
+  await expect.poll(() => game.call("hexCenter", hearth)).not.toEqual(before);
+  await game.tapHex(hearth);
+  await game.expectInspectMatches(hearth);
 });

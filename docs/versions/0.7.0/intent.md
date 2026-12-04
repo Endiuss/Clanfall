@@ -3,7 +3,7 @@
 - Version: 0.7.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: questions-open
+- Status: agreed
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.7.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -63,12 +63,13 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
-| 1 | Shop size: 4 offers per round? Proposal: Yes; fits a phone screen. | OPEN |
-| 2 | Reroll ladder 1, 2, 4, 8, 12 then 12 Silver each, reset every round? Proposal: Yes. | OPEN |
-| 3 | Offer pool: weighted draws with no depletion, or a finite number of copies per run? Proposal: Weighted, no depletion; simpler and fair in a single-player run. | OPEN |
-| 4 | Buying a copy of a structure already at level 3: blocked, or placed as a new level-1 structure? Proposal: Placed as a new level-1 structure. | OPEN |
+| 1 | Shop size: 4 offers per round? Proposal: Yes; fits a phone screen. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 2 | Reroll ladder 1, 2, 4, 8, 12 then 12 Silver each, reset every round? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 3 | Offer pool: weighted draws with no depletion, or a finite number of copies per run? Proposal: Weighted, no depletion; simpler and fair in a single-player run. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 4 | Buying a copy of a structure already at level 3: blocked, or placed as a new level-1 structure? Proposal: Placed as a new level-1 structure. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
+- 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.

@@ -3,7 +3,7 @@
 - Version: 0.5.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: questions-open
+- Status: agreed
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.5.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -69,13 +69,14 @@ no specs are agreed and no plan is made while any remain.
 
 | # | Question (with proposal) | Answer (date) |
 | --- | --- | --- |
-| 1 | Battle clock: 20 ticks per second and a 60 second cap? Proposal: Yes; long enough for big boards, short enough for mobile. | OPEN |
-| 2 | Armor: flat reduction per hit with at least 1 damage, or a percentage? Proposal: Flat, minimum 1 damage; easy to read on cards. | OPEN |
-| 3 | Draw (both wiped or both alive at the cap): no Trophy and no Hearth lost? Proposal: Yes. | OPEN |
-| 4 | Before clans exist (0.14.0), does each Longhearth send a neutral hero, the Hearthwarden, that does not grow? Proposal: Yes, so early battles have a front-line anchor. | OPEN |
-| 5 | Rising Frost from 40 s: units lose 2% max Health per second, +2% each further second? Proposal: Yes as a start. | OPEN |
+| 1 | Battle clock: 20 ticks per second and a 60 second cap? Proposal: Yes; long enough for big boards, short enough for mobile. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 2 | Armor: flat reduction per hit with at least 1 damage, or a percentage? Proposal: Flat, minimum 1 damage; easy to read on cards. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 3 | Draw (both wiped or both alive at the cap): no Trophy and no Hearth lost? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 4 | Before clans exist (0.14.0), does each Longhearth send a neutral hero, the Hearthwarden, that does not grow? Proposal: Yes, so early battles have a front-line anchor. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 5 | Rising Frost from 40 s: units lose 2% max Health per second, +2% each further second? Proposal: Yes as a start. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
+- 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.

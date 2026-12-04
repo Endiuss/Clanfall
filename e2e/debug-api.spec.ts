@@ -1,44 +1,38 @@
 // The window.__game contract that agents rely on. If one of these breaks, the skill's recipes break.
 import { readFileSync } from "node:fs";
 import { expect, replayInNode, test } from "./support/fixtures.ts";
-import type { OrderLog } from "../apps/client/src/debug-api.ts";
+import type { RunLog } from "../apps/client/src/debug-api.ts";
 
-test("replaying the sample fixture in the browser matches tools/replay.ts", async ({ game }, testInfo) => {
+test("replaying the sample run in the browser matches tools/replay.ts", async ({ game }, testInfo) => {
   await game.open();
-  const log = JSON.parse(readFileSync("tools/fixtures/sample-match.json", "utf8")) as OrderLog;
+  const log = JSON.parse(readFileSync("tools/fixtures/sample-run.json", "utf8")) as RunLog;
   const browserHash = await game.call("replay", log);
-  expect(browserHash).toBe(replayInNode(log, testInfo.outputPath("sample-match.json")));
-  // The replayed match is now on screen with the log's first player as the local user.
-  expect(await game.call("me")).toBe("alice");
-  await expect(game.testId("hud-turn")).toHaveText("2");
-  await game.expectHudMatchesState();
+  expect(browserHash).toBe(replayInNode(log, testInfo.outputPath("sample-run.json")));
+  await expect(game.testId("hud-seed")).toHaveText(String(log.seed));
 });
 
-test("seed, queue, end turn with rival orders, export the log, replay it", async ({ game }, testInfo) => {
+test("newRun, log and hash agree with Node", async ({ game }, testInfo) => {
   await game.open();
-  await game.call("newMatch", 99);
-  expect(await game.call("queue", { type: "claim", tile: 1 })).toEqual({ ok: true });
-  expect(await game.call("queue", { type: "claim", tile: 30 })).toEqual({ ok: false, error: "tile-not-adjacent" });
-  const out = await game.call("endTurn", [{ type: "claim", tile: 34 }, { type: "claim", tile: 0 }]);
-  expect(out.turn).toBe(1);
-  expect(out.rejected).toEqual([{ player: "rival", index: 1, error: "tile-owned" }]);
-  expect(await game.call("advanceTurns", 3)).toBe(4);
-  const log = await game.call("orderLog");
-  expect(log.seed).toBe(99);
-  expect(log.turns).toHaveLength(4);
-  expect(await game.call("hash")).toBe(replayInNode(log, testInfo.outputPath("order-log.json")));
+  await game.call("newRun", 99);
+  const log = await game.call("log");
+  expect(log).toEqual({ seed: 99, commands: [] });
+  expect(await game.call("hash")).toBe(replayInNode(log, testInfo.outputPath("run-99.json")));
 });
 
-test("clearQueue drops queued orders", async ({ game }) => {
+test("select, inspect and camera calls", async ({ game }) => {
   await game.open();
-  await game.call("queue", { type: "claim", tile: 1 });
-  await expect(game.testId("hud-queued")).toHaveText("1");
-  await game.call("clearQueue");
-  await expect(game.testId("hud-queued")).toHaveText("0");
-  await game.expectHudMatchesState();
+  const { hearth } = (await game.call("state")).board;
+  await game.call("select", hearth);
+  expect((await game.call("inspect"))?.title).toBe("Longhearth");
+  await game.call("select", null);
+  expect(await game.call("inspect")).toBeNull();
+  await game.call("setCamera", { zoom: 0.01 });
+  expect((await game.call("camera")).zoom).toBe(0.4);
+  await game.call("fit");
+  expect((await game.call("camera")).zoom).toBeGreaterThan(0.4);
 });
 
-test("tileCenter rejects tiles that are not on the board", async ({ game, page }) => {
+test("hexCenter rejects hexes that are not on the board", async ({ game, page }) => {
   await game.open();
-  await expect(page.evaluate(() => window.__game!.tileCenter(36))).rejects.toThrow(/no tile 36/);
+  await expect(page.evaluate(() => window.__game!.hexCenter(61))).rejects.toThrow(/no hex 61/);
 });
