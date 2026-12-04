@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-04
+- Battle viewer
+
 ## [0.5.0] - 2026-12-04
 - Battle simulator v1: battles between two settlements are computed headless, deterministic and fair.
 - Core: `battle(seed, a, b)` in `packages/core/src/battle`: integer fixed-timestep (20 ticks/s, 60 s cap), both sides resolved from one snapshot per tick so swapping sides mirrors the result; Hearthwarden per Longhearth, one unit per staffed Kin, Watch Fire towers, Herbwife healing, flat Armor (min 1), Rising Frost from 40 s; result with winner, ticks, per-structure stats, final unit positions, event log and a platform-free hash; `createBattle` steps it tick by tick for the viewer. Numbers in `RULES.battle` (rules v5).
