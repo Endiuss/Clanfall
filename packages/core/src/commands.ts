@@ -1,4 +1,5 @@
 import { boardNeighbors } from "./board.js";
+import { resolveEffects } from "./effects.js";
 import { RULES } from "./rules.js";
 import { restock, rerollPrice } from "./shop.js";
 import { STRUCTURES, priceOf, type StructureKind } from "./structures.js";
@@ -91,26 +92,11 @@ function colonized(board: Board, tile: number): Board {
 export function incomeOf(state: RunState): { silver: number; insight: number; lines: { source: string; silver: number; insight: number }[] } {
   const lvl = state.hearthLevel - 1;
   const lines = [{ source: "Longhearth", silver: RULES.hearth.silver[lvl] ?? 0, insight: RULES.hearth.insight[lvl] ?? 0 }];
-  const inc = RULES.income;
-  const neighbours = (s: Structure) => boardNeighbors(state.board, s.tile);
-  const builtNext = (s: Structure, tag: string) =>
-    neighbours(s).filter((n) => { const o = structureAt(state, n); return o !== undefined && (STRUCTURES[o.kind].tags as readonly string[]).includes(tag); }).length;
-  const featureNext = (s: Structure, f: string) => neighbours(s).some((n) => state.board.tiles[n]?.feature === f);
-  for (const s of state.structures) {
-    const tile = state.board.tiles[s.tile]!;
-    let silver = 0;
-    let insight = 0;
-    if (s.kind === "field") silver = inc.field;
-    if (s.kind === "woodshed" && featureNext(s, "grove")) silver = inc.woodshed;
-    if (s.kind === "quarry" && tile.type === "scree") silver = inc.quarry + Math.min(s.kin, STRUCTURES.quarry.kinCap);
-    if (s.kind === "market-square") silver = inc.marketSquare + inc.marketPerTrade * builtNext(s, "trade");
-    if (s.kind === "hunting-blind") silver = tile.type === "thicket" ? inc.huntingBlindThicket : inc.huntingBlind;
-    if (s.kind === "mead-hall") insight = inc.meadHallPerLevy * builtNext(s, "levy");
-    if (s.kind === "rune-stone" && featureNext(s, "crag")) insight = inc.runeStone;
-    // Level 2 and 3 pay x2 and x3 (the a/b/c table of the effect language replaces this in 0.9.0).
-    silver *= s.level;
-    insight *= s.level;
-    if (silver > 0 || insight > 0) lines.push({ source: STRUCTURES[s.kind].name, silver, insight });
+  // Structure income is effect data (0.9.0): every "income" effect, resolved with the settlement as it stands.
+  const { income } = resolveEffects(state);
+  for (const s of [...state.structures].sort((a, b) => a.uid - b.uid)) {
+    const got = income.get(s.uid);
+    if (got && (got.silver > 0 || got.insight > 0)) lines.push({ source: STRUCTURES[s.kind].name, silver: got.silver, insight: got.insight });
   }
   return {
     silver: lines.reduce((n, l) => n + l.silver, 0),
@@ -122,7 +108,9 @@ export function incomeOf(state: RunState): { silver: number; insight: number; li
 /** Pay income and open the next round's shop (redrawn unless locked). */
 export function advanceRound(state: RunState): RunState {
   const income = incomeOf(state);
-  const next = { ...state, round: state.round + 1, silver: state.silver + income.silver, insight: state.insight + income.insight };
+  // Every standing structure grows a round older (growth effects).
+  const structures = state.structures.map((s) => ({ ...s, age: (s.age ?? 0) + 1 }));
+  const next = { ...state, structures, round: state.round + 1, silver: state.silver + income.silver, insight: state.insight + income.insight };
   // A locked shop survives exactly one round start (0.7.0); otherwise the shop is redrawn.
   if (state.shop.locked) return { ...next, shop: { ...state.shop, locked: false, rerolls: 0 } };
   return restock(next);

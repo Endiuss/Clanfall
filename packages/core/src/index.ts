@@ -7,6 +7,8 @@ export { createRun } from "./run.js";
 export * from "./catalog.js";
 export * from "./structures.js";
 export * from "./shop.js";
+export * from "./effects.js";
+export * from "./effect-text.js";
 export { advanceRound, applyShopCommand, incomeOf, kinPrice, mergeTarget, sellValue, structureAt, type Command, type CommandError } from "./commands.js";
 export { applyAll, applyCommand, bestStructure, fightOf, opponentOf } from "./game.js";
 export { botRun, botSeed, botTurn } from "./bots/simple.js";

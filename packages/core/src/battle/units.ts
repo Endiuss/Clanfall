@@ -11,15 +11,16 @@ export interface UnitInfo {
   /** The structure that sends it, or null for the Hearthwarden (sent by the Longhearth). */
   readonly from: StructureKind | null;
   readonly summary: string;
+  readonly plural: string;
 }
 
 export const UNITS: Readonly<Record<UnitKind, UnitInfo>> = {
-  spearman: { kind: "spearman", name: "Spearman", from: "spear-camp", summary: "Front-line levy with a long spear." },
-  slinger: { kind: "slinger", name: "Slinger", from: "sling-camp", summary: "Throws stones from far behind the line." },
-  shieldbearer: { kind: "shieldbearer", name: "Shieldbearer", from: "shieldwall-camp", summary: "Slow, heavily armored, holds the line." },
-  herbwife: { kind: "herbwife", name: "Herbwife", from: "herb-hut", summary: "Mends the most hurt ally in range; never attacks." },
-  boar: { kind: "boar", name: "Boar", from: "boar-run", summary: "Fast, tough tusker that charges the nearest enemy." },
-  hearthwarden: { kind: "hearthwarden", name: "Hearthwarden", from: null, summary: "Neutral guardian every Longhearth sends into battle until clans arrive." },
+  spearman: { kind: "spearman", name: "Spearman", plural: "Spearmen", from: "spear-camp", summary: "Front-line levy with a long spear." },
+  slinger: { kind: "slinger", name: "Slinger", plural: "Slingers", from: "sling-camp", summary: "Throws stones from far behind the line." },
+  shieldbearer: { kind: "shieldbearer", name: "Shieldbearer", plural: "Shieldbearers", from: "shieldwall-camp", summary: "Slow, heavily armored, holds the line." },
+  herbwife: { kind: "herbwife", name: "Herbwife", plural: "Herbwives", from: "herb-hut", summary: "Mends the most hurt ally in range; never attacks." },
+  boar: { kind: "boar", name: "Boar", plural: "Boars", from: "boar-run", summary: "Fast, tough tusker that charges the nearest enemy." },
+  hearthwarden: { kind: "hearthwarden", name: "Hearthwarden", plural: "Hearthwardens", from: null, summary: "Neutral guardian every Longhearth sends into battle until clans arrive." },
 };
 
 /** Which unit a camp sends, one per Kin staffing it. */

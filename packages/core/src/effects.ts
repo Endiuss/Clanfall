@@ -1,0 +1,149 @@
+// The effect language: what structures do to their neighbours, themselves and the treasury, as data.
+// Every effect is one record; `resolveEffects` turns a settlement into per-structure stat bonuses and income lines,
+// and `effectText` writes the rules text from the same record, so cards, inspect and wiki can never disagree.
+//
+// Shapes (0.9.0; timer and trigger shapes arrive with status effects in 0.10.0):
+//   give     neighbouring structures' units (optionally only those with a tag) get X
+//   collect  this structure's own units (or tower) get X per neighbouring structure with a tag
+//   count    X per structure with a tag anywhere in the settlement, per empty colonized hex, or per N Silver held
+//   tile     works only on a tile type / next to a feature, or doubles there, or adds an extra amount there
+//   round    the amount grows every round the structure stands (X per round)
+//   income   Silver or Insight paid at the start of each round
+import { boardNeighbors } from "./board.js";
+import { CAMP_UNIT } from "./battle/units.js";
+import { STRUCTURES, type StructureKind, type Tag } from "./structures.js";
+import type { Board, BoardTile, Feature, Structure, TileType } from "./types.js";
+
+/** Battle stats an effect can raise. crit and regen are carried now and become live rules in 0.10.0. */
+export type Stat = "hp" | "damage" | "armor" | "crit" | "regen" | "mending";
+export const STATS: readonly Stat[] = ["hp", "damage", "armor", "crit", "regen", "mending"];
+export type Currency = "silver" | "insight";
+
+/** A value by structure level: [level 1, level 2, level 3]. */
+export type ByLevel = readonly [number, number, number];
+
+/** What the amount is multiplied by. */
+export type Per =
+  | { readonly neighbour: Tag }
+  | { readonly owned: Tag }
+  | { readonly emptyHex: true }
+  | { readonly silver: number }
+  | { readonly kin: true; readonly max: number };
+
+/** Where the effect works: only there, doubled there, or with an extra amount there. */
+export type Where =
+  | { readonly on: TileType; readonly mode: "only" | "double" }
+  | { readonly nextTo: Feature; readonly mode: "only" | "double" }
+  | { readonly on: TileType; readonly mode: "extra"; readonly extra: ByLevel };
+
+export type Effect =
+  | { readonly shape: "give"; readonly stat: Stat; readonly amount: ByLevel; readonly to?: Tag; readonly per?: Per; readonly where?: Where; readonly growth?: true }
+  | { readonly shape: "self"; readonly stat: Stat; readonly amount: ByLevel; readonly per?: Per; readonly where?: Where }
+  | { readonly shape: "income"; readonly currency: Currency; readonly amount: ByLevel; readonly per?: Per; readonly where?: Where };
+
+/** Stat bonuses a structure's units (or tower) receive, summed over every source. */
+export type StatBlock = Record<Stat, number>;
+export const NO_BONUS: StatBlock = { hp: 0, damage: 0, armor: 0, crit: 0, regen: 0, mending: 0 };
+
+/** The part of a settlement effects read. `silver` is only needed for "per Silver held". */
+export interface EffectInput {
+  readonly board: Board;
+  readonly structures: readonly Structure[];
+  readonly silver?: number;
+}
+
+/** One effect's resolved contribution, for inspect, previews and tests. */
+export interface Grant {
+  readonly from: number;
+  /** uid of the structure whose units get it, or null for income. */
+  readonly to: number | null;
+  readonly stat: Stat | Currency;
+  readonly amount: number;
+}
+
+export interface Resolved {
+  /** By structure uid: what its units or tower get from every effect. */
+  readonly bonus: ReadonlyMap<number, StatBlock>;
+  readonly grants: readonly Grant[];
+  /** Income by source structure uid. */
+  readonly income: ReadonlyMap<number, { silver: number; insight: number }>;
+}
+
+/** Does this structure field units or a tower, so stat effects can land on it? */
+export function fights(kind: StructureKind): boolean {
+  return CAMP_UNIT[kind] !== undefined || STRUCTURES[kind].role === "tower";
+}
+
+const hasTag = (s: Structure, tag: Tag): boolean => (STRUCTURES[s.kind].tags as readonly Tag[]).includes(tag);
+
+function multiplier(per: Per | undefined, s: Structure, input: EffectInput, around: readonly Structure[]): number {
+  if (!per) return 1;
+  if ("neighbour" in per) return around.filter((o) => hasTag(o, per.neighbour)).length;
+  if ("owned" in per) return input.structures.filter((o) => hasTag(o, per.owned)).length;
+  if ("emptyHex" in per) {
+    const used = new Set(input.structures.map((o) => o.tile));
+    return input.board.tiles.filter((t) => t.colonized && !t.feature && t.id !== input.board.hearth && !used.has(t.id)).length;
+  }
+  if ("silver" in per) return Math.floor((input.silver ?? 0) / per.silver);
+  return Math.min(s.kin, per.max);
+}
+
+/** Is a tile condition met for a structure on this tile? */
+function placeHolds(where: Where, tile: BoardTile, board: Board): boolean {
+  if ("nextTo" in where) return boardNeighbors(board, tile.id).some((n) => board.tiles[n]?.feature === where.nextTo);
+  return tile.type === where.on;
+}
+
+/** The integer value of one effect of one structure, before it is handed to receivers. */
+export function effectValue(e: Effect, s: Structure, input: EffectInput, around: readonly Structure[]): number {
+  const lvl = Math.min(Math.max(s.level, 1), 3) - 1;
+  const tile = input.board.tiles[s.tile]!;
+  let v = e.amount[lvl]! * multiplier(e.per, s, input, around);
+  if (e.shape === "give" && e.growth) v *= s.age ?? 0;
+  if (e.where) {
+    const here = placeHolds(e.where, tile, input.board);
+    if (e.where.mode === "only" && !here) return 0;
+    if (e.where.mode === "double" && here) v *= 2;
+    if (e.where.mode === "extra" && here) v += e.where.extra[lvl]!;
+  }
+  return v;
+}
+
+/** Resolve every effect of a settlement. Pure and order-independent: the result does not depend on the order of `structures`. */
+export function resolveEffects(input: EffectInput): Resolved {
+  const byTile = new Map(input.structures.map((s) => [s.tile, s]));
+  const bonus = new Map<number, StatBlock>();
+  const income = new Map<number, { silver: number; insight: number }>();
+  const grants: Grant[] = [];
+  const add = (uid: number, stat: Stat, v: number) => {
+    const b = bonus.get(uid) ?? { ...NO_BONUS };
+    b[stat] += v;
+    bonus.set(uid, b);
+  };
+  const sorted = [...input.structures].sort((a, b) => a.uid - b.uid);
+  for (const s of sorted) {
+    const around = boardNeighbors(input.board, s.tile).map((n) => byTile.get(n)).filter((o): o is Structure => o !== undefined)
+      .sort((a, b) => a.uid - b.uid);
+    for (const e of STRUCTURES[s.kind].effects) {
+      const v = effectValue(e, s, input, around);
+      if (v === 0) continue;
+      if (e.shape === "income") {
+        const cur = income.get(s.uid) ?? { silver: 0, insight: 0 };
+        cur[e.currency] += v;
+        income.set(s.uid, cur);
+        grants.push({ from: s.uid, to: null, stat: e.currency, amount: v });
+      } else if (e.shape === "self") {
+        if (!fights(s.kind)) continue;
+        add(s.uid, e.stat, v);
+        grants.push({ from: s.uid, to: s.uid, stat: e.stat, amount: v });
+      } else {
+        for (const o of around) {
+          if (!fights(o.kind) || (e.to && !hasTag(o, e.to))) continue;
+          add(o.uid, e.stat, v);
+          grants.push({ from: s.uid, to: o.uid, stat: e.stat, amount: v });
+        }
+      }
+    }
+  }
+  return { bonus, grants, income };
+}

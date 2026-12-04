@@ -5,6 +5,7 @@ import fc from "fast-check";
 import {
   CAMP_UNIT, RULES, TRAINING_LOG, battleSeed, trainingSide, STRUCTURES, UNITS, UNIT_KINDS, applyAll, battle, createBattle, createRun, hashString, hexToField, isqrt,
   mostHurt, nearest, sideOf, stepToward, unitStats, type BattleResult, type BattleSide, type Command, type Unit,
+  NO_BONUS, resolveEffects,
 } from "../src/index.js";
 
 const FIX = join(import.meta.dirname, "fixtures");
@@ -277,16 +278,29 @@ describe("battle basics", () => {
     expect(dealt).toBeLessThanOrEqual(taken);
   });
 
-  it("Armor reduces each hit but never below 1", () => {
+  it("Armor reduces each hit but never below 1 (Damage and Armor include effect bonuses from 0.9.0)", () => {
     const r = battle(5, side("spears"), side("shields"));
     const hits = r.events.filter((e) => e.e === "hit");
     for (const h of hits) {
       const src = r.units[h.src]!;
       const dst = r.units[h.dst]!;
-      const raw = unitStats(src.kind).damage * (src.maxHp / unitStats(src.kind).hp);
-      expect(h.dmg).toBe(Math.max(1, raw - unitStats(dst.kind).armor));
+      expect(h.dmg).toBe(Math.max(1, src.damage - dst.armor));
     }
     expect(hits.length).toBeGreaterThan(0);
+  });
+
+  it("units carry base stats x level plus their structure's effect bonuses", () => {
+    for (const name of ["spears", "shields", "healers", "mixed", "towers"]) {
+      const s = side(name);
+      const { bonus } = resolveEffects(s);
+      const r = battle(1, s, side("bare"));
+      for (const u of r.units.filter((x) => x.side === "a" && x.source !== "hearth")) {
+        const st = unitStats(u.kind);
+        const lvl = s.structures.find((x) => x.uid === u.source)!.level;
+        const b = bonus.get(u.source as number) ?? NO_BONUS;
+        expect([u.maxHp, u.damage, u.armor, u.heal]).toEqual([st.hp * lvl + b.hp, st.damage * lvl + b.damage, st.armor + b.armor, st.heal > 0 ? st.heal + b.mending : 0]);
+      }
+    }
   });
 
   it("Herbwives heal hurt allies and never attack; healing never lifts Health past max", () => {

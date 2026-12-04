@@ -6,6 +6,7 @@ import { STRUCTURES, type StructureKind } from "../structures.js";
 import type { Board, RunState, Structure } from "../types.js";
 import { CAMP_UNIT, unitStats, type UnitKind } from "./units.js";
 import { hashString } from "./hash.js";
+import { NO_BONUS, resolveEffects } from "../effects.js";
 
 /** What a battle needs from one player: the board and what stands on it. */
 export interface BattleSide {
@@ -33,6 +34,15 @@ export interface Unit {
   /** Level of the structure that sent it: Health and Damage scale x1 / x2 / x3. */
   readonly level: number;
   readonly maxHp: number;
+  /** Damage per hit: base x level, plus effect bonuses (0.9.0). */
+  readonly damage: number;
+  /** Flat reduction of every hit it takes: base plus effect bonuses. */
+  readonly armor: number;
+  /** Health mended per action (healers): base plus effect bonuses. */
+  readonly heal: number;
+  /** Carried from effects now; live rules in 0.10.0. */
+  readonly crit: number;
+  readonly regen: number;
   hp: number;
   x: number;
   y: number;
@@ -46,6 +56,8 @@ export interface Tower {
   readonly kind: StructureKind;
   /** Damage scales x1 / x2 / x3 with the structure's level. */
   readonly level: number;
+  /** Damage per bolt: base x level, plus effect bonuses (0.9.0). */
+  readonly damage: number;
   readonly x: number;
   readonly y: number;
   cooldown: number;
@@ -107,14 +119,17 @@ const dist2 = (a: { x: number; y: number }, b: { x: number; y: number }): number
 function deploy(side: Side, s: BattleSide, firstId: number): { units: Unit[]; towers: Tower[] } {
   const units: Unit[] = [];
   const towers: Tower[] = [];
+  const { bonus } = resolveEffects(s);
   const add = (kind: UnitKind, source: Source, q: number, r: number, level: number, slot: number) => {
     const st = unitStats(kind);
+    const b = (typeof source === "number" ? bonus.get(source) : undefined) ?? NO_BONUS;
     const p = hexToField(side, s.board, q, r);
     const spread = (B.hexUnits * 3) / 10;
     const dx = slot === 0 ? 0 : slot === 1 ? -spread : spread;
-    const hp = st.hp * level;
+    const hp = st.hp * level + b.hp;
     units.push({
       id: firstId + units.length, side, local: units.length, kind, source, level, maxHp: hp, hp,
+      damage: st.damage * level + b.damage, armor: st.armor + b.armor, heal: st.heal > 0 ? st.heal + b.mending : 0, crit: b.crit, regen: b.regen,
       x: p.x + (side === "a" ? dx : -dx), y: p.y, cooldown: 0,
     });
   };
@@ -129,7 +144,10 @@ function deploy(side: Side, s: BattleSide, firstId: number): { units: Unit[]; to
     if (kind) for (let i = 0; i < count; i++) add(kind, st.uid, t.q, t.r, st.level, i);
     if (st.kind === "watch-fire") {
       const p = hexToField(side, s.board, t.q, t.r);
-      towers.push({ side, local: towers.length, source: st.uid, kind: st.kind, level: st.level, x: p.x, y: p.y, cooldown: 0 });
+      towers.push({
+        side, local: towers.length, source: st.uid, kind: st.kind, level: st.level,
+        damage: B.towers["watch-fire"].damage * st.level + (bonus.get(st.uid)?.damage ?? 0), x: p.x, y: p.y, cooldown: 0,
+      });
     }
   }
   return { units, towers };
@@ -236,12 +254,12 @@ export function createBattle(seed: number, a: BattleSide, b: BattleSide): Battle
       if (u.hp <= 0) continue;
       const st = unitStats(u.kind);
       if (u.cooldown > 0) u.cooldown--;
-      if (st.heal > 0) {
+      if (u.heal > 0) {
         const target = mostHurt(units, u, st.range);
         if (target && u.cooldown === 0) {
-          healing.set(target.id, (healing.get(target.id) ?? 0) + st.heal);
-          events.push({ t: tick, e: "heal", src: u.id, dst: target.id, amount: st.heal });
-          statOf(u.side, u.source).healing += st.heal;
+          healing.set(target.id, (healing.get(target.id) ?? 0) + u.heal);
+          events.push({ t: tick, e: "heal", src: u.id, dst: target.id, amount: u.heal });
+          statOf(u.side, u.source).healing += u.heal;
           u.cooldown = st.attackTicks;
         } else if (!target) {
           const goal = mostHurt(units, u, null) ?? nearest(units, other(u.side), u);
@@ -253,7 +271,7 @@ export function createBattle(seed: number, a: BattleSide, b: BattleSide): Battle
       if (!target) continue;
       if (dist2(u, target) <= st.range * st.range) {
         if (u.cooldown === 0) {
-          const dmg = Math.max(1, st.damage * u.level - unitStats(target.kind).armor);
+          const dmg = Math.max(1, u.damage - target.armor);
           hurt(target, dmg, { side: u.side, source: u.source });
           events.push({ t: tick, e: "hit", src: u.id, dst: target.id, dmg });
           u.cooldown = st.attackTicks;
@@ -268,7 +286,7 @@ export function createBattle(seed: number, a: BattleSide, b: BattleSide): Battle
       const tw = B.towers["watch-fire"];
       const target = nearest(units, other(t.side), t);
       if (!target || dist2(t, target) > tw.range * tw.range) continue;
-      const dmg = Math.max(1, tw.damage * t.level - unitStats(target.kind).armor);
+      const dmg = Math.max(1, t.damage - target.armor);
       hurt(target, dmg, { side: t.side, source: t.source });
       events.push({ t: tick, e: "bolt", tower: t.side, src: t.source, dst: target.id, dmg });
       t.cooldown = tw.attackTicks;
@@ -310,7 +328,7 @@ export function createBattle(seed: number, a: BattleSide, b: BattleSide): Battle
       winner,
       ticks: tick,
       survivors: { a: units.filter((u) => u.side === "a" && u.hp > 0).length, b: units.filter((u) => u.side === "b" && u.hp > 0).length },
-      units: units.map((u) => ({ id: u.id, side: u.side, kind: u.kind, source: u.source, maxHp: u.maxHp, hp: u.hp, x: u.x, y: u.y })),
+      units: units.map((u) => ({ id: u.id, side: u.side, kind: u.kind, source: u.source, maxHp: u.maxHp, hp: u.hp, damage: u.damage, armor: u.armor, heal: u.heal, x: u.x, y: u.y })),
       stats: [...stats.values()],
       events,
     };

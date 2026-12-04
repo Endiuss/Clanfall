@@ -35,6 +35,8 @@ export interface Structure {
   readonly level: number;
   /** Kin staffing or working it. */
   readonly kin: number;
+  /** Rounds it has stood on the board (growth effects, 0.9.0); absent means 0. */
+  readonly age?: number;
 }
 
 /** One player's run. Grows with every version; always replayable from `seed` and the command log. */

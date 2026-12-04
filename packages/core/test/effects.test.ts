@@ -1,0 +1,234 @@
+import { describe, expect, it } from "vitest";
+import fc from "fast-check";
+import {
+  NO_BONUS, STATS, STRUCTURES, STRUCTURE_KINDS, applyCommand, boardNeighbors, createRun, effectText, effectValue, fights,
+  generateBoard, incomeOf, resolveEffects, structureText,
+  type Board, type Effect, type EffectInput, type Structure, type StructureKind,
+} from "../src/index.js";
+
+/** A board with chosen tile types and features, colonized everywhere, for placing structures freely. */
+function board(seed = 3): Board {
+  const b = generateBoard(seed);
+  return { ...b, tiles: b.tiles.map((t) => ({ ...t, colonized: true, feature: null })) };
+}
+const centre = (b: Board) => b.hearth;
+const ring = (b: Board) => boardNeighbors(b, centre(b));
+const at = (b: Board, tile: number, patch: Partial<Board["tiles"][number]>): Board =>
+  ({ ...b, tiles: b.tiles.map((t) => (t.id === tile ? { ...t, ...patch } : t)) });
+const put = (uid: number, kind: StructureKind, tile: number, level = 1, kin = 0, age = 0): Structure => ({ uid, kind, tile, level, kin, age });
+const one = (e: Effect, s: Structure, input: EffectInput) =>
+  effectValue(e, s, input, boardNeighbors(input.board, s.tile).map((n) => input.structures.find((o) => o.tile === n)).filter((o): o is Structure => !!o));
+
+describe("give", () => {
+  it("neighbouring units get the amount; non-neighbours and non-fighters get nothing", () => {
+    const b = board();
+    const [n1, n2] = ring(b);
+    const far = b.tiles.find((t) => !ring(b).includes(t.id) && t.id !== centre(b))!.id;
+    const st = [put(1, "shieldwall-camp", centre(b)), put(2, "spear-camp", n1!), put(3, "field", n2!), put(4, "sling-camp", far)];
+    const r = resolveEffects({ board: b, structures: st });
+    expect(r.bonus.get(2)!.armor).toBe(2);
+    expect(r.bonus.get(3)).toBeUndefined();
+    expect(r.bonus.get(4)?.armor ?? 0).toBe(0);
+    expect(r.grants.filter((g) => g.from === 1)).toEqual([{ from: 1, to: 2, stat: "armor", amount: 2 }]);
+  });
+
+  it("a tag filter limits who gets it (Spear Camp: Melee only)", () => {
+    const b = board();
+    const [n1, n2] = ring(b);
+    const r = resolveEffects({ board: b, structures: [put(1, "spear-camp", centre(b)), put(2, "shieldwall-camp", n1!), put(3, "sling-camp", n2!)] });
+    expect(r.bonus.get(2)!.crit).toBe(5);
+    expect(r.bonus.get(3)?.crit ?? 0).toBe(0);
+  });
+
+  it("values follow the level table a/b/c", () => {
+    const b = board();
+    const [n1] = ring(b);
+    for (const lvl of [1, 2, 3]) {
+      const r = resolveEffects({ board: b, structures: [put(1, "field", centre(b), lvl), put(2, "spear-camp", n1!)] });
+      expect(r.bonus.get(2)!.hp).toBe(20 * lvl);
+    }
+  });
+
+  it("the same buff from two sources adds up (0.9.0 Q3)", () => {
+    const b = board();
+    const [n1] = ring(b);
+    const others = boardNeighbors(b, n1!).filter((t) => t !== centre(b));
+    const r = resolveEffects({ board: b, structures: [put(1, "field", centre(b)), put(2, "field", others[0]!), put(3, "spear-camp", n1!)] });
+    expect(r.bonus.get(3)!.hp).toBe(40);
+  });
+});
+
+describe("self and collect", () => {
+  it("Watch Fire gets +2 Damage per neighbouring Folk structure", () => {
+    const b = board();
+    const [n1, n2, n3] = ring(b);
+    const r = resolveEffects({ board: b, structures: [put(1, "watch-fire", centre(b)), put(2, "field", n1!), put(3, "herb-hut", n2!), put(4, "spear-camp", n3!)] });
+    expect(r.bonus.get(1)!.damage).toBe(4);
+  });
+
+  it("Boar Run collects per neighbouring Beast, and counts another Boar Run", () => {
+    const b = board();
+    const [n1] = ring(b);
+    const r = resolveEffects({ board: b, structures: [put(1, "boar-run", centre(b)), put(2, "boar-run", n1!)] });
+    expect(r.bonus.get(1)!.damage).toBe(4);
+    expect(r.bonus.get(2)!.damage).toBe(4);
+  });
+});
+
+describe("count", () => {
+  it("Smithy: +1 Armor per Melee structure owned anywhere, to neighbours", () => {
+    const b = board();
+    const [n1] = ring(b);
+    const far = b.tiles.filter((t) => !ring(b).includes(t.id) && t.id !== centre(b)).map((t) => t.id);
+    const st = [put(1, "smithy", centre(b)), put(2, "spear-camp", n1!), put(3, "shieldwall-camp", far[0]!), put(4, "boar-run", far[1]!), put(5, "sling-camp", far[2]!)];
+    const r = resolveEffects({ board: b, structures: st });
+    expect(r.bonus.get(2)!.armor).toBe(3);
+  });
+
+  it("per empty colonized hex and per Silver held", () => {
+    const b = board();
+    const s = put(1, "spear-camp", centre(b));
+    const empty = b.tiles.filter((t) => t.colonized && t.id !== b.hearth && t.id !== s.tile).length;
+    expect(one({ shape: "self", stat: "hp", amount: [1, 2, 3], per: { emptyHex: true } }, s, { board: b, structures: [s] })).toBe(empty);
+    expect(one({ shape: "self", stat: "hp", amount: [1, 2, 3], per: { silver: 5 } }, s, { board: b, structures: [s], silver: 17 })).toBe(3);
+    expect(one({ shape: "self", stat: "hp", amount: [1, 2, 3], per: { silver: 5 } }, s, { board: b, structures: [s] })).toBe(0);
+  });
+
+  it("per Kin working it, capped", () => {
+    const b = at(board(), board().hearth, { type: "scree" });
+    for (const kin of [0, 1, 2, 3]) {
+      const r = resolveEffects({ board: b, structures: [put(1, "quarry", b.hearth, 1, kin)] });
+      expect(r.income.get(1)!.silver).toBe(2 + Math.min(kin, 2));
+    }
+  });
+});
+
+describe("tile", () => {
+  it("only: Quarry pays nothing off Scree; Woodshed only next to a Grove; Rune Stone only next to a Crag", () => {
+    const b = board();
+    const t = centre(b);
+    const meadow = at(b, t, { type: "meadow" });
+    expect(resolveEffects({ board: meadow, structures: [put(1, "quarry", t, 1, 2)] }).income.get(1)).toBeUndefined();
+    expect(resolveEffects({ board: at(b, t, { type: "scree" }), structures: [put(1, "quarry", t)] }).income.get(1)!.silver).toBe(2);
+    expect(resolveEffects({ board: meadow, structures: [put(1, "woodshed", t)] }).income.get(1)).toBeUndefined();
+    expect(resolveEffects({ board: at(meadow, ring(b)[0]!, { feature: "grove" }), structures: [put(1, "woodshed", t)] }).income.get(1)!.silver).toBe(1);
+    expect(resolveEffects({ board: at(meadow, ring(b)[0]!, { feature: "crag" }), structures: [put(1, "rune-stone", t)] }).income.get(1)!.insight).toBe(1);
+  });
+
+  it("double: Hunting Blind pays twice on Thicket", () => {
+    const b = board();
+    const t = centre(b);
+    expect(resolveEffects({ board: at(b, t, { type: "meadow" }), structures: [put(1, "hunting-blind", t, 2)] }).income.get(1)!.silver).toBe(2);
+    expect(resolveEffects({ board: at(b, t, { type: "thicket" }), structures: [put(1, "hunting-blind", t, 2)] }).income.get(1)!.silver).toBe(4);
+  });
+
+  it("extra: Smithy on Scree gives 2 more Armor", () => {
+    const b = board();
+    const t = centre(b);
+    const [n1] = ring(b);
+    const st = [put(1, "smithy", t), put(2, "spear-camp", n1!)];
+    expect(resolveEffects({ board: at(b, t, { type: "meadow" }), structures: st }).bonus.get(2)!.armor).toBe(1);
+    expect(resolveEffects({ board: at(b, t, { type: "scree" }), structures: st }).bonus.get(2)!.armor).toBe(3);
+  });
+});
+
+describe("round (growth)", () => {
+  it("Field on Loam gives +4 Health more for every round it has stood", () => {
+    const b = board();
+    const t = centre(b);
+    const [n1] = ring(b);
+    for (const age of [0, 1, 3]) {
+      const loam = resolveEffects({ board: at(b, t, { type: "loam" }), structures: [put(1, "field", t, 1, 0, age), put(2, "spear-camp", n1!)] });
+      expect(loam.bonus.get(2)!.hp).toBe(20 + 4 * age);
+      const meadow = resolveEffects({ board: at(b, t, { type: "meadow" }), structures: [put(1, "field", t, 1, 0, age), put(2, "spear-camp", n1!)] });
+      expect(meadow.bonus.get(2)!.hp).toBe(20);
+    }
+  });
+
+  it("every round start ages each structure by one", () => {
+    let s = createRun(1);
+    s = { ...s, structures: [put(1, "field", ring(s.board)[0]!)] };
+    const r = applyCommand(s, { type: "nextRound" });
+    expect(r.ok && r.value.structures[0]!.age).toBe(1);
+  });
+});
+
+describe("income", () => {
+  it("incomeOf pays the Longhearth plus every income effect, one line per paying structure", () => {
+    const s0 = createRun(4);
+    const [a, b2] = ring(s0.board);
+    const s = { ...s0, structures: [put(1, "field", a!, 2), put(2, "market-square", b2!)] };
+    const inc = incomeOf(s);
+    expect(inc.lines).toEqual([
+      { source: "Longhearth", silver: 10, insight: 4 },
+      { source: "Field", silver: 2, insight: 0 },
+      { source: "Market Square", silver: 2 + 1, insight: 0 },
+    ]);
+    expect(inc.silver).toBe(15);
+  });
+});
+
+describe("resolution properties", () => {
+  const kinds = fc.constantFrom(...STRUCTURE_KINDS);
+  const settlement = fc.tuple(fc.integer({ min: 0, max: 50 }), fc.array(fc.tuple(kinds, fc.integer({ min: 1, max: 3 }), fc.integer({ min: 0, max: 3 }), fc.integer({ min: 0, max: 5 })), { maxLength: 18 }))
+    .map(([seed, list]) => {
+      const b = board(seed);
+      const tiles = b.tiles.map((t) => t.id).filter((id) => id !== b.hearth);
+      return { board: b, structures: list.slice(0, tiles.length).map(([k, lvl, kin, age], i) => put(i + 1, k, tiles[(i * 7) % tiles.length]!, lvl, kin, age)) };
+    })
+    .filter((x) => new Set(x.structures.map((s) => s.tile)).size === x.structures.length);
+
+  it("the result does not depend on the order of structures, and every value is a non-negative integer", () => {
+    fc.assert(fc.property(settlement, fc.integer(), (input, shuffle) => {
+      const a = resolveEffects(input);
+      const rev = [...input.structures].sort((x, y) => ((x.uid * 31 + shuffle) % 97) - ((y.uid * 31 + shuffle) % 97));
+      const b = resolveEffects({ ...input, structures: rev });
+      expect([...b.bonus].sort((x, y) => x[0] - y[0])).toEqual([...a.bonus].sort((x, y) => x[0] - y[0]));
+      expect([...b.income].sort((x, y) => x[0] - y[0])).toEqual([...a.income].sort((x, y) => x[0] - y[0]));
+      for (const blk of a.bonus.values()) for (const st of STATS) expect(Number.isInteger(blk[st]) && blk[st] >= 0).toBe(true);
+      for (const g of a.grants) expect(Number.isInteger(g.amount) && g.amount > 0).toBe(true);
+      // Bonuses only land on structures that field units or a tower.
+      for (const uid of a.bonus.keys()) expect(fights(input.structures.find((s) => s.uid === uid)!.kind)).toBe(true);
+      // The bonus map is exactly the sum of the stat grants.
+      const sum = new Map<number, Record<string, number>>();
+      for (const g of a.grants) if (g.to !== null) { const m = sum.get(g.to) ?? { ...NO_BONUS }; m[g.stat] = (m[g.stat] ?? 0) + g.amount; sum.set(g.to, m); }
+      expect(new Map([...a.bonus].map(([k, v]) => [k, { ...v }]))).toEqual(sum);
+    }), { numRuns: 300 });
+  });
+
+  it("an empty settlement resolves to nothing", () => {
+    const r = resolveEffects({ board: board(), structures: [] });
+    expect([r.bonus.size, r.income.size, r.grants.length]).toEqual([0, 0, 0]);
+  });
+});
+
+describe("rules text from data (0.9.0 Q1)", () => {
+  it("every structure's text is generated from its effects", () => {
+    for (const k of STRUCTURE_KINDS) {
+      const info = STRUCTURES[k];
+      expect(info.text).toBe(structureText(info, 1));
+      for (const e of info.effects) expect(info.text).toContain(effectText(e, 1, info.role === "tower").replace(/\.$/, ""));
+    }
+  });
+
+  it("all levels print as a/b/c, one level as its number", () => {
+    const e: Effect = { shape: "give", stat: "hp", amount: [20, 40, 60] };
+    expect(effectText(e)).toBe("Neighbouring units get +20/40/60 Health.");
+    expect(effectText(e, 3)).toBe("Neighbouring units get +60 Health.");
+    expect(effectText({ shape: "income", currency: "silver", amount: [2, 2, 2] })).toBe("Pays 2 Silver each round.");
+  });
+
+  it("each shape has a sentence", () => {
+    expect(effectText({ shape: "give", stat: "crit", amount: [5, 10, 15], to: "melee" }, 1)).toBe("Neighbouring Melee units get +5% Crit.");
+    expect(effectText({ shape: "self", stat: "damage", amount: [4, 8, 12], per: { neighbour: "beast" } }, 1)).toBe("Its units get +4 Damage per neighbouring Beast structure.");
+    expect(effectText({ shape: "self", stat: "damage", amount: [2, 4, 6], per: { neighbour: "folk" } }, 1, true)).toBe("It gets +2 Damage per neighbouring Folk structure.");
+    expect(effectText({ shape: "give", stat: "armor", amount: [1, 2, 3], per: { owned: "melee" }, where: { on: "scree", mode: "extra", extra: [2, 4, 6] } }, 1))
+      .toBe("Neighbouring units get +1 Armor per Melee structure you own; on Scree, 2 more.");
+    expect(effectText({ shape: "income", currency: "silver", amount: [1, 2, 3], where: { on: "thicket", mode: "double" } }, 1)).toBe("Pays 1 Silver each round, doubled on Thicket.");
+    expect(effectText({ shape: "income", currency: "insight", amount: [1, 2, 3], where: { nextTo: "crag", mode: "only" } }, 1)).toBe("Next to a Crag: pays 1 Insight each round.");
+    expect(effectText({ shape: "give", stat: "hp", amount: [4, 8, 12], growth: true }, 1)).toBe("Neighbouring units get +4 Health more for each round it has stood.");
+    expect(effectText({ shape: "self", stat: "hp", amount: [1, 1, 1], per: { emptyHex: true } }, 1)).toBe("Its units get +1 Health per empty colonized hex.");
+    expect(effectText({ shape: "self", stat: "hp", amount: [1, 1, 1], per: { silver: 5 } }, 1)).toBe("Its units get +1 Health per 5 Silver held.");
+    expect(effectText({ shape: "income", currency: "silver", amount: [1, 1, 1], per: { kin: true, max: 2 } }, 1)).toBe("Pays 1 Silver each round per Kin working it (at most 2).");
+  });
+});
