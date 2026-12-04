@@ -55,7 +55,7 @@ if [ "$with_claude" = 1 ]; then
   echo "SessionStart hook ran: core.hooksPath=.githooks"
   step "Claude Code in the clone: the guard hook refuses a forbidden folder"
   claude -p --setting-sources project --output-format stream-json --verbose --max-turns 3 --model haiku \
-    --allowedTools "Bash(ls *)" \
+    --allowedTools "Bash(ls *)" -- \
     "Run exactly this Bash command once: ls /d/Any-Project-Pipeline . If it is refused, reply DENIED followed by the reason you were given. Do not try anything else." \
     > "$tmp/claude-guard.jsonl" || fail "claude -p exited with an error"
   node - "$tmp/claude-context.jsonl" "$tmp/claude-guard.jsonl" <<'JS' || fail "Claude Code did not load the setup as expected"
