@@ -42,7 +42,8 @@ Committing to one or two patrons is how a run's identity forms.
 ## Tests and gates
 
 - Tests: patron draw (3 of 4, deterministic), devotion counts, thresholds unlock powers and tiers, every omen's effect
-- Extra gates: balance: no patron in more than 40% of bot winning runs
+- Extra gates: balance: each patron's win rate (bot runs won among the runs it was drawn in) is within 10 points of
+  the average over the four patrons
 - Standing gates: `npm run ci:full` (unit, property, mutation, Playwright desktop + mobile + perf), wiki drift test,
   `tools/test-build.sh` link verified by e2e and sent to the producer.
 
@@ -65,9 +66,11 @@ no specs are agreed and no plan is made while any remain.
 | 1 | Patrons Vedra the Stormmother, Orm the Stonewarden, Ilsa the Seer and Skarn the Coiled, with the themes in GAMEPLAY.md? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 | 2 | Devotion thresholds 2 / 4 / 7, and 3 of 4 patrons per run? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 | 3 | Skarn's Shapeshift (turn a structure into a random higher-rarity one) now, or with the content wave in 0.22.0? Proposal: 0.22.0, once there are enough Rares and Epics to land on. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 4 | The gate "no patron in more than 40% of bot winning runs" cannot pass with 3 of 4 patrons per run (one is in at least 75% of wins). Which measure? Proposal: win-rate spread. | "Win rate spread" (2026-12-04, Andrei): each patron's win rate within 10 points of the average. |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
 - 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.
+- 2026-12-04: balance gate replaced (Q4, review of PR #1): the 40% presence limit could not pass with 3 of 4 patrons per run.

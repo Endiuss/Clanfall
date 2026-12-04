@@ -74,3 +74,7 @@ no specs are agreed and no plan is made while any remain.
   questions asked in chat in one batch.
 - 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.
 - 2026-12-04: rarity and merging documented on shop.md instead of separate pages (one place for the shop rules); specs agreed, plan done.
+- 2026-12-04: review of PR #1 found merged camps sent no more units (only stronger ones), short of "units sent scale
+  with level". Producer decision ("read the initial game knowledge from Northgard"): as a Northgard building upgrade adds
+  a worker slot, a camp's Kin cap grows by one per level (3 / 4 / 5), so a merged camp can send more units; unit stats
+  keep scaling with level. Ships in 0.10.0 (rules change and new golden battles).

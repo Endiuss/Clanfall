@@ -8,7 +8,7 @@ Kin are your settlement's people. You start a run with 2 free Kin and buy more i
 
 - **Price**: 3 Silver, then 2 more for every Kin bought before in the run. No limit per round.
 - **Colonize**: spend a free Kin to colonize an uncolonized hex next to your settlement (not a Grove or Crag). This is the only way to grow the board.
-- **Staff**: put a free Kin in a camp; each Kin sends one unit into battle (at most 3 per camp). A Quarry pays 1 Silver per Kin working it.
+- **Staff**: put a free Kin in a camp; each Kin sends one unit into battle (at most 3 per camp). A Quarry on Scree pays 1, 2, 3 Silver per Kin working it at levels 1, 2 and 3.
 - **Unstaff** or **sell** a structure to get its Kin back.
 
 | Kin bought before | Price |

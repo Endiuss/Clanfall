@@ -29,8 +29,8 @@ All three intent questions are answered (proposals accepted, 2026-12-04).
 - HUD **Fight** button: hides the settlement (board, tray, inspect, sell zone, HUD buttons) and opens the preview of
   both boards (Q3): own board blue at the bottom, opponent red at the top, structures as faded tokens, units as
   side-coloured discs with an initial and a health bar.
-- Battle bar: clock, **Fight!** (preview only), Pause/Resume, 1x / 2x / 4x (remembered in localStorage; 1x on first
-  use, Q1), Skip, Numbers (floating numbers; default on with a fine pointer, off on touch, remembered, Q2).
+- Battle bar: clock, **Fight!** (preview only), Pause/Resume, 1x / 2x / 4x (1x for the first battle of each run, then the
+  player's last choice for the rest of that run, kept in localStorage, Q1), Skip, Numbers (floating numbers; default on with a fine pointer, off on touch, remembered, Q2).
 - Effects: shot lines for ranged hits and tower bolts, green ring for heals, floating numbers (at most 40 at once),
   dead units fade out.
 - Results panel: Victory / Defeat / Draw, battle length, per own structure dealt, taken, healed, kills, best starred;

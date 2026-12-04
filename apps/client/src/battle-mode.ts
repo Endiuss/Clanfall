@@ -12,7 +12,16 @@ export const SPEEDS = [1, 2, 4] as const;
 export type Speed = (typeof SPEEDS)[number];
 const SPEED_KEY = "clanfall.battleSpeed";
 const NUMBERS_KEY = "clanfall.battleNumbers";
+/** The battlefield cannot be panned, so its fit may zoom out past the board's minimum to keep every row visible. */
+const BATTLE_MIN_ZOOM = 0.1;
 
+/** Preferences are a nicety: blocked storage (private mode, policy) falls back to the defaults instead of breaking startup. */
+const readPref = (key: string): string | null => {
+  try { return localStorage.getItem(key); } catch { return null; }
+};
+const writePref = (key: string, value: string): void => {
+  try { localStorage.setItem(key, value); } catch { /* not remembered this time */ }
+};
 
 const names = Object.fromEntries(Object.entries(STRUCTURES).map(([k, v]) => [k, v.name]));
 
@@ -31,9 +40,9 @@ export class BattleMode {
     this.camera = new CameraControl(this.view.world, () => app.screen);
     this.view.world.visible = false;
     app.stage.addChild(this.view.world);
-    const saved = Number(localStorage.getItem(SPEED_KEY));
+    const saved = Number(readPref(SPEED_KEY));
     this.speed = (SPEEDS as readonly number[]).includes(saved) ? (saved as Speed) : 1;
-    const num = localStorage.getItem(NUMBERS_KEY);
+    const num = readPref(NUMBERS_KEY);
     this.view.showNumbers = num === null ? !matchMedia("(pointer: coarse)").matches : num === "1";
     onPress(this.el("battle-start"), () => this.start());
     for (const s of SPEEDS) onPress(this.el(`speed-${s}`), () => this.setSpeed(s));
@@ -67,14 +76,19 @@ export class BattleMode {
 
   setSpeed(s: Speed): void {
     this.speed = s;
-    localStorage.setItem(SPEED_KEY, String(s));
+    writePref(SPEED_KEY, String(s));
     this.render();
   }
 
   setNumbers(on: boolean): void {
     this.view.showNumbers = on;
-    localStorage.setItem(NUMBERS_KEY, on ? "1" : "0");
+    writePref(NUMBERS_KEY, on ? "1" : "0");
     this.render();
+  }
+
+  /** A new run fights its first battle at 1x (0.6.0 Q1); the choice is remembered for the rest of that run. */
+  newRun(): void {
+    this.setSpeed(1);
   }
 
   togglePause(): void {
@@ -106,11 +120,20 @@ export class BattleMode {
       numbers: this.view.showNumbers,
       result: this.result ? { winner: this.result.winner, ticks: this.result.ticks, hash: this.result.hash } : null,
       units: this.view.liveSprites(),
+      field: this.fieldOnScreen(),
+      fx: this.view.fxCounts(),
     };
   }
 
+  private fieldOnScreen(): BattleModeState["field"] {
+    const b = this.view.bounds();
+    const tl = this.camera.toScreen(b.x, b.y);
+    const br = this.camera.toScreen(b.x + b.width, b.y + b.height);
+    return { left: tl.x, top: tl.y, right: br.x, bottom: br.y };
+  }
+
   fit(): void {
-    this.camera.fit(this.view.bounds(), this.topPx, 1.2, 64);
+    this.camera.fit(this.view.bounds(), this.topPx, 1.2, 64, 0, BATTLE_MIN_ZOOM);
   }
 
   private frame(ms: number, frames: number): void {

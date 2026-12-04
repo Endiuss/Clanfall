@@ -61,7 +61,7 @@
       #battle-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 6px; padding: 8px; flex-wrap: wrap; justify-content: center; align-items: center; background: #161c24f2; border-top: 1px solid #2c3642; }
       #battle-bar[hidden], #battle-results[hidden] { display: none; }
       #battle-bar .clock { color: #e8dcc0; font: 600 14px system-ui; min-width: 52px; }
-      #battle-results { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 460px); padding: 14px 16px; box-sizing: border-box; }
+      #battle-results { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 460px); max-height: 92vh; overflow-y: auto; touch-action: pan-y; padding: 14px 16px; box-sizing: border-box; }
       #battle-results h2 { margin: 0 0 4px; font-size: 22px; }
       #battle-results h2[data-winner="a"] { color: #7bd36b; } #battle-results h2[data-winner="b"] { color: #e0574f; }
       #battle-results table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 13px; }

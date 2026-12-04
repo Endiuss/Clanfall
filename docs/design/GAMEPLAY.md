@@ -50,7 +50,9 @@ reviews check new content against the knowledge base's glossary and structure li
   the player fights one **Last Stand**: win it to keep playing with 1 Hearth once per run, lose it and the run ends.
 - A draw (both sides alive when Rising Frost ends the fight, or both wiped on the same tick) costs nothing and
   gives nothing *(proposal)*.
-- A run therefore lasts at most about 9 + 4 + 1 PvP rounds plus one Hollowkin raid per season, 14 to 18 rounds.
+- Without draws, a run therefore lasts at most about 9 + 4 + 1 PvP rounds plus one Hollowkin raid per season, 14 to
+  18 rounds. Draws change neither Trophies nor Hearths, so each draw adds a round and there is no hard maximum; a
+  hard limit would need its own termination rule, agreed with the producer, before ghost pools rely on it.
 
 ## One round
 

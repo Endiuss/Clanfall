@@ -42,8 +42,8 @@ function indexPage(): string {
   return page(
     "Clanfall wiki",
     `Clanfall is a roguelike settlement auto-battler. In one run you grow a small hex settlement round by round, ` +
-      `buy structures, draw omens from patron spirits, and watch your settlement fight other players' settlements ` +
-      `automatically. Opponents are ghosts: saved snapshots of other runs at the same stage.\n\n` +
+      `buy structures, and watch your settlement fight a rival settlement automatically. For now every opponent is a bot ` +
+      `settlement; omens from patron spirits (0.12.0) and ghosts of other players' runs (0.16.0) are planned.\n\n` +
       `This wiki is generated from the game's own data, so every number here is the number the game uses.\n\n` +
       `- [Board](board.md): your settlement board, colonized hexes and the front\n` +
       `- [Tiles](tiles.md): tile types and terrain features\n` +
@@ -89,8 +89,8 @@ function tilesPage(): string {
   );
   return page(
     "Tiles",
-    `Each hex outside the start area has a ${RULES.board.featurePercent}% chance to hold a terrain feature; ` +
-      `otherwise its tile type is rolled with these chances.\n\n## Tile types\n\n${tiles}\n## Terrain features\n\n${features}`,
+    `Each hex outside the start area is rolled once: it holds a terrain feature with a ${RULES.board.featurePercent}% chance, ` +
+      `or gets one of these tile types with the chance shown. These are overall chances: with the feature chance they add up to 100%.\n\n## Tile types\n\n${tiles}\n## Terrain features\n\n${features}`,
   );
 }
 
@@ -142,7 +142,8 @@ function kinPage(): string {
       `- **Price**: ${e.kinBase} Silver, then ${e.kinStep} more for every Kin bought before in the run. No limit per round.\n` +
       `- **Colonize**: spend a free Kin to colonize an uncolonized hex next to your settlement (not a Grove or Crag). ` +
       `This is the only way to grow the board.\n` +
-      `- **Staff**: put a free Kin in a camp; each Kin sends one unit into battle (at most 3 per camp). A Quarry pays 1 Silver per Kin working it.\n` +
+      `- **Staff**: put a free Kin in a camp; each Kin sends one unit into battle (at most ${RULES.structures["spear-camp"].kinCap} per camp). A Quarry on Scree pays ` +
+      `${RULES.structures.quarry.effects[1].join(", ")} Silver per Kin working it at levels 1, 2 and 3.\n` +
       `- **Unstaff** or **sell** a structure to get its Kin back.\n\n` +
       table(["Kin bought before", "Price"], [0, 1, 2, 3, 4, 5].map((n) => [n, `${kinPrice(n)} Silver`])),
   );
@@ -190,7 +191,10 @@ The run is saved in this browser after every action and resumes when you come ba
 }
 
 function roundPage(): string {
-  const inc = RULES.income;
+  // Income comes from the structures' own effect text, so this page cannot drift from the catalog.
+  const income = STRUCTURE_KINDS.flatMap((k) => STRUCTURES[k].effects
+    .filter((e) => e.shape === "income")
+    .map((e) => `   - ${STRUCTURES[k].name}: ${effectText(e, 1)}\n`)).join("");
   return page(
     "Rounds",
     `A [run](run.md) is a series of rounds. Round 1 starts with the Longhearth's income already paid.\n\n` +
@@ -198,11 +202,8 @@ function roundPage(): string {
       `colonize hexes; staff camps. There is no timer.\n` +
       `2. **Fight**: press Fight to battle this round's opponent (see [battle](battle.md)); a win earns a Trophy, a loss costs ` +
       `a Hearth (see [run](run.md)).\n` +
-      `3. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus ${inc.field} Silver per Field, ` +
-      `${inc.woodshed} per Woodshed next to a Grove, ${inc.quarry} per Quarry on Scree plus 1 per Kin working it, ` +
-      `${inc.marketSquare} per Market Square plus ${inc.marketPerTrade} per neighbouring Trade structure, and ${inc.huntingBlind} per ` +
-      `Hunting Blind (${inc.huntingBlindThicket} on Thicket). Insight: ${inc.meadHallPerLevy} per Levy structure next to a Mead Hall, ` +
-      `and ${inc.runeStone} per Rune Stone next to a Crag. Every amount is multiplied by the structure's level.\n` +
+      `3. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus every structure that pays ` +
+      `income, at level 1 (each structure's page has its level 2 and 3 amounts):\n${income}` +
       `4. **New shop**: the shop is redrawn, unless you locked it.\n`,
   );
 }

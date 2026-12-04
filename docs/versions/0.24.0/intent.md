@@ -15,7 +15,8 @@ Every change to this file after `agreed` adds a dated line to the decisions log.
 ## Ticket
 
 The game gets its look. Painted hex tiles per type and season tint, Grove and Crag, every structure at three
-levels, card frames per rarity and omen kind, HUD and trays. Atlases packed with TexturePacker at @1x and @2x,
+levels, card frames per rarity and omen kind, HUD and trays. Atlases packed at @1x and @2x (TexturePacker
+once its licence is confirmed; until then our own free packer script, which TexturePacker replaces as a drop-in, Q2),
 named per docs/ASSETS.md, each with provenance. The wiki embeds the art.
 
 ## Why
@@ -68,3 +69,5 @@ no specs are agreed and no plan is made while any remain.
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
 - 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.
+- 2026-12-04: ticket aligned with the Q2 answer: atlases come from the free packer until the TexturePacker licence is
+  confirmed (review of PR #1).

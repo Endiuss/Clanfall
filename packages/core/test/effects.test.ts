@@ -299,10 +299,27 @@ describe("placement preview", () => {
         const input = { board: b, structures };
         const before = resolveEffects(input);
         const after = resolveEffects(withPlacement(input, { kind: kinds[7]! }, target!));
-        for (const l of placementPreview(input, { kind: kinds[7]! }, target!)) {
+        const lines = placementPreview(input, { kind: kinds[7]! }, target!);
+        const placedUid = structures.length + 1;
+        // Every structure whose bonus or income changes has a line, and the placed one always does.
+        const NO_INCOME = { silver: 0, insight: 0 };
+        const expected = [...structures.map((s) => s.uid), placedUid].filter((uid) => {
+          if (uid === placedUid) return true;
+          const a = after.bonus.get(uid) ?? NO_BONUS;
+          const p = before.bonus.get(uid) ?? NO_BONUS;
+          const ai = after.income.get(uid) ?? NO_INCOME;
+          const bi = before.income.get(uid) ?? NO_INCOME;
+          return STATS.some((k) => a[k] !== p[k]) || ai.silver !== bi.silver || ai.insight !== bi.insight;
+        });
+        expect(lines.map((l) => l.uid).sort((x, y) => x - y)).toEqual(expected.sort((x, y) => x - y));
+        expect(lines.filter((l) => l.placed).map((l) => l.uid)).toEqual([placedUid]);
+        for (const l of lines) {
           const a = after.bonus.get(l.uid) ?? NO_BONUS;
           const p = l.placed ? NO_BONUS : (before.bonus.get(l.uid) ?? NO_BONUS);
           for (const k of STATS) expect(l.bonus[k]).toBe(a[k] - p[k]);
+          const ai = after.income.get(l.uid) ?? NO_INCOME;
+          const bi = l.placed ? NO_INCOME : (before.income.get(l.uid) ?? NO_INCOME);
+          expect({ silver: l.silver, insight: l.insight }).toEqual({ silver: ai.silver - bi.silver, insight: ai.insight - bi.insight });
         }
       },
     ));
@@ -417,5 +434,28 @@ describe("summaries and previews, more", () => {
     expect(levy.find((l) => l.uid === 1)).toEqual({ tile: centre(b), uid: 1, placed: false, bonus: NO_BONUS, silver: 0, insight: 1 });
     const moved = placementPreview({ board: b, structures: [put(1, "market-square", centre(b)), put(2, "field", n1!)] }, { uid: 2 }, n1!);
     expect(moved.find((l) => l.uid === 2)).toEqual({ tile: n1, uid: 2, placed: true, bonus: NO_BONUS, silver: 1, insight: 0 });
+  });
+});
+
+describe("effect summary sums grants per neighbour", () => {
+  it("two Health grants to one neighbour read as one amount, not as two neighbours", () => {
+    const b0 = board();
+    const [n1, n2] = ring(b0);
+    // A level-1 Field on Loam, 5 rounds old: +20 Health and +4 x 5 = +20 more from growth, to the same Spear Camp.
+    const b = at(b0, centre(b0), { type: "loam" });
+    const structures = [put(1, "field", centre(b), 1, 0, 5), put(2, "spear-camp", n1!)];
+    const r = resolveEffects({ board: b, structures });
+    expect(r.grants.filter((g) => g.from === 1 && g.to === 2)).toHaveLength(2);
+    expect(effectSummary(r, 1, structures).gives).toEqual(["Pays 1 Silver a round", "+40 Health to Spear Camp"]);
+    // With a second neighbour getting the same total, the two group again.
+    const two = [...structures, put(3, "shieldwall-camp", n2!)];
+    expect(effectSummary(resolveEffects({ board: b, structures: two }), 1, two).gives).toContain("+40 Health to 2 neighbours");
+  });
+
+  it("equal totals to several neighbours still group as N neighbours", () => {
+    const b = board();
+    const [n1, n2] = ring(b);
+    const structures = [put(1, "field", centre(b)), put(2, "spear-camp", n1!), put(3, "sling-camp", n2!)];
+    expect(effectSummary(resolveEffects({ board: b, structures }), 1, structures).gives).toContain("+20 Health to 2 neighbours");
   });
 });

@@ -29,15 +29,36 @@ Every balance number, straight from `packages/core/src/rules.ts`.
 | `economy.kinStep` | 2 |
 | `economy.startKin` | 2 |
 | `economy.sellRefundPercent` | 50 |
-| `income.field` | 1 |
-| `income.woodshed` | 1 |
-| `income.quarry` | 2 |
-| `income.marketSquare` | 2 |
-| `income.marketPerTrade` | 1 |
-| `income.huntingBlind` | 1 |
-| `income.huntingBlindThicket` | 2 |
-| `income.meadHallPerLevy` | 1 |
-| `income.runeStone` | 1 |
+| `structures.spear-camp.kinCap` | 3 |
+| `structures.spear-camp.effects` | 5,10,15 |
+| `structures.sling-camp.kinCap` | 3 |
+| `structures.sling-camp.effects` |  |
+| `structures.shieldwall-camp.kinCap` | 3 |
+| `structures.shieldwall-camp.effects` | 2,4,6 |
+| `structures.herb-hut.kinCap` | 3 |
+| `structures.herb-hut.effects` |  |
+| `structures.field.kinCap` | 0 |
+| `structures.field.effects` | 1,2,3, 20,40,60, 4,8,12 |
+| `structures.woodshed.kinCap` | 0 |
+| `structures.woodshed.effects` | 1,2,3, 2,4,6 |
+| `structures.quarry.kinCap` | 2 |
+| `structures.quarry.effects` | 2,4,6, 1,2,3 |
+| `structures.watch-fire.kinCap` | 0 |
+| `structures.watch-fire.effects` | 2,4,6 |
+| `structures.mead-hall.kinCap` | 0 |
+| `structures.mead-hall.effects` | 1,2,3, 1,2,3 |
+| `structures.smithy.kinCap` | 0 |
+| `structures.smithy.effects` | 1,2,3 |
+| `structures.smithy.extra` | 2, 4, 6 |
+| `structures.market-square.kinCap` | 0 |
+| `structures.market-square.effects` | 2,4,6, 1,2,3 |
+| `structures.hunting-blind.kinCap` | 0 |
+| `structures.hunting-blind.effects` | 1,2,3, 3,6,9 |
+| `structures.boar-run.kinCap` | 0 |
+| `structures.boar-run.fixedUnits` | 2 |
+| `structures.boar-run.effects` | 4,8,12 |
+| `structures.rune-stone.kinCap` | 0 |
+| `structures.rune-stone.effects` | 1,2,3, 4,8,12 |
 | `shop.size` | 4 |
 | `shop.reroll` | 1, 2, 4, 8, 12 |
 | `shop.odds.thaw` | 80, 20, 0, 0, 0 |

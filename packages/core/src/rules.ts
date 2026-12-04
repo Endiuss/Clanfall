@@ -27,8 +27,27 @@ export const RULES = {
     /** Percent of the price paid that selling refunds (rounded down). */
     sellRefundPercent: 50,
   },
-  /** Income per round at level 1; level 2 and 3 pay x2 and x3 (the effect language replaces these in 0.9.0). */
-  income: { field: 1, woodshed: 1, quarry: 2, marketSquare: 2, marketPerTrade: 1, huntingBlind: 1, huntingBlindThicket: 2, meadHallPerLevy: 1, runeStone: 1 },
+  /**
+   * Structure balance, read by the catalog in structures.ts (which keeps names, tags and effect shapes).
+   * kinCap: most Kin it holds (0 = none); fixedUnits: units a camp sends whatever its Kin;
+   * effects: each effect's value at levels 1, 2, 3, in the order of the catalog's effects; extra: the Scree extra.
+   */
+  structures: {
+    "spear-camp": { kinCap: 3, effects: [[5, 10, 15]] },
+    "sling-camp": { kinCap: 3, effects: [] },
+    "shieldwall-camp": { kinCap: 3, effects: [[2, 4, 6]] },
+    "herb-hut": { kinCap: 3, effects: [] },
+    field: { kinCap: 0, effects: [[1, 2, 3], [20, 40, 60], [4, 8, 12]] },
+    woodshed: { kinCap: 0, effects: [[1, 2, 3], [2, 4, 6]] },
+    quarry: { kinCap: 2, effects: [[2, 4, 6], [1, 2, 3]] },
+    "watch-fire": { kinCap: 0, effects: [[2, 4, 6]] },
+    "mead-hall": { kinCap: 0, effects: [[1, 2, 3], [1, 2, 3]] },
+    smithy: { kinCap: 0, effects: [[1, 2, 3]], extra: [2, 4, 6] },
+    "market-square": { kinCap: 0, effects: [[2, 4, 6], [1, 2, 3]] },
+    "hunting-blind": { kinCap: 0, effects: [[1, 2, 3], [3, 6, 9]] },
+    "boar-run": { kinCap: 0, fixedUnits: 2, effects: [[4, 8, 12]] },
+    "rune-stone": { kinCap: 0, effects: [[1, 2, 3], [4, 8, 12]] },
+  },
   shop: {
     /** Offers per round. */
     size: 4,

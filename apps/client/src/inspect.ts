@@ -1,6 +1,6 @@
 import type { InspectInfo } from "./debug-api.ts";
 import { onPress } from "./press.ts";
-import { FEATURE_INFO, LONGHEARTH_INFO, STRUCTURES, TILE_INFO, boardNeighbors, effectSummary, resolveEffects, structureAt, type RunState } from "@clanfall/core";
+import { FEATURE_INFO, LONGHEARTH_INFO, STRUCTURES, TILE_INFO, boardNeighbors, effectSummary, resolveEffects, structureAt, structureText, type RunState } from "@clanfall/core";
 
 /** What can be done on this hex right now, ignoring cost (the command refuses with a reason if it cannot be paid). */
 export function inspectInfo(state: RunState, id: number): InspectInfo | null {
@@ -24,7 +24,7 @@ export function inspectInfo(state: RunState, id: number): InspectInfo | null {
     structure: hearth ? LONGHEARTH_INFO.name : info ? info.name : "nothing",
     kin: s && info && info.kinCap > 0 ? `${s.kin} / ${info.kinCap}` : "none",
     coords: `${t.q}, ${t.r}`,
-    text: hearth ? LONGHEARTH_INFO.summary : info ? info.text : feature ? feature.summary : type.summary,
+    text: hearth ? LONGHEARTH_INFO.summary : s && info ? structureText(info, s.level) : feature ? feature.summary : type.summary,
     gives: summary.gives,
     gets: summary.gets,
     actions: [

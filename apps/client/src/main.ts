@@ -103,6 +103,7 @@ function fight(): void {
 function newRun(seed = newSeed()): void {
   session = new Session(seed);
   session.save();
+  battleMode.newRun();
   view.selected = null;
   placing = null;
   say("");
@@ -160,6 +161,7 @@ function buildTray(): void {
     card.dataset["testid"] = `shop-${slot}`;
     card.setAttribute("role", "button");
     card.setAttribute("aria-pressed", "false");
+    card.tabIndex = 0;
     card.innerHTML = `<div class="name"></div><div class="meta"><span class="price"></span><span class="tags"></span></div><div class="text"></div><div class="badge" data-testid="merge-badge-${slot}"></div>`;
     attachCardDrag(card, slot);
     return card;
@@ -328,6 +330,14 @@ function clearPreview(): void {
   view.showPreview(null);
 }
 
+/** A tap (or Enter/Space) on a shop card: merge into the copy you own, or arm tap-to-place. */
+function tapCard(slot: number): void {
+  const kind = offerAt(slot);
+  if (!kind) return;
+  if (mergeTarget(session.state, kind)) buy(slot);
+  else setPlacing(placing === slot ? null : slot);
+}
+
 /** A shop card: tap to merge (or arm tap-to-place), or drag it onto a hex to build there. */
 function attachCardDrag(card: HTMLElement, slot: number): void {
   let start: { x: number; y: number } | null = null;
@@ -347,6 +357,12 @@ function attachCardDrag(card: HTMLElement, slot: number): void {
       if (!target) previewAt({ kind }, e.clientX, e.clientY);
     }
   });
+  // Keyboard: Enter or Space does what a tap does (merge, or arm tap-to-place).
+  card.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    tapCard(slot);
+  });
   const end = (e: PointerEvent) => {
     if (!start) return;
     start = null;
@@ -354,9 +370,7 @@ function attachCardDrag(card: HTMLElement, slot: number): void {
     clearPreview();
     const kind = offerAt(slot);
     if (!dragging) {
-      if (e.type !== "pointerup" || !kind) return;
-      if (mergeTarget(session.state, kind)) buy(slot);
-      else setPlacing(placing === slot ? null : slot);
+      if (e.type === "pointerup") tapCard(slot);
       return;
     }
     dragging = false;
@@ -435,7 +449,7 @@ if (import.meta.env.DEV || params.has("debug")) {
     view,
     camera,
     getSession: () => session,
-    setSession: (s) => { session = s; session.save(); view.selected = null; placing = null; say(""); render(); fit(); },
+    setSession: (s) => { session = s; session.save(); battleMode.newRun(); view.selected = null; placing = null; say(""); render(); fit(); },
     select,
     fit,
     apply,

@@ -8,5 +8,14 @@ A [run](run.md) is a series of rounds. Round 1 starts with the Longhearth's inco
 
 1. **Shop phase**: buy from the [shop](shop.md), place, move and sell structures; reroll or lock the shop; buy Kin; colonize hexes; staff camps. There is no timer.
 2. **Fight**: press Fight to battle this round's opponent (see [battle](battle.md)); a win earns a Trophy, a loss costs a Hearth (see [run](run.md)).
-3. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus 1 Silver per Field, 1 per Woodshed next to a Grove, 2 per Quarry on Scree plus 1 per Kin working it, 2 per Market Square plus 1 per neighbouring Trade structure, and 1 per Hunting Blind (2 on Thicket). Insight: 1 per Levy structure next to a Mead Hall, and 1 per Rune Stone next to a Crag. Every amount is multiplied by the structure's level.
+3. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus every structure that pays income, at level 1 (each structure's page has its level 2 and 3 amounts):
+   - Field: Pays 1 Silver each round.
+   - Woodshed: Next to a Grove: pays 1 Silver each round.
+   - Quarry: On Scree: pays 2 Silver each round.
+   - Quarry: On Scree: pays 1 Silver each round per Kin working it (at most 2).
+   - Mead Hall: Pays 1 Insight each round per neighbouring Levy structure.
+   - Market Square: Pays 2 Silver each round.
+   - Market Square: Pays 1 Silver each round per neighbouring Trade structure.
+   - Hunting Blind: Pays 1 Silver each round, doubled on Thicket.
+   - Rune Stone: Next to a Crag: pays 1 Insight each round.
 4. **New shop**: the shop is redrawn, unless you locked it.

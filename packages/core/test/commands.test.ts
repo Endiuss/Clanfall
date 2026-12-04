@@ -181,7 +181,7 @@ describe("rounds and income", () => {
     const s0 = { ...run(), silver: 100 };
     const [a] = ring(s0);
     const s = must(offering(s0, "field"), { type: "buy", slot: 0, tile: a! });
-    expect(incomeOf(s).silver).toBe(RULES.hearth.silver[0]! + RULES.income.field);
+    expect(incomeOf(s).silver).toBe(RULES.hearth.silver[0]! + RULES.structures.field.effects[0][0]);
     // A Woodshed pays only next to a Grove: find one by colonizing toward a Grove.
     for (let seed = 0; seed < 2000; seed++) {
       const r = { ...createRun(seed), silver: 100, kinFree: 3 };
@@ -190,7 +190,7 @@ describe("rounds and income", () => {
       const spot = boardNeighbors(r.board, grove.id).find((n) => frontier(r).includes(n))!;
       let w = must(r, { type: "colonize", tile: spot });
       w = must(offering(w, "woodshed"), { type: "buy", slot: 0, tile: spot });
-      expect(incomeOf(w).silver).toBe(RULES.hearth.silver[0]! + RULES.income.woodshed);
+      expect(incomeOf(w).silver).toBe(RULES.hearth.silver[0]! + RULES.structures.woodshed.effects[0][0]);
       const elsewhere = must(must(offering(r, "woodshed"), { type: "buy", slot: 0, tile: ring(r).find((t) => !boardNeighbors(r.board, t).some((n) => r.board.tiles[n]!.feature === "grove"))! }), { type: "nextRound" });
       expect(elsewhere.silver).toBe(100 - priceOf("woodshed") + RULES.hearth.silver[0]!);
       return;

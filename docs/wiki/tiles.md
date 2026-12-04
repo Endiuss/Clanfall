@@ -4,7 +4,7 @@
 
 [Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Effects](effects.md) · [Tags](tags.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
-Each hex outside the start area has a 5% chance to hold a terrain feature; otherwise its tile type is rolled with these chances.
+Each hex outside the start area is rolled once: it holds a terrain feature with a 5% chance, or gets one of these tile types with the chance shown. These are overall chances: with the feature chance they add up to 100%.
 
 ## Tile types
 

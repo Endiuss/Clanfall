@@ -163,8 +163,17 @@ export function effectSummary(r: Resolved, uid: number, structures: readonly Str
   const gives: string[] = [];
   const mine = r.grants.filter((g) => g.from === uid);
   for (const g of mine.filter((x) => x.to === null)) gives.push(`Pays ${label(g.stat, g.amount)}`);
+  // Sum what each neighbour gets of a stat first, so two grants to one neighbour read as one amount, not two neighbours.
+  const perRecipient = new Map<string, { stat: Stat | Currency; to: number; amount: number }>();
+  for (const g of mine) {
+    if (g.to === null || g.to === uid) continue;
+    const key = `${g.stat}:${g.to}`;
+    const cur = perRecipient.get(key);
+    if (cur) cur.amount += g.amount;
+    else perRecipient.set(key, { stat: g.stat, to: g.to, amount: g.amount });
+  }
   const byStat = new Map<string, number[]>();
-  for (const g of mine.filter((x) => x.to !== null && x.to !== uid)) byStat.set(`${g.stat}:${g.amount}`, [...(byStat.get(`${g.stat}:${g.amount}`) ?? []), g.to!]);
+  for (const g of perRecipient.values()) byStat.set(`${g.stat}:${g.amount}`, [...(byStat.get(`${g.stat}:${g.amount}`) ?? []), g.to]);
   for (const [k, to] of byStat) {
     const [stat, n] = k.split(":") as [Stat, string];
     gives.push(`${label(stat, Number(n))} to ${to.length === 1 ? name(to[0]!) : `${to.length} neighbours`}`);

@@ -57,7 +57,10 @@ test("dragging a Field next to a staffed Spear Camp previews +20 Health, and the
 
   const field = (await game.call("state")).structures.find((s) => s.kind === "field")!;
   const after = preview.lines.map((l) => (l.placed ? { ...l, uid: field.uid } : l));
-  expectBattleMatches(after, await game.call("fightUnits"));
+  const units = await game.call("fightUnits");
+  // The staffed Spear Camp must deploy, or the comparison below would check nothing for it.
+  expect(units.filter((u) => u.source === spear.uid), "Spear Camp units in battle").toHaveLength(1);
+  expectBattleMatches(after, units);
 
   await expect.poll(() => game.call("selected")).toBe(b); // the drop selects the new Field
   await game.expectInspectMatches(b);

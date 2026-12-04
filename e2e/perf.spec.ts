@@ -37,8 +37,10 @@ test("throttled phone: 4x CPU + slow 4G, load time and frame rate while panning"
   const t0 = Date.now();
   await game.open();
   const loadMs = Date.now() - t0;
-  const fpsPromise = measureFps(page, 4000);
-  for (let i = 0; i < 20; i++) await game.call("setCamera", { x: 150 + (i % 5) * 10, zoom: 0.8 + (i % 4) * 0.2 });
+  // Keep the camera moving for the whole sample, so idle frames cannot lift the average.
+  let sampling = true;
+  const fpsPromise = measureFps(page, 4000).finally(() => { sampling = false; });
+  for (let i = 0; sampling; i++) await game.call("setCamera", { x: 150 + (i % 5) * 10, zoom: 0.8 + (i % 4) * 0.2 });
   const fps = await fpsPromise;
   const m = await metrics(s);
   await save("mobile-throttled", { cpuThrottle: 4, network: "slow4g", loadMs, fps, metrics: m, transfer: net() }, testInfo);

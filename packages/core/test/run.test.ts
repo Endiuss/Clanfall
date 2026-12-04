@@ -84,7 +84,8 @@ describe("fight", () => {
       if (w === "b") { expect(after).toMatchObject({ phase: "lost", hearths: 0 }); checkedLoss = true; }
       if (w === "draw") expect(after).toMatchObject({ phase: "last-stand", hearths: 0 });
     }
-    expect(checkedLoss).toBe(true);
+    expect(checkedWin, "a seed where the Last Stand is won").toBe(true);
+    expect(checkedLoss, "a seed where the Last Stand is lost").toBe(true);
   });
 
   it("the best structure is the one with the most damage plus healing over the run", () => {
@@ -191,6 +192,7 @@ describe("points and best structure (exact)", () => {
       expect(must(s, { type: "fight" })).toMatchObject({ phase: "last-stand", hearths: 0, trophies: 2, round: 2 });
       return;
     }
+    throw new Error("no seed below 3000 gives a Last Stand draw");
   });
 });
 

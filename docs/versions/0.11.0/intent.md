@@ -18,7 +18,8 @@ Runs gain rhythm. Rounds group into seasons of four: Thaw, Bloom, Harvest, Frost
 with Frostmoon odds and stronger raids (depends on Q3). Each season raises the shop's rarity odds. The first round
 of each season is a Hollowkin raid: a hand-made neutral board of Hollowkin creatures for that season and step. A
 raid never costs a Hearth or gives a Trophy, and pays 1 Silver per kill. At each season change the player levels
-the Longhearth (more income); clan skills join this choice in 0.14.0.
+the Longhearth (more income) until it reaches level 3; after that a season change brings no level-up (Q5). Clan
+skills join this choice in 0.14.0.
 
 ## Why
 
@@ -66,9 +67,11 @@ no specs are agreed and no plan is made while any remain.
 | 2 | Raid reward: 1 Silver per Hollowkin killed? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 | 3 | After Frostmoon: repeat the four seasons with Frostmoon odds and harder raids, or one final 'Long Night' season? Proposal: Repeat; most runs end within four seasons anyway. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
 | 4 | Season change before clans exist: the only level-up is the Longhearth (max level 3)? Proposal: Yes. | Proposal accepted: "start implementing. go ahead with the implementation and with testing" (2026-12-04, Andrei) |
+| 5 | A season change with the Longhearth already at level 3 (raised in review of PR #1)? Proposal: no level-up. | "Do what happens in Northgard" (2026-12-04, Andrei): as there, the upgrade reward stops at the cap: no level-up and no dialog; clan skills fill this choice from 0.14.0. |
 
 ## Decisions log
 
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
 - 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.
+- 2026-12-04: Q5 (level cap at a season change) asked after review of PR #1 and answered; ticket updated.

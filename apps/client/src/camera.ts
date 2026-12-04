@@ -21,12 +21,16 @@ export class CameraControl {
     this.apply();
   }
 
-  /** Centre the box (world units) in the screen area between `top` and `bottom` px from the edges, at the zoom that fits it, at most `maxZoom`. */
-  fit(box: { x: number; y: number; width: number; height: number }, top: number, maxZoom: number, bottom = 0, right = 0): void {
+  /**
+   * Centre the box (world units) in the screen area between `top` and `bottom` px from the edges, at the zoom that fits it,
+   * at most `maxZoom` and at least `minZoom`. A view the player cannot pan (the battlefield) passes a lower `minZoom`
+   * so the whole box stays visible on a short landscape screen.
+   */
+  fit(box: { x: number; y: number; width: number; height: number }, top: number, maxZoom: number, bottom = 0, right = 0, minZoom = ZOOM_MIN): void {
     const s = this.screen();
     const h = Math.max(1, s.height - top - bottom);
     const w = Math.max(1, s.width - right);
-    const zoom = clampZoom(Math.min(maxZoom, (w * 0.94) / box.width, (h * 0.94) / box.height));
+    const zoom = Math.min(ZOOM_MAX, Math.max(minZoom, Math.min(maxZoom, (w * 0.94) / box.width, (h * 0.94) / box.height)));
     this.cam.zoom = zoom;
     this.cam.x = w / 2 - (box.x + box.width / 2) * zoom;
     this.cam.y = top + h / 2 - (box.y + box.height / 2) * zoom;

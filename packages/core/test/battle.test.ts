@@ -366,20 +366,20 @@ describe("battle properties", () => {
       expect(ba.winner).toBe(flip(ab.winner));
       expect(ba.ticks).toBe(ab.ticks);
       expect(ba.survivors).toEqual({ a: ab.survivors.b, b: ab.survivors.a });
-    }), { numRuns: 60 });
+    }), { numRuns: 100 });
   }, 60_000);
 
   it("always ends by the cap, keeps Health in bounds, and dead units never act", () => {
     fc.assert(fc.property(arbSide, arbSide, fc.integer({ min: 0, max: 1e6 }), (a, b, seed) => {
       checkInvariants(battle(seed, a, b));
-    }), { numRuns: 60 });
+    }), { numRuns: 100 });
   }, 60_000);
 
   it("the armies always meet and trade hits before Rising Frost (no unit stalls just out of range)", () => {
     fc.assert(fc.property(arbSide, arbSide, fc.integer({ min: 0, max: 1e6 }), (a, b, seed) => {
       const r = battle(seed, a, b);
       expect(r.events.some((e) => e.e === "hit" && e.t < RULES.battle.frostStartTick)).toBe(true);
-    }), { numRuns: 60 });
+    }), { numRuns: 100 });
   }, 60_000);
 
   it("the event log replays to the same final Health for every unit", () => {
@@ -387,7 +387,7 @@ describe("battle properties", () => {
       const r = battle(1, a, b);
       const hp = replayEvents(r);
       for (const u of r.units) expect(hp.get(u.id)).toBe(u.hp);
-    }), { numRuns: 40 });
+    }), { numRuns: 100 });
   }, 60_000);
 });
 
@@ -420,5 +420,17 @@ describe("training opponent and battle seeds", () => {
     }
     expect(seen.size).toBe(400);
     expect(battleSeed(7, 3)).toMatchInlineSnapshot(`3222189113`);
+  });
+});
+
+describe("result snapshots", () => {
+  it("a result taken mid-battle does not change as the battle goes on", () => {
+    const sim = createBattle(7, side(Object.keys(logs)[0]!), side(Object.keys(logs)[1]!));
+    for (let i = 0; i < 200 && !sim.done; i++) sim.step();
+    const mid = sim.result();
+    const frozen = JSON.parse(JSON.stringify(mid)) as BattleResult;
+    while (!sim.done) sim.step();
+    expect(mid).toEqual(frozen);
+    expect(sim.result().events.length).toBeGreaterThan(mid.events.length);
   });
 });

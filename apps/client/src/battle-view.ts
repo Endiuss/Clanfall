@@ -40,8 +40,13 @@ class UnitSprite extends Container {
   }
 }
 
+/** Effect kinds, each with its own pool: shot lines, heal rings, floating numbers. */
+const SHOT = 0, RING = 1, NUMBER = 2;
+type FxKind = typeof SHOT | typeof RING | typeof NUMBER;
+
 interface Fx {
   g: Graphics | Text;
+  kind: FxKind;
   life: number;
   max: number;
   rise: number;
@@ -55,6 +60,8 @@ export class BattleView {
   private readonly fxLayer = new Container();
   private sprites = new Map<number, UnitSprite>();
   private fx: Fx[] = [];
+  /** Expired effects, hidden and kept for reuse: repeated shots and numbers never allocate after warm-up. */
+  private pool: [Fx[], Fx[], Fx[]] = [[], [], []];
   private floaters = 0;
   private box = { x: 0, y: 0, width: 1, height: 1 };
   showNumbers = true;
@@ -117,8 +124,7 @@ export class BattleView {
     for (const u of sim.units) {
       const sp = this.sprites.get(u.id);
       if (!sp) continue;
-      const p = fieldToWorld(u.x, u.y);
-      sp.position.set(p.x, p.y);
+      sp.position.set(u.x * SX, u.y * SY);
       sp.setHealth(u.hp, u.maxHp);
       if (u.hp <= 0) {
         sp.dead = true;
@@ -126,17 +132,21 @@ export class BattleView {
         sp.visible = sp.alpha > 0;
       }
     }
+    // Compact live effects in place and return expired ones to their pool: no arrays per frame.
+    let live = 0;
     for (const f of this.fx) {
       f.life -= dtFrames;
-      f.g.alpha = Math.max(0, f.life / f.max);
+      if (f.life <= 0) {
+        if (f.kind === NUMBER) this.floaters--;
+        f.g.visible = false;
+        this.pool[f.kind].push(f);
+        continue;
+      }
+      f.g.alpha = f.life / f.max;
       f.g.y -= f.rise * dtFrames;
+      this.fx[live++] = f;
     }
-    const gone = this.fx.filter((f) => f.life <= 0);
-    for (const f of gone) {
-      if (f.g instanceof Text) this.floaters--;
-      f.g.destroy();
-    }
-    this.fx = this.fx.filter((f) => f.life > 0);
+    this.fx.length = live;
   }
 
   /** Effects for one tick's events: shots, heals and floating numbers. */
@@ -156,8 +166,8 @@ export class BattleView {
         this.number(at(e.dst), `-${e.dmg}`, 0xf2a03a);
       } else if (e.e === "heal") {
         const p = at(e.dst);
-        const g = new Graphics().circle(p.x, p.y, UNIT_R + 5).stroke({ width: 3, color: 0x7bd36b });
-        this.add(g, 18, 0);
+        const ring = this.take(RING, 18, 0);
+        (ring.g as Graphics).clear().circle(p.x, p.y, UNIT_R + 5).stroke({ width: 3, color: 0x7bd36b });
         this.number(p, `+${e.amount}`, 0x7bd36b);
       } else if (e.e === "frost") {
         this.number(at(e.dst), `-${e.dmg}`, 0x9fd4ff);
@@ -166,21 +176,43 @@ export class BattleView {
   }
 
   private shot(from: { x: number; y: number }, to: { x: number; y: number }, color: number): void {
-    this.add(new Graphics().moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ width: 2, color }), 8, 0);
+    const f = this.take(SHOT, 8, 0);
+    (f.g as Graphics).clear().moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ width: 2, color });
   }
 
   private number(p: { x: number; y: number }, text: string, color: number): void {
     if (!this.showNumbers || this.floaters >= MAX_FLOATERS) return;
     this.floaters++;
-    const t = new Text({ text, style: { fill: color, fontSize: 13, fontFamily: "system-ui", fontWeight: "700" } });
-    t.anchor.set(0.5);
+    const t = this.take(NUMBER, 30, 0.6).g as Text;
+    t.text = text;
+    t.style.fill = color;
     t.position.set(p.x, p.y - UNIT_R - 10);
-    this.add(t, 30, 0.6);
   }
 
-  private add(g: Graphics | Text, life: number, rise: number): void {
-    this.fxLayer.addChild(g);
-    this.fx.push({ g, life, max: life, rise });
+  /** A live effect of `kind`, reused from its pool when one is free, reset to full alpha. */
+  private take(kind: FxKind, life: number, rise: number): Fx {
+    let f = this.pool[kind].pop();
+    if (!f) {
+      const g = kind === NUMBER
+        ? new Text({ text: "", style: { fill: 0xffffff, fontSize: 13, fontFamily: "system-ui", fontWeight: "700" } })
+        : new Graphics();
+      if (g instanceof Text) g.anchor.set(0.5);
+      this.fxLayer.addChild(g);
+      f = { g, kind, life, max: life, rise };
+    }
+    f.life = life;
+    f.max = life;
+    f.rise = rise;
+    f.g.alpha = 1;
+    f.g.visible = true;
+    if (kind !== NUMBER) f.g.position.set(0, 0);
+    this.fx.push(f);
+    return f;
+  }
+
+  /** Effects drawn now and effects pooled, for tests. */
+  fxCounts(): { live: number; pooled: number } {
+    return { live: this.fx.length, pooled: this.pool[SHOT].length + this.pool[RING].length + this.pool[NUMBER].length };
   }
 
   /** Living unit sprites, for stats and tests. */
@@ -192,6 +224,7 @@ export class BattleView {
     for (const c of [this.ground, this.structures, this.unitLayer, this.fxLayer]) c.removeChildren().forEach((x) => x.destroy({ children: true }));
     this.sprites.clear();
     this.fx = [];
+    this.pool = [[], [], []];
     this.floaters = 0;
   }
 }

@@ -1,6 +1,7 @@
 // Replay a run log and print the final state hash. Agents use it to prove determinism and to debug desyncs.
 // Usage: npx tsx tools/replay.ts <log.json>
-// log.json: { "seed": 42, "commands": [ { "type": "buy", "kind": "field", "tile": 23 }, { "type": "nextRound" }, ... ] }
+// log.json: { "seed": 42, "commands": [ { "type": "buy", "slot": 0, "tile": 23 }, { "type": "nextRound" }, ... ] }
+//   (buy takes a shop slot; a full example is tools/fixtures/sample-run.json)
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { applyAll, createRun, type Command } from "@clanfall/core";

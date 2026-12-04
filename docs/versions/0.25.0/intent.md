@@ -14,7 +14,8 @@ Every change to this file after `agreed` adds a dated line to the decisions log.
 
 ## Ticket
 
-Battles come alive: every unit, monster and Thane animated in Spine with idle, walk, attack, hit and death;
+Battles come alive: every unit, monster and Thane animated with idle, walk, attack, hit and death (in Spine once its
+licence is confirmed; until then with code-driven tweens, which the Spine runtime replaces as a drop-in, Q1);
 VFX for crits, Cleave, Burn, Poison, Chill, healing and Rising Frost; sound effects and two music tracks
 (settlement, battle), mutable.
 
@@ -24,7 +25,7 @@ Battles are what players watch every round.
 
 ## Scope
 
-- Spine runtime integration
+- Animation layer with code-driven tweens; Spine runtime integration once the licence is confirmed (Q1)
 - Audio system with settings
 
 ## Out of scope
@@ -68,3 +69,4 @@ no specs are agreed and no plan is made while any remain.
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
 - 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.
+- 2026-12-04: ticket and scope aligned with the Q1 answer: tweens until the Spine licence is confirmed (review of PR #1).

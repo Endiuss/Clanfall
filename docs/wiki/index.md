@@ -4,7 +4,7 @@
 
 [Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Effects](effects.md) · [Tags](tags.md) · [Kin](kin.md) · [Run](run.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
-Clanfall is a roguelike settlement auto-battler. In one run you grow a small hex settlement round by round, buy structures, draw omens from patron spirits, and watch your settlement fight other players' settlements automatically. Opponents are ghosts: saved snapshots of other runs at the same stage.
+Clanfall is a roguelike settlement auto-battler. In one run you grow a small hex settlement round by round, buy structures, and watch your settlement fight a rival settlement automatically. For now every opponent is a bot settlement; omens from patron spirits (0.12.0) and ghosts of other players' runs (0.16.0) are planned.
 
 This wiki is generated from the game's own data, so every number here is the number the game uses.
 

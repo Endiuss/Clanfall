@@ -39,6 +39,10 @@ export interface BattleModeState {
   result: { winner: "a" | "b" | "draw"; ticks: number; hash: string } | null;
   /** Living unit sprites. */
   units: number;
+  /** The battlefield's on-screen box: every row must stay inside the canvas (no pan in battle). */
+  field: { left: number; top: number; right: number; bottom: number };
+  /** Battle effects drawn now and kept in their pools for reuse. */
+  fx: { live: number; pooled: number };
 }
 
 export interface DebugStats {

@@ -27,6 +27,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
   - order independence and integer values (property);
   - preview equals the difference of two resolutions (property);
   - e2e on desktop and touch: the drag preview's numbers are the numbers the battle deploys with.
+- Review fixes (CodeRabbit on PR #1): the battlefield fits short landscape screens; battle effects are pooled with no per-frame allocation; battle preferences survive blocked storage; each new run fights its first battle at 1x; inspect shows a merged structure's own level; shop cards work from the keyboard; the results panel scrolls on small screens; inspect sums two grants to one neighbour; a mid-battle result no longer changes as the battle goes on; structure balance numbers moved into `RULES.structures` (unused `RULES.income` removed); wiki intro, tiles, Kin and rounds pages corrected; stronger tests (property runs at 100, witnesses required, preview lines checked both ways).
 
 ## [0.8.1] - 2026-12-04
 - Fix: The shop is a column on the right that shows all four cards, Reroll and Lock whole, with no scroll bar

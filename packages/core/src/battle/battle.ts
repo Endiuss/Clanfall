@@ -329,8 +329,9 @@ export function createBattle(seed: number, a: BattleSide, b: BattleSide): Battle
       ticks: tick,
       survivors: { a: units.filter((u) => u.side === "a" && u.hp > 0).length, b: units.filter((u) => u.side === "b" && u.hp > 0).length },
       units: units.map((u) => ({ id: u.id, side: u.side, kind: u.kind, source: u.source, maxHp: u.maxHp, hp: u.hp, damage: u.damage, armor: u.armor, heal: u.heal, x: u.x, y: u.y })),
-      stats: [...stats.values()],
-      events,
+      // Copies: a result taken mid-battle stays as it was while the simulation goes on.
+      stats: [...stats.values()].map((s) => ({ ...s })),
+      events: [...events],
     };
     return { ...body, hash: hashString(JSON.stringify(body)) };
   }
