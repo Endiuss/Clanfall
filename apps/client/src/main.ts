@@ -1,11 +1,12 @@
 import { Application } from "pixi.js";
 import {
-  STRUCTURES, RULES, bestStructure, fightOf, hexDistance, kinPrice, mergeTarget, priceOf, rerollPrice, structureAt,
+  STRUCTURES, RULES, bestStructure, fightOf, hexDistance, kinPrice, mergeTarget, placementPreview, previewText, priceOf, rerollPrice, structureAt,
   type Command, type CommandError, type StructureKind,
 } from "@clanfall/core";
 import { BattleMode } from "./battle-mode.ts";
 import { BoardView, hexToWorld, HEX } from "./board-view.ts";
 import { CameraControl, attachPointerInput } from "./camera.ts";
+import type { DragPreview } from "./debug-api.ts";
 import { installDebugApi } from "./debug.ts";
 import { InspectPanel, inspectInfo, type InspectAction } from "./inspect.ts";
 import { onPress } from "./press.ts";
@@ -189,7 +190,7 @@ function renderShop(): void {
       card.title = "Sold";
       card.querySelector(".name")!.textContent = "Sold";
       card.querySelector(".price")!.textContent = "";
-      card.querySelector(".tags")!.textContent = "";
+      card.querySelector(".tags")!.replaceChildren();
       card.querySelector(".text")!.textContent = "";
       badge.textContent = "";
       return;
@@ -203,7 +204,13 @@ function renderShop(): void {
     card.title = `${info.name}: ${info.text}`;
     card.querySelector(".name")!.textContent = info.name;
     card.querySelector(".price")!.textContent = `${priceOf(k)} Silver`;
-    card.querySelector(".tags")!.textContent = ` · ${info.rarity} · ${info.tags.join(", ")}`;
+    card.querySelector(".tags")!.replaceChildren(...info.tags.map((tag) => {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.dataset["tag"] = tag;
+      chip.textContent = tag.charAt(0).toUpperCase() + tag.slice(1);
+      return chip;
+    }));
     card.querySelector(".text")!.textContent = info.text;
     badge.textContent = target ? `Merge → Lv ${target.level + 1}` : "";
   });
@@ -291,6 +298,36 @@ function ghostAt(kind: StructureKind, clientX: number, clientY: number, kin = 0,
   view.showGhost({ kind, kin, level }, w.x, w.y);
 }
 
+/** The drag preview on screen now (0.9.0): what the placement under the pointer would give and get. */
+let preview: DragPreview | null = null;
+
+/** Can a structure (uid `except`, if it already stands) be put on this hex? Same rules as the build and move commands. */
+function placeable(id: number, except?: number): boolean {
+  const st = session.state;
+  const t = st.board.tiles[id];
+  if (!t || !t.colonized || t.feature || id === st.board.hearth) return false;
+  const other = structureAt(st, id);
+  return !other || other.uid === except;
+}
+
+/** Preview a new structure of `kind` (or the standing one `uid`) on the hex under the pointer, or clear it off the board. */
+function previewAt(what: { kind: StructureKind } | { uid: number }, clientX: number, clientY: number): void {
+  const id = overTray(clientX, clientY) ? null : hexUnder(clientX, clientY);
+  if (id === null || !placeable(id, "uid" in what ? what.uid : undefined)) return clearPreview();
+  if (preview?.tile === id) return;
+  const st = session.state;
+  // The same input the battle deploys from (sideOf): board and structures.
+  const lines = placementPreview({ board: st.board, structures: st.structures }, what, id)
+    .map((l) => ({ ...l, bonus: { ...l.bonus }, text: previewText(l.bonus, l.silver, l.insight) }));
+  preview = { tile: id, lines };
+  view.showPreview(lines);
+}
+function clearPreview(): void {
+  if (preview === null) return;
+  preview = null;
+  view.showPreview(null);
+}
+
 /** A shop card: tap to merge (or arm tap-to-place), or drag it onto a hex to build there. */
 function attachCardDrag(card: HTMLElement, slot: number): void {
   let start: { x: number; y: number } | null = null;
@@ -307,12 +344,14 @@ function attachCardDrag(card: HTMLElement, slot: number): void {
     if (dragging && kind) {
       const target = mergeTarget(session.state, kind);
       ghostAt(kind, e.clientX, e.clientY, 0, target ? target.level + 1 : 1);
+      if (!target) previewAt({ kind }, e.clientX, e.clientY);
     }
   });
   const end = (e: PointerEvent) => {
     if (!start) return;
     start = null;
     view.showGhost(null);
+    clearPreview();
     const kind = offerAt(slot);
     if (!dragging) {
       if (e.type !== "pointerup" || !kind) return;
@@ -356,12 +395,16 @@ attachPointerInput(app.canvas, camera, {
     const s = session.state.structures.find((x) => x.uid === view.dragging);
     if (!s || battleMode.active) return;
     ghostAt(s.kind, cx, cy, s.kin, s.level);
-    sellZone.dataset["hot"] = overSell(cx, cy) ? "1" : "0";
+    const selling = overSell(cx, cy);
+    sellZone.dataset["hot"] = selling ? "1" : "0";
+    if (selling) clearPreview();
+    else previewAt({ uid: s.uid }, cx, cy);
   },
   dragEnd(_sx, _sy, cx, cy) {
     const uid = view.dragging;
     view.dragging = null;
     view.showGhost(null);
+    clearPreview();
     delete document.body.dataset["dragging"];
     sellZone.dataset["hot"] = "0";
     const s = session.state.structures.find((x) => x.uid === uid);
@@ -398,6 +441,7 @@ if (import.meta.env.DEV || params.has("debug")) {
     apply,
     battleMode,
     fight,
+    preview: () => preview,
   });
 }
 const battleParam = params.get("battle");

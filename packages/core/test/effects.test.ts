@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import {
   NO_BONUS, STATS, STRUCTURES, STRUCTURE_KINDS, applyCommand, boardNeighbors, createRun, effectSummary, effectText, effectValue, fights, withPlacement,
-  generateBoard, incomeOf, resolveEffects, structureText,
+  generateBoard, incomeOf, placementPreview, previewText, resolveEffects, structureText,
   type Board, type Effect, type EffectInput, type Structure, type StructureKind,
 } from "../src/index.js";
 
@@ -254,5 +254,65 @@ describe("placement previews and summaries", () => {
     expect(effectSummary(r, 2, st).gets).toContain("+20 Health from Field");
     const solo = [put(1, "field", centre(b)), put(2, "spear-camp", n1!)];
     expect(effectSummary(resolveEffects({ board: b, structures: solo }), 1, solo).gives).toEqual(["Pays 1 Silver a round", "+20 Health to Spear Camp"]);
+  });
+});
+
+describe("placement preview", () => {
+  it("the placed structure's line is its whole bonus; neighbours show only what changes", () => {
+    const b = board();
+    const [n1, n2] = ring(b);
+    const input = { board: b, structures: [put(1, "spear-camp", n1!), put(2, "field", n2!)] };
+    const lines = placementPreview(input, { kind: "shieldwall-camp" }, centre(b));
+    const placed = lines.find((l) => l.placed)!;
+    expect(placed).toMatchObject({ uid: 3, tile: centre(b), silver: 0, insight: 0 });
+    const after = resolveEffects(withPlacement(input, { kind: "shieldwall-camp" }, centre(b)));
+    expect(placed.bonus).toEqual(after.bonus.get(3) ?? NO_BONUS);
+    expect(lines.find((l) => l.uid === 1)!.bonus).toEqual({ ...NO_BONUS, armor: 2 });
+    expect(lines.filter((l) => !l.placed).every((l) => STATS.some((k) => l.bonus[k] !== 0) || l.silver !== 0 || l.insight !== 0)).toBe(true);
+  });
+
+  it("moving a structure shows what others lose as negatives, and income it would pay", () => {
+    const b = board();
+    const [n1] = ring(b);
+    const far = b.tiles.find((t) => !ring(b).includes(t.id) && t.id !== centre(b) && !boardNeighbors(b, t.id).includes(n1!))!.id;
+    const input = { board: b, structures: [put(1, "field", centre(b)), put(2, "spear-camp", n1!)] };
+    const lines = placementPreview(input, { uid: 1 }, far);
+    expect(lines.find((l) => l.uid === 2)!.bonus.hp).toBe(-20);
+    expect(lines.find((l) => l.uid === 1)).toMatchObject({ placed: true, silver: 1 });
+  });
+
+  it("a placement that changes nothing for others has only the placed line", () => {
+    const b = board();
+    const lines = placementPreview({ board: b, structures: [] }, { kind: "spear-camp" }, centre(b));
+    expect(lines).toEqual([{ tile: centre(b), uid: 1, placed: true, bonus: NO_BONUS, silver: 0, insight: 0 }]);
+  });
+
+  it("preview lines equal the difference of the two resolutions (property)", () => {
+    const b = board();
+    const tiles = b.tiles.map((t) => t.id);
+    fc.assert(fc.property(
+      fc.uniqueArray(fc.constantFrom(...tiles), { minLength: 2, maxLength: 8 }),
+      fc.array(fc.constantFrom(...STRUCTURE_KINDS), { minLength: 8, maxLength: 8 }),
+      (spots, kinds) => {
+        const [target, ...rest] = spots;
+        const structures = rest.map((t, i) => put(i + 1, kinds[i]!, t, 1 + (i % 3), i % 3));
+        const input = { board: b, structures };
+        const before = resolveEffects(input);
+        const after = resolveEffects(withPlacement(input, { kind: kinds[7]! }, target!));
+        for (const l of placementPreview(input, { kind: kinds[7]! }, target!)) {
+          const a = after.bonus.get(l.uid) ?? NO_BONUS;
+          const p = l.placed ? NO_BONUS : (before.bonus.get(l.uid) ?? NO_BONUS);
+          for (const k of STATS) expect(l.bonus[k]).toBe(a[k] - p[k]);
+        }
+      },
+    ));
+  });
+});
+
+describe("preview text", () => {
+  it("lists non-zero values in a fixed order with signs", () => {
+    expect(previewText({ ...NO_BONUS, hp: 20, armor: 2, crit: 5 }, 1, 0)).toBe("+20 HP +2 Arm +5% Crit +1 Silver");
+    expect(previewText({ ...NO_BONUS, damage: -4, regen: 1, mending: 3 }, 0, 2)).toBe("-4 Dmg +1 Regen +3 Mend +2 Insight");
+    expect(previewText(NO_BONUS)).toBe("");
   });
 });

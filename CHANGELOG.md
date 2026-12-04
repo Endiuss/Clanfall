@@ -7,7 +7,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 ## [Unreleased]
 
 ## [0.9.0] - 2026-12-04
-- Tags and the effect DSL
+- Structures matter by where they stand. Every structure's effects are data:
+  - give a bonus to neighbours, optionally only those with a tag;
+  - collect per neighbouring tag; count per owned tag, empty hex or Kin;
+  - work only, double or extra on a tile or next to a Grove or Crag;
+  - grow each round;
+  - pay income.
+  Effects resolve into battle stats (Health, Damage, Armor, Mending; Crit and Regen carried for 0.10.0) and round income. The same bonus from two sources adds up.
+- Rules text on cards, in inspect and on the wiki is generated from the effect data. Shieldwall's Armor moves to the flat scale (+2/4/6).
+- Core: `effects.ts` (`resolveEffects`, `withPlacement`, `placementPreview`, `effectSummary`) and `effect-text.ts` (`effectText`, `structureText`, `previewText`). `incomeOf` and the battle read effects. Structures age each round.
+- Client:
+  - inspect lists what a structure gives and gets;
+  - dragging a card or a structure shows rings and numbers on every hex the placement changes;
+  - shop cards show tag chips;
+  - debug `preview` and `fightUnits`.
+- Wiki: effects and tags pages; structure pages and level tables written from effect data.
+- Tests:
+  - every effect shape and modifier;
+  - order independence and integer values (property);
+  - preview equals the difference of two resolutions (property);
+  - e2e on desktop and touch: the drag preview's numbers are the numbers the battle deploys with.
 
 ## [0.8.1] - 2026-12-04
 - Fix: The shop is a column on the right that shows all four cards, Reroll and Lock whole, with no scroll bar

@@ -62,6 +62,23 @@ export class Game {
     await this.touches([[from]], ...Array.from({ length: steps }, (_, i) => [[lerp(from, to, (i + 1) / steps)]]));
   }
 
+  /** Drag to a point and keep holding there (mouse button or finger down). Returns the release. */
+  async dragAndHold(from: { x: number; y: number }, to: { x: number; y: number }, steps = 12): Promise<() => Promise<void>> {
+    if (!this.touch) {
+      await this.page.mouse.move(from.x, from.y);
+      await this.page.mouse.down();
+      await this.page.mouse.move(to.x, to.y, { steps });
+      return () => this.page.mouse.up();
+    }
+    const s = await this.page.context().newCDPSession(this.page);
+    await s.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...from, id: 0 }] });
+    for (let i = 1; i <= steps; i++) await s.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ ...lerp(from, to, i / steps), id: 0 }] });
+    return async () => {
+      await s.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await s.detach();
+    };
+  }
+
   /** Two-finger pinch around a centre, from one finger spread to another (CSS px). */
   async pinch(centre: { x: number; y: number }, fromSpread: number, toSpread: number, steps = 8): Promise<void> {
     const at = (s: number) => [{ x: centre.x - s / 2, y: centre.y }, { x: centre.x + s / 2, y: centre.y }];
@@ -131,6 +148,9 @@ export class Game {
     await expect(this.testId("inspect-panel")).toBeVisible();
     for (const f of ["title", "type", "feature", "colonized", "structure", "kin", "coords", "text"] as const) {
       await expect(this.testId(`inspect-${f}`)).toHaveText(info![f]);
+    }
+    for (const list of ["gives", "gets"] as const) {
+      await expect(this.testId(`inspect-${list}`).locator("li")).toHaveText(info![list]);
     }
   }
 }

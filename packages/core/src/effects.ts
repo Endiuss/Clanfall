@@ -174,3 +174,39 @@ export function effectSummary(r: Resolved, uid: number, structures: readonly Str
 }
 
 const STAT_LABEL: Record<Stat, string> = { hp: "Health", damage: "Damage", armor: "Armor", crit: "Crit", regen: "Regen", mending: "Mending" };
+
+/** One hex's line in a drag preview: what the structure there would have, or would gain, with the placement. */
+export interface PreviewLine {
+  readonly tile: number;
+  readonly uid: number;
+  /** True for the structure being placed or moved: its line is its whole bonus, not a change. */
+  readonly placed: boolean;
+  readonly bonus: StatBlock;
+  readonly silver: number;
+  readonly insight: number;
+}
+
+/**
+ * What placing (or moving) a structure on `tile` would do: the placed structure's whole bonus and income there, and
+ * for every other structure the change to its bonus and income. Lines with no change are left out; the placed
+ * structure's line is always there. Values are the ones the battle and the income step would use.
+ */
+export function placementPreview(input: EffectInput, what: { uid: number } | { kind: StructureKind; level?: number }, tile: number): PreviewLine[] {
+  const before = resolveEffects(input);
+  const next = withPlacement(input, what, tile);
+  const after = resolveEffects(next);
+  const placedUid = "uid" in what ? what.uid : Math.max(0, ...input.structures.map((s) => s.uid)) + 1;
+  const lines: PreviewLine[] = [];
+  for (const s of [...next.structures].sort((a, b) => a.uid - b.uid)) {
+    const placed = s.uid === placedUid;
+    const a = after.bonus.get(s.uid) ?? NO_BONUS;
+    const b = placed ? NO_BONUS : (before.bonus.get(s.uid) ?? NO_BONUS);
+    const ai = after.income.get(s.uid) ?? { silver: 0, insight: 0 };
+    const bi = placed ? { silver: 0, insight: 0 } : (before.income.get(s.uid) ?? { silver: 0, insight: 0 });
+    const bonus = { ...NO_BONUS };
+    for (const k of STATS) bonus[k] = a[k] - b[k];
+    const line = { tile: s.tile, uid: s.uid, placed, bonus, silver: ai.silver - bi.silver, insight: ai.insight - bi.insight };
+    if (placed || line.silver !== 0 || line.insight !== 0 || STATS.some((k) => bonus[k] !== 0)) lines.push(line);
+  }
+  return lines;
+}

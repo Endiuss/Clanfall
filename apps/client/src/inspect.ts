@@ -1,6 +1,6 @@
 import type { InspectInfo } from "./debug-api.ts";
 import { onPress } from "./press.ts";
-import { FEATURE_INFO, LONGHEARTH_INFO, STRUCTURES, TILE_INFO, boardNeighbors, structureAt, type RunState } from "@clanfall/core";
+import { FEATURE_INFO, LONGHEARTH_INFO, STRUCTURES, TILE_INFO, boardNeighbors, effectSummary, resolveEffects, structureAt, type RunState } from "@clanfall/core";
 
 /** What can be done on this hex right now, ignoring cost (the command refuses with a reason if it cannot be paid). */
 export function inspectInfo(state: RunState, id: number): InspectInfo | null {
@@ -12,6 +12,7 @@ export function inspectInfo(state: RunState, id: number): InspectInfo | null {
   const feature = t.feature ? FEATURE_INFO[t.feature] : null;
   const s = structureAt(state, id);
   const info = s ? STRUCTURES[s.kind] : null;
+  const summary = s ? effectSummary(resolveEffects(state), s.uid, state.structures) : { gives: [], gets: [] };
   const frontier = !t.colonized && !t.feature && boardNeighbors(board, id).some((n) => board.tiles[n]?.colonized);
   return {
     id,
@@ -24,6 +25,8 @@ export function inspectInfo(state: RunState, id: number): InspectInfo | null {
     kin: s && info && info.kinCap > 0 ? `${s.kin} / ${info.kinCap}` : "none",
     coords: `${t.q}, ${t.r}`,
     text: hearth ? LONGHEARTH_INFO.summary : info ? info.text : feature ? feature.summary : type.summary,
+    gives: summary.gives,
+    gets: summary.gets,
     actions: [
       ...(frontier ? (["colonize"] as const) : []),
       ...(s && info && info.kinCap > 0 ? (["staff", "unstaff"] as const) : []),
@@ -46,6 +49,11 @@ export class InspectPanel {
     this.root.hidden = info === null;
     if (!info) return;
     for (const f of FIELDS) this.root.querySelector(`[data-testid=inspect-${f}]`)!.textContent = info[f];
+    for (const list of ["gives", "gets"] as const) {
+      const ul = this.root.querySelector<HTMLElement>(`[data-testid=inspect-${list}]`)!;
+      ul.replaceChildren(...info[list].map((line) => Object.assign(document.createElement("li"), { textContent: line })));
+      ul.parentElement!.hidden = info[list].length === 0;
+    }
     for (const a of ACTIONS) this.root.querySelector<HTMLButtonElement>(`[data-testid=action-${a}]`)!.hidden = !info.actions.includes(a);
   }
 }

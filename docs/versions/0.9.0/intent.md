@@ -3,7 +3,7 @@
 - Version: 0.9.0
 - Kind: feature
 - Date: 2026-12-04
-- Status: agreed
+- Status: shipped
 - Approver: the producer (Andrei)
 - Test build: http://localhost:4300/v0.9.0/ (live once `tools/test-build.sh` has run)
 - Design target: `docs/design/GAMEPLAY.md` (redesign of 2026-12-04, Battlegrounds-style auto-battler)
@@ -75,3 +75,4 @@ no specs are agreed and no plan is made while any remain.
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
 - 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.
+- 2026-12-04: shipped: specs agreed and plan done. Timer and trigger shapes move to 0.10.0 with statuses, because they need combat events. Shieldwall's Armor moves to the flat Armor scale (+2/4/6).

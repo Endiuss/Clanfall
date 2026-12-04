@@ -66,3 +66,17 @@ export function structureText(info: Pick<StructureInfo, "kind" | "role" | "fixed
   for (const e of info.effects) parts.push(effectText(e, level, info.role === "tower"));
   return parts.join(" ");
 }
+
+const SHORT: Record<Stat, string> = { hp: "HP", damage: "Dmg", armor: "Arm", crit: "Crit", regen: "Regen", mending: "Mend" };
+const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
+
+/** A preview label such as "+20 HP +2 Arm +1 Silver": every non-zero stat and currency, in a fixed order. */
+export function previewText(bonus: Record<Stat, number>, silver = 0, insight = 0): string {
+  const parts: string[] = [];
+  for (const k of ["hp", "damage", "armor", "crit", "regen", "mending"] as const) {
+    if (bonus[k] !== 0) parts.push(k === "crit" ? `${signed(bonus[k])}% Crit` : `${signed(bonus[k])} ${SHORT[k]}`);
+  }
+  if (silver !== 0) parts.push(`${signed(silver)} Silver`);
+  if (insight !== 0) parts.push(`${signed(insight)} Insight`);
+  return parts.join(" ");
+}

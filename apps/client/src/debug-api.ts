@@ -19,6 +19,10 @@ export interface InspectInfo {
   kin: string;
   coords: string;
   text: string;
+  /** What the structure here gives its neighbours and the treasury, with the settlement as it stands (0.9.0). */
+  gives: string[];
+  /** What its units get, and from whom. */
+  gets: string[];
   /** Buttons the panel offers for this hex. */
   actions: ("colonize" | "staff" | "unstaff" | "sell")[];
 }
@@ -98,6 +102,40 @@ export interface ClanfallDebugApi {
   /** Reset the camera to fit the settlement. */
   fit(): void;
   stats(): DebugStats;
+  /** The drag preview on screen now: the hex under the pointer and one line per affected hex, or null (0.9.0). */
+  preview(): DragPreview | null;
+  /** Side a's units and towers as the Fight button's battle deploys them, with each one's base before effects. */
+  fightUnits(): FightUnit[];
+}
+
+/** One hex's line in a drag preview: the numbers and the label drawn on it. */
+export interface DragPreviewLine {
+  tile: number;
+  uid: number;
+  placed: boolean;
+  bonus: Record<"hp" | "damage" | "armor" | "crit" | "regen" | "mending", number>;
+  silver: number;
+  insight: number;
+  text: string;
+}
+
+export interface DragPreview {
+  tile: number;
+  lines: DragPreviewLine[];
+}
+
+/** A deployed unit (or a tower, kind "tower") with its stats and its base stats before effects. */
+export interface FightUnit {
+  source: number | "hearth";
+  kind: string;
+  level: number;
+  hp: number;
+  damage: number;
+  armor: number;
+  heal: number;
+  crit: number;
+  regen: number;
+  base: { hp: number; damage: number; armor: number; heal: number };
 }
 
 declare global {

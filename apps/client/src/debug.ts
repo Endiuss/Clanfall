@@ -1,8 +1,8 @@
 import type { Application } from "pixi.js";
-import { battle, botTurn, createRun, fightOf, sideOf, type BattleSide, type Command, type CommandError, type RunState } from "@clanfall/core";
+import { RULES, battle, botTurn, createBattle, createRun, fightOf, sideOf, unitStats, type BattleSide, type Command, type CommandError, type RunState } from "@clanfall/core";
 import { hexToWorld, type BoardView } from "./board-view.ts";
 import type { CameraControl } from "./camera.ts";
-import type { ClanfallDebugApi, RunLog } from "./debug-api.ts";
+import type { ClanfallDebugApi, DragPreview, FightUnit, RunLog } from "./debug-api.ts";
 import { inspectInfo } from "./inspect.ts";
 import { Session } from "./session.ts";
 import type { BattleMode } from "./battle-mode.ts";
@@ -18,6 +18,7 @@ export interface DebugHost {
   apply(cmd: Command): { ok: true } | { ok: false; error: CommandError };
   battleMode: BattleMode;
   fight(): void;
+  preview(): DragPreview | null;
 }
 
 const copy = <T>(v: T): T => structuredClone(v);
@@ -89,6 +90,23 @@ export function installDebugApi(host: DebugHost): ClanfallDebugApi {
     camera: () => ({ ...host.camera.cam }),
     setCamera: (c) => host.camera.set(c),
     fit: () => host.fit(),
+    preview: () => copy(host.preview()),
+    fightUnits() {
+      const f = fightOf(s().state);
+      const sim = createBattle(f.seed, f.a, f.b);
+      const units: FightUnit[] = sim.units.filter((u) => u.side === "a").map((u) => {
+        const b = unitStats(u.kind);
+        return {
+          source: u.source, kind: u.kind, level: u.level, hp: u.maxHp, damage: u.damage, armor: u.armor, heal: u.heal, crit: u.crit, regen: u.regen,
+          base: { hp: b.hp * u.level, damage: b.damage * u.level, armor: b.armor, heal: b.heal },
+        };
+      });
+      for (const t of sim.towers.filter((x) => x.side === "a")) {
+        const dmg = RULES.battle.towers["watch-fire"].damage * t.level;
+        units.push({ source: t.source, kind: "tower", level: t.level, hp: 0, damage: t.damage, armor: 0, heal: 0, crit: 0, regen: 0, base: { hp: 0, damage: dmg, armor: 0, heal: 0 } });
+      }
+      return units;
+    },
     stats: () => ({
       fps: Math.round(host.app.ticker.FPS),
       frames,

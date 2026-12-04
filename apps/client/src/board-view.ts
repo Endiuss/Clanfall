@@ -87,6 +87,8 @@ export class BoardView {
   private readonly overlay = new Graphics();
   private readonly front = new Container();
   private readonly ghost = new Token();
+  /** Drag preview: rings on the hexes a placement would change and a label with the numbers on each (0.9.0). */
+  readonly previewLayer = new Container();
   private tileViews: Graphics[] = [];
   private tokens = new Map<number, Token>();
   private board: Board | null = null;
@@ -98,7 +100,8 @@ export class BoardView {
     this.tileLayer.label = "tiles";
     this.structureLayer.label = "structures";
     this.ghost.visible = false;
-    this.world.addChild(this.front, this.tileLayer, this.overlay, this.structureLayer, this.ghost);
+    this.previewLayer.label = "preview";
+    this.world.addChild(this.front, this.tileLayer, this.overlay, this.structureLayer, this.ghost, this.previewLayer);
   }
 
   setBoard(board: Board, structures: readonly Structure[]): void {
@@ -163,6 +166,30 @@ export class BoardView {
     if (!s) return;
     this.ghost.draw(s, true);
     this.ghost.position.set(x, y);
+  }
+
+  /** Show what a placement would give and get, one label per hex (placed hex in gold), or clear it with null. */
+  showPreview(lines: readonly { tile: number; text: string; placed: boolean }[] | null): void {
+    this.previewLayer.removeChildren().forEach((c) => c.destroy());
+    if (!lines || !this.board) return;
+    for (const l of lines) {
+      const t = this.board.tiles[l.tile];
+      if (!t) continue;
+      const { x, y } = hexToWorld(t.q, t.r);
+      const color = l.placed ? 0xf2c14e : 0x7fd06a;
+      const ring = new Graphics().poly(hexPoints(x, y, HEX - 4)).stroke({ width: 3, color, alpha: 0.95 });
+      ring.label = `preview-ring-${l.tile}`;
+      this.previewLayer.addChild(ring);
+      if (!l.text) continue;
+      // Two words per line ("+20 HP", "+2 Arm"), so a label stays about one hex wide.
+      const pairs = l.text.split(" ").reduce<string[]>((acc, w, i) => (i % 2 === 0 ? [...acc, w] : [...acc.slice(0, -1), `${acc.at(-1)} ${w}`]), []);
+      const label = new Text({ text: pairs.join("\n"), style: { fill: color, fontSize: 12, fontFamily: "system-ui", fontWeight: "700", align: "center", lineHeight: 13, stroke: { color: 0x10141a, width: 4 } } });
+      // Below the token, on top of the ghost, so the numbers stay readable under a dragged structure.
+      label.anchor.set(0.5, 0);
+      label.position.set(x, y + HEX * 0.38);
+      label.label = `preview-${l.tile}`;
+      this.previewLayer.addChild(label);
+    }
   }
 
   private drawFront(board: Board): void {
