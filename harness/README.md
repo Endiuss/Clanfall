@@ -89,7 +89,10 @@ Everything a Claude Code session needs is committed; nothing in `~/.claude` is r
   `.claude/hooks/guard.mjs` (PreToolUse, rules in `rules.mjs`) refuses `D:\Any-Project-Pipeline` and `D:\Clanfall-lanes`
   paths, pushes to `main`, PR merges and raw `git worktree remove`, in every permission mode. Another machine (a CI
   runner, a cloud session) sets `CLANFALL_ROOT` to its own checkout.
-- **Subagents** in `.claude/agents/<role>.md`, one per role in section 4, each preloading its skill.
+- **Subagents** in `.claude/agents/<role>.md`, one per role in section 4, each preloading its skill. They are the only
+  agents that take delegated work: the guard refuses general-purpose agents, forks and Workflows (read-only Explore, Plan,
+  claude-code-guide and web-fetch stay allowed), and logs every delegation to `reports/agents.log`
+  (`node scripts/agent-log.mjs` shows which agent did what).
 - **Self-check**: `scripts/check-harness.mjs` and `node --test scripts/test/` run in `scripts/local-ci.sh`: settings
   parse, hook files exist, agents and skills match, the working directory is stated, nothing executable points outside
   the repo, shell scripts are LF.

@@ -6,6 +6,11 @@ Clanfall work from `D:\Any-Project-Pipeline`, `D:\Clanfall-lanes` or any other f
 paths. If your session starts anywhere else, the SessionStart hook says STOP: tell the user and reopen in `D:\Clanfall`.
 When you start a subagent, put the working directory in its prompt.
 
+**Delegate only to the role agents** in `.claude/agents/` (core-sim, economy-design, client-rendering, asset-pipeline,
+pvp-backend, qa-mutation, release-devops, review-liaison): call the Agent tool with `subagent_type` set to the role that
+owns the files. The guard refuses general-purpose, forks and any other agent (read-only Explore, Plan,
+claude-code-guide and web-fetch stay allowed) and refuses multi-agent Workflows. This applies in subagents too.
+
 Read `AGENTS.md` first; it is the source of truth for every agent. Then load the skill for your role
 from `.claude/skills/` (the lead agent uses `ship-feature`).
 
@@ -15,8 +20,9 @@ from `.claude/skills/` (the lead agent uses `ship-feature`).
 | --- | --- | --- |
 | Project settings | `.claude/settings.json` | Permissions for routine commands, the Chrome DevTools MCP server, and the hooks below |
 | SessionStart hook | `.claude/hooks/session-start.mjs` | States the working directory, branch and versions; warns when a session is outside `D:\Clanfall`; installs the git hooks |
-| PreToolUse guard | `.claude/hooks/guard.mjs`, rules in `rules.mjs` | Refuses forbidden folders, pushes to `main`, PR merges, raw `git worktree remove` |
-| Role subagents | `.claude/agents/<role>.md` | One per role; each preloads its skill and states the working directory |
+| PreToolUse guard | `.claude/hooks/guard.mjs`, rules in `rules.mjs` | Refuses forbidden folders, pushes to `main`, PR merges, raw `git worktree remove`, and any subagent that is not a role agent; logs every delegation to `reports/agents.log` |
+| Role subagents | `.claude/agents/<role>.md` | One per role; each preloads its skill and states the working directory. The only agents that take delegated work |
+| Delegation log | `node scripts/agent-log.mjs` | Which agent did what, and which delegations were refused |
 | Role skills | `.claude/skills/<role>/SKILL.md` | The workflow of each role; `ship-feature` for the lead |
 | MCP servers | `.mcp.json` | `chrome-devtools`, run from `node_modules` |
 | Git hooks, local CI | `.githooks/`, `scripts/local-ci.sh` | Quick CI on commit, full CI (mutation + e2e) on push |

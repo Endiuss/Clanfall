@@ -1,6 +1,9 @@
 // Harness tests (node --test, run by scripts/local-ci.sh): the Claude Code hook rules in .claude/hooks/rules.mjs.
 import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { checkToolUse, normalizePath, rootStatus, sessionContext } from "../../.claude/hooks/rules.mjs";
 
@@ -63,4 +66,32 @@ test("session-start.mjs speaks the SessionStart hook protocol", () => {
   const json = JSON.parse(out);
   assert.equal(json.hookSpecificOutput.hookEventName, "SessionStart");
   assert.match(json.hookSpecificOutput.additionalContext, /Clanfall working directory/);
+});
+
+test("delegation goes only to the role agents (or read-only helpers)", () => {
+  for (const subagent_type of ["core-sim", "client-rendering", "qa-mutation", "review-liaison", "Explore"]) {
+    assert.equal(checkToolUse("Agent", { subagent_type, prompt: "x" }).decision, "allow", subagent_type);
+  }
+  for (const subagent_type of ["general-purpose", "claude", "fork", "pstack:poteto-agent", undefined]) {
+    const r = checkToolUse("Agent", { subagent_type, prompt: "x" });
+    assert.equal(r.decision, "deny", String(subagent_type));
+    assert.match(r.reason, /core-sim, economy-design/);
+  }
+  assert.equal(checkToolUse("Task", { subagent_type: "general-purpose" }).decision, "deny");
+  assert.equal(checkToolUse("Workflow", { script: "agent('x')" }).decision, "deny");
+});
+
+test("guard.mjs logs every delegation to reports/agents.log", () => {
+  const dir = mkdtempSync(join(tmpdir(), "agent-log-"));
+  try {
+    const run = (input) => execFileSync(process.execPath, [".claude/hooks/guard.mjs"], {
+      input: JSON.stringify(input), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
+    });
+    run({ session_id: "s1", tool_name: "Agent", tool_input: { subagent_type: "core-sim", description: "rules" } });
+    assert.match(run({ session_id: "s1", tool_name: "Agent", tool_input: { description: "anything" } }), /"deny"/);
+    const rows = readFileSync(join(dir, "reports", "agents.log"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    assert.deepEqual(rows.map((r) => [r.agent, r.decision]), [["core-sim", "allow"], ["general-purpose", "deny"]]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

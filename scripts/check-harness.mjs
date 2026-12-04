@@ -10,7 +10,7 @@
 // Runs in local CI (scripts/local-ci.sh) and in scripts/verify-fresh-clone.sh.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { EXPECTED_ROOT, FORBIDDEN_PATHS } from "../.claude/hooks/rules.mjs";
+import { EXPECTED_ROOT, FORBIDDEN_PATHS, ROLE_AGENTS } from "../.claude/hooks/rules.mjs";
 
 const errors = [];
 const err = (m) => errors.push(m);
@@ -71,6 +71,12 @@ for (const a of agents) {
   for (const s of Array.isArray(fm.skills) ? fm.skills : []) if (!skills.includes(s)) err(`${f}: preloads skill "${s}", which is not in .claude/skills/`);
   if (!text.includes(EXPECTED_ROOT)) err(`${f}: does not state the working directory ${EXPECTED_ROOT}`);
 }
+
+// The guard's role list (only these may take delegated work) is exactly the agents folder.
+const agentNames = agents.map((a) => a.replace(/.md$/, "")).sort();
+if (JSON.stringify([...ROLE_AGENTS].sort()) !== JSON.stringify(agentNames)) err(`ROLE_AGENTS in .claude/hooks/rules.mjs (${ROLE_AGENTS.join(", ")}) must equal .claude/agents/ (${agentNames.join(", ")})`);
+const matcher = (settings.hooks?.PreToolUse ?? []).map((g) => g.matcher ?? "").join("|");
+for (const t of ["Agent", "Task", "Workflow"]) if (!matcher.split("|").includes(t)) err(`the PreToolUse guard does not cover the ${t} tool, so delegation is not checked`);
 
 // Working directory stated where every session and agent reads it.
 for (const f of ["CLAUDE.md", "AGENTS.md"]) if (!read(f).includes(EXPECTED_ROOT)) err(`${f} does not state the working directory ${EXPECTED_ROOT}`);

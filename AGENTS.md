@@ -10,6 +10,10 @@ testing, local CI) is in `harness/README.md`.
 worktree inside it (`D:\Clanfall\.claude\worktrees\<lane>`, via `tools/lane.sh`). Never `D:\Any-Project-Pipeline`,
 never `D:\Clanfall-lanes`, never another folder. Claude Code hooks in `.claude/settings.json` enforce it (`CLAUDE.md`).
 
+**Delegated work goes only to the role agents** in `.claude/agents/`, one per role in the team table (`harness/README.md`).
+The lead (main session, `ship-feature`) hands each piece to the role that owns its files; the guard hook refuses any
+other subagent and logs every delegation (`node scripts/agent-log.mjs`).
+
 ## Stack (fixed by the job spec)
 HTML5 + TypeScript, PixiJS v8 (Canvas/WebGL/WebGPU), Vite, Git/GitHub, TexturePacker + Spine
 (+ Adobe Animate exports), Node backend API with analytics, Vitest + fast-check + Stryker.

@@ -33,6 +33,24 @@ export function rootStatus(dir, expected = EXPECTED_ROOT) {
 
 const deny = (reason) => ({ decision: "deny", reason });
 
+// Delegated work goes only to the role subagents in .claude/agents/ (scripts/check-harness.mjs keeps this list equal
+// to that folder). Read-only helpers may still search, plan or fetch docs: they cannot edit anything.
+export const ROLE_AGENTS = [
+  "core-sim", "economy-design", "client-rendering", "asset-pipeline",
+  "pvp-backend", "qa-mutation", "release-devops", "review-liaison",
+];
+export const READ_ONLY_HELPERS = ["Explore", "Plan", "claude-code-guide", "web-fetch"];
+export const AGENT_TOOLS = ["Agent", "Task"];
+
+/** A subagent call is allowed only for a role agent (or a read-only helper). No type means general-purpose: denied. */
+export function checkAgentUse(input = {}) {
+  const type = typeof input.subagent_type === "string" && input.subagent_type ? input.subagent_type : "general-purpose";
+  if (ROLE_AGENTS.includes(type) || READ_ONLY_HELPERS.includes(type)) return { decision: "allow", agent: type };
+  return deny(`Clanfall work is delegated only to the role agents in .claude/agents/: ${ROLE_AGENTS.join(", ")} ` +
+    `(read-only helpers allowed: ${READ_ONLY_HELPERS.join(", ")}). "${type}" is not one of them: pick the role that owns the files ` +
+    "(AGENTS.md, Layout) and call it with subagent_type set to that name, with D:\\Clanfall in the prompt.");
+}
+
 /**
  * Decides a tool call before it runs. Returns { decision: "allow" } or { decision: "deny", reason }.
  * Covers what the harness never lets an agent do, whatever its permission mode.
@@ -47,6 +65,10 @@ export function checkToolUse(toolName, input = {}) {
         return deny(`Clanfall work never touches ${f.name}. Work only in ${EXPECTED_ROOT} (lanes: ${EXPECTED_ROOT}\\${LANES_DIR.replace("/", "\\")}\\, via tools/lane.sh).`);
       }
     }
+  }
+  if (AGENT_TOOLS.includes(toolName)) return checkAgentUse(input);
+  if (toolName === "Workflow") {
+    return deny("Multi-agent workflows are off in Clanfall: their agents would bypass the role agents. Delegate each piece with the Agent tool to its role agent in .claude/agents/.");
   }
   if (toolName !== "Bash" && toolName !== "PowerShell") return { decision: "allow" };
   const cmd = String(input.command ?? "");
