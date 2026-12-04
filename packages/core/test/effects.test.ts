@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import {
   NO_BONUS, STATS, STRUCTURES, STRUCTURE_KINDS, applyCommand, boardNeighbors, createRun, effectSummary, effectText, effectValue, fights, withPlacement,
-  generateBoard, incomeOf, placementPreview, previewText, resolveEffects, structureText,
+  amountText, generateBoard, incomeOf, placementPreview, previewText, resolveEffects, structureText,
   type Board, type Effect, type EffectInput, type Structure, type StructureKind,
 } from "../src/index.js";
 
@@ -314,5 +314,108 @@ describe("preview text", () => {
     expect(previewText({ ...NO_BONUS, hp: 20, armor: 2, crit: 5 }, 1, 0)).toBe("+20 HP +2 Arm +5% Crit +1 Silver");
     expect(previewText({ ...NO_BONUS, damage: -4, regen: 1, mending: 3 }, 0, 2)).toBe("-4 Dmg +1 Regen +3 Mend +2 Insight");
     expect(previewText(NO_BONUS)).toBe("");
+  });
+});
+
+describe("generated text, exact", () => {
+  // The rules text players read, pinned word for word: all levels, then level 2.
+  const TEXT: Record<StructureKind, [string, string]> = {
+    "spear-camp": ["Sends one Spearman per Kin. Neighbouring Melee units get +5/10/15% Crit.", "Sends one Spearman per Kin. Neighbouring Melee units get +10% Crit."],
+    "sling-camp": ["Sends one Slinger per Kin. Slingers attack from range 5.", "Sends one Slinger per Kin. Slingers attack from range 5."],
+    "shieldwall-camp": ["Sends one Shieldbearer per Kin. Neighbouring units get +2/4/6 Armor.", "Sends one Shieldbearer per Kin. Neighbouring units get +4 Armor."],
+    "herb-hut": ["Sends one Herbwife per Kin. Herbwives mend the most hurt ally in range 5.", "Sends one Herbwife per Kin. Herbwives mend the most hurt ally in range 5."],
+    field: [
+      "Pays 1/2/3 Silver each round. Neighbouring units get +20/40/60 Health. On Loam: neighbouring units get +4/8/12 Health more for each round it has stood.",
+      "Pays 2 Silver each round. Neighbouring units get +40 Health. On Loam: neighbouring units get +8 Health more for each round it has stood.",
+    ],
+    woodshed: ["Next to a Grove: pays 1/2/3 Silver each round. Neighbouring Ranged units get +2/4/6 Damage.", "Next to a Grove: pays 2 Silver each round. Neighbouring Ranged units get +4 Damage."],
+    quarry: [
+      "On Scree: pays 2/4/6 Silver each round. On Scree: pays 1/2/3 Silver each round per Kin working it (at most 2).",
+      "On Scree: pays 4 Silver each round. On Scree: pays 2 Silver each round per Kin working it (at most 2).",
+    ],
+    "watch-fire": [
+      "Shoots a bolt every 2 seconds (range 6). It gets +2/4/6 Damage per neighbouring Folk structure.",
+      "Shoots a bolt every 2 seconds (range 6). It gets +4 Damage per neighbouring Folk structure.",
+    ],
+    "mead-hall": [
+      "Pays 1/2/3 Insight each round per neighbouring Levy structure. Neighbouring units get +1/2/3 Regen.",
+      "Pays 2 Insight each round per neighbouring Levy structure. Neighbouring units get +2 Regen.",
+    ],
+    smithy: ["Neighbouring units get +1/2/3 Armor per Melee structure you own; on Scree, 2/4/6 more.", "Neighbouring units get +2 Armor per Melee structure you own; on Scree, 4 more."],
+    "market-square": ["Pays 2/4/6 Silver each round. Pays 1/2/3 Silver each round per neighbouring Trade structure.", "Pays 4 Silver each round. Pays 2 Silver each round per neighbouring Trade structure."],
+    "hunting-blind": ["Pays 1/2/3 Silver each round, doubled on Thicket. Neighbouring units get +3/6/9 Damage.", "Pays 2 Silver each round, doubled on Thicket. Neighbouring units get +6 Damage."],
+    "boar-run": ["Sends 2 Boars, no Kin needed. Its units get +4/8/12 Damage per neighbouring Beast structure.", "Sends 2 Boars, no Kin needed. Its units get +8 Damage per neighbouring Beast structure."],
+    "rune-stone": ["Next to a Crag: pays 1/2/3 Insight each round. Neighbouring Healer units get +4/8/12 Mending.", "Next to a Crag: pays 2 Insight each round. Neighbouring Healer units get +8 Mending."],
+  };
+  for (const k of STRUCTURE_KINDS) {
+    it(`${k}`, () => {
+      expect(structureText(STRUCTURES[k])).toBe(TEXT[k][0]);
+      expect(structureText(STRUCTURES[k], 2)).toBe(TEXT[k][1]);
+    });
+  }
+
+  it("a/b/c collapses only when all three levels match", () => {
+    expect(amountText([3, 3, 3])).toBe("3");
+    expect(amountText([1, 1, 2])).toBe("1/1/2");
+    expect(amountText([1, 2, 2])).toBe("1/2/2");
+    expect(amountText([1, 2, 3], 9)).toBe("3");
+    expect(amountText([1, 2, 3], 0)).toBe("1");
+  });
+});
+
+describe("count edge cases", () => {
+  it("per empty colonized hex skips features, the Longhearth, uncolonized and occupied hexes", () => {
+    const g = generateBoard(3);
+    const [n1, n2, n3] = boardNeighbors(g, g.hearth);
+    let b: Board = { ...g, tiles: g.tiles.map((t) => ({ ...t, colonized: false, feature: null })) };
+    for (const id of [g.hearth, n1!, n2!, n3!]) b = at(b, id, { colonized: true });
+    b = at(b, n3!, { feature: "grove" });
+    const s = put(1, "spear-camp", n1!);
+    const input = { board: b, structures: [s] };
+    expect(one({ shape: "self", stat: "hp", amount: [1, 2, 3], per: { emptyHex: true } }, s, input)).toBe(1); // only n2
+  });
+
+  it("a give without growth ignores age", () => {
+    const b = board();
+    const [n1] = ring(b);
+    const r = resolveEffects({ board: at(b, centre(b), { type: "meadow" }), structures: [put(1, "field", centre(b), 1, 0, 5), put(2, "spear-camp", n1!)] });
+    expect(r.bonus.get(2)!.hp).toBe(20);
+  });
+
+  it("grants come out the same, in the same order, whatever order structures are given in", () => {
+    const b = board();
+    const [n1, n2, n3] = ring(b);
+    const st = [put(3, "field", centre(b)), put(1, "spear-camp", n1!), put(2, "shieldwall-camp", n2!), put(4, "smithy", n3!)];
+    const a = resolveEffects({ board: b, structures: st });
+    const r = resolveEffects({ board: b, structures: [...st].reverse() });
+    expect(r.grants).toEqual(a.grants);
+    expect(a.grants.map((g) => g.from)).toEqual([...a.grants.map((g) => g.from)].sort((x, y) => x - y));
+    expect(placementPreview({ board: b, structures: [...st].reverse() }, { kind: "field" }, ring(b)[3]!).map((l) => l.uid))
+      .toEqual(placementPreview({ board: b, structures: st }, { kind: "field" }, ring(b)[3]!).map((l) => l.uid).sort((x, y) => x - y));
+  });
+});
+
+describe("summaries and previews, more", () => {
+  it("names Insight income, self bonuses and gets from itself, and only this structure's gives", () => {
+    const b = board();
+    const [n1, n2] = ring(b);
+    const st = [put(1, "mead-hall", centre(b)), put(2, "spear-camp", n1!), put(3, "watch-fire", n2!)];
+    const field = [...st, put(4, "field", boardNeighbors(b, n2!).find((t) => t !== centre(b) && !ring(b).includes(t))!)];
+    const r = resolveEffects({ board: b, structures: field });
+    expect(effectSummary(r, 1, field).gives).toEqual(["Pays 1 Insight a round", "+1 Regen to 2 neighbours"]);
+    expect(effectSummary(r, 3, field)).toEqual({ gives: [], gets: ["+1 Regen from Mead Hall", "+4 Damage from itself", "+20 Health from Field"] });
+    expect(effectSummary(r, 4, field).gives).toEqual(["Pays 1 Silver a round", "+20 Health to 2 neighbours"]);
+  });
+
+  it("a neighbour whose income alone changes still gets a line", () => {
+    const b = board();
+    const [n1] = ring(b);
+    const input = { board: b, structures: [put(1, "market-square", centre(b))] };
+    const lines = placementPreview(input, { kind: "field" }, n1!);
+    expect(lines.find((l) => l.uid === 1)).toEqual({ tile: centre(b), uid: 1, placed: false, bonus: NO_BONUS, silver: 1, insight: 0 });
+    const levy = placementPreview({ board: b, structures: [put(1, "mead-hall", centre(b))] }, { kind: "spear-camp" }, n1!);
+    expect(levy.find((l) => l.uid === 1)).toEqual({ tile: centre(b), uid: 1, placed: false, bonus: NO_BONUS, silver: 0, insight: 1 });
+    const moved = placementPreview({ board: b, structures: [put(1, "market-square", centre(b)), put(2, "field", n1!)] }, { uid: 2 }, n1!);
+    expect(moved.find((l) => l.uid === 2)).toEqual({ tile: n1, uid: 2, placed: true, bonus: NO_BONUS, silver: 1, insight: 0 });
   });
 });
