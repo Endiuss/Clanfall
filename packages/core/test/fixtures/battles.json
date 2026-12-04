@@ -1,0 +1,42 @@
+[
+ {
+  "seed": 7,
+  "a": "mixed",
+  "b": "spears",
+  "winner": "a",
+  "ticks": 290,
+  "hash": "1f06aafad5f3bbeb"
+ },
+ {
+  "seed": 8,
+  "a": "shields",
+  "b": "spears",
+  "winner": "a",
+  "ticks": 457,
+  "hash": "6f636bbc3f7083c6"
+ },
+ {
+  "seed": 9,
+  "a": "healers",
+  "b": "towers",
+  "winner": "b",
+  "ticks": 804,
+  "hash": "2c554cf8e0342396"
+ },
+ {
+  "seed": 10,
+  "a": "mixed",
+  "b": "mixed",
+  "winner": "draw",
+  "ticks": 1040,
+  "hash": "08f6f7ecdbea7bdd"
+ },
+ {
+  "seed": 11,
+  "a": "towers",
+  "b": "bare",
+  "winner": "a",
+  "ticks": 251,
+  "hash": "174be21541d1e349"
+ }
+]

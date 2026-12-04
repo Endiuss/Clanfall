@@ -1,0 +1,15 @@
+# Harness paths: the AI-agent tooling around the game. Changes here never touch the game VERSION or CHANGELOG.md.
+# One entry per line: a directory prefix ending in "/", an exact file, or a "dir/*.ext" pattern (one level).
+# Everything not listed is game: code, assets, wiki, game tests (unit, property, e2e) and their configs.
+.claude/
+.githooks/
+.github/
+harness/
+scripts/
+tools/*.sh
+.mcp.json
+.coderabbit.yaml
+stryker.config.json
+AGENTS.md
+CLAUDE.md
+Makefile

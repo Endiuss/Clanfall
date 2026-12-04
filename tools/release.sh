@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
-# After the PR is squash-merged: tag main with the version and push the tag (triggers the deploy workflow).
+# After the PR is squash-merged: tag main and push the tag.
+#   tools/release.sh            game release: tag vX.Y.Z from VERSION (triggers the deploy workflow)
+#   tools/release.sh --harness  harness release: tag harness-vX.Y.Z from harness/VERSION (no deploy)
 set -euo pipefail
 git switch main && git pull --ff-only
-version=$(cat VERSION)
-git tag -a "v${version}" -m "Clanfall v${version}"
-git push origin "v${version}"
-echo "tagged v${version}"
+if [ "${1:-}" = "--harness" ]; then
+  tag="harness-v$(cat harness/VERSION)"; msg="Clanfall harness ${tag#harness-v}"
+else
+  tag="v$(cat VERSION)"; msg="Clanfall ${tag}"
+fi
+git tag -a "$tag" -m "$msg"
+git push origin "$tag"
+echo "tagged $tag"

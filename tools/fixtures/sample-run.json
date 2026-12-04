@@ -1,0 +1,43 @@
+{
+ "seed": 4242,
+ "commands": [
+  {
+   "type": "buy",
+   "slot": 0,
+   "tile": 21
+  },
+  {
+   "type": "buy",
+   "slot": 1,
+   "tile": 22
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "lock"
+  },
+  {
+   "type": "nextRound"
+  },
+  {
+   "type": "buyKin"
+  },
+  {
+   "type": "colonize",
+   "tile": 13
+  },
+  {
+   "type": "move",
+   "uid": 2,
+   "tile": 13
+  },
+  {
+   "type": "sell",
+   "uid": 1
+  },
+  {
+   "type": "nextRound"
+  }
+ ]
+}

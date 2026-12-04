@@ -10,7 +10,7 @@ Owns: tests everywhere, `reports/` (not committed), `.claude/skills/verify-*` (g
 2. `/blast-radius` on the diff; add tests for anything it finds outside the diff.
 3. `npm run ci:full`. Read `reports/mutation/index.html`: every surviving mutant gets a test or a written reason (equivalent mutant).
 4. `/interrogate` the change. Only findings proven by a run count.
-5. Drive the real build with the project verification skill (desktop + mobile viewport). If none exists, run `/create-verification-skill` first.
+5. Drive the real build with the `verify-client` skill: `npm run e2e` (desktop + mobile, visual, playthrough, perf), plus a spec for each new criterion.
 6. Post evidence on the draft PR: CI output tail, mutation score, screenshots, replay hash.
 
 Gate: no unexplained survivors, every criterion has evidence.

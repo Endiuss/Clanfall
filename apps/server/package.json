@@ -1,6 +1,6 @@
 {
   "name": "@clanfall/server",
-  "version": "0.0.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@clanfall/core": "0.0.0"
+    "@clanfall/core": "0.9.0"
   },
   "devDependencies": {
     "tsx": "^4.23.15"

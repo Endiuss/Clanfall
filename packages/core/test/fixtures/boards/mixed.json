@@ -1,0 +1,89 @@
+{
+ "seed": 106,
+ "commands": [
+  {
+   "type": "buy",
+   "slot": 2,
+   "tile": 21
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "buy",
+   "slot": 2,
+   "tile": 22
+  },
+  {
+   "type": "buyKin"
+  },
+  {
+   "type": "staff",
+   "uid": 2
+  },
+  {
+   "type": "nextRound"
+  },
+  {
+   "type": "buyKin"
+  },
+  {
+   "type": "staff",
+   "uid": 2
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "nextRound"
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "buy",
+   "slot": 2,
+   "tile": 29
+  },
+  {
+   "type": "nextRound"
+  },
+  {
+   "type": "buyKin"
+  },
+  {
+   "type": "staff",
+   "uid": 3
+  },
+  {
+   "type": "buy",
+   "slot": 0,
+   "tile": 31
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "buy",
+   "slot": 1,
+   "tile": 38
+  }
+ ]
+}

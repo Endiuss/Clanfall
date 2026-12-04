@@ -1,28 +1,41 @@
 {
   "name": "clanfall",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.9.0",
   "type": "module",
-  "workspaces": ["packages/*", "apps/*"],
-  "engines": { "node": ">=22" },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "npm run dev -w @clanfall/client",
     "dev:server": "npm run dev -w @clanfall/server",
     "build": "npm run build -w @clanfall/core && npm run build -w @clanfall/client && npm run build -w @clanfall/server",
-    "typecheck": "tsc -b packages/core apps/server apps/client tools",
+    "typecheck": "tsc -b packages/core apps/server apps/client tools e2e",
     "test": "vitest run",
     "test:watch": "vitest",
+    "wiki": "tsx tools/wiki.ts",
+    "wiki:check": "tsx tools/wiki.ts --check",
     "mutation": "stryker run",
+    "e2e": "playwright test",
+    "e2e:update-snapshots": "playwright test --project=desktop --project=mobile visual.spec.ts --update-snapshots",
+    "e2e:report": "playwright show-report reports/e2e/html",
     "ci:local": "bash scripts/local-ci.sh",
-    "ci:full": "bash scripts/local-ci.sh --mutation",
+    "ci:full": "bash scripts/local-ci.sh --mutation --e2e",
     "version:bump": "node scripts/bump-version.mjs",
     "version:check": "node scripts/check-version.mjs",
-    "hooks:install": "git config core.hooksPath .githooks"
+    "hooks:install": "git config core.hooksPath .githooks",
+    "battle": "tsx tools/battle.ts"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^24.0.0",
+    "chrome-devtools-mcp": "1.15.0",
     "fast-check": "^4.11.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

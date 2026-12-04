@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Parallel lanes: one git worktree per independent piece of work (a game version, a harness change), each with
+# its own ports, so several agents can build, run and e2e-test at the same time without colliding.
+#   tools/lane.sh new <branch> [base]   create ../Clanfall-lanes/<branch-slug> on <branch> (from base, default main)
+#   tools/lane.sh list                  show lanes and their ports
+#   tools/lane.sh dev                   start this lane's Vite dev server on its own port (run inside a lane)
+#   tools/lane.sh rm <branch>           remove a lane's worktree (the branch is kept)
+# Ports: lane N uses dev 5200+10N, e2e dev 5201+10N, preview 5202+10N. The main checkout is lane 0 (5173/5180/4180).
+# Lanes share node_modules with the main checkout (junction/symlink); run npm install there only.
+# Merge order stays version-ordered: a lane's branch lands on main only after every lower version has landed.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+main_root=$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)
+lanes_root="$(dirname "$main_root")/Clanfall-lanes"
+cmd="${1:-list}"
+
+slug_of() { echo "$1" | tr '/' '-' ; }
+
+case "$cmd" in
+  new)
+    branch="${2:?branch required, e.g. feat/v0.4.0-claims}"; base="${3:-main}"
+    dir="$lanes_root/$(slug_of "$branch")"
+    mkdir -p "$lanes_root"
+    if git show-ref --verify --quiet "refs/heads/$branch"; then git worktree add "$dir" "$branch"; else git worktree add -b "$branch" "$dir" "$base"; fi
+    if [ ! -e "$dir/node_modules" ]; then
+      if command -v cmd.exe >/dev/null 2>&1; then cmd.exe //c "mklink /J $(cygpath -w "$dir/node_modules") $(cygpath -w "$main_root/node_modules")" >/dev/null
+      else ln -s "$main_root/node_modules" "$dir/node_modules"; fi
+    fi
+    n=$(( $(git worktree list --porcelain | grep -c '^worktree ') - 1 ))
+    gitdir=$(git -C "$dir" rev-parse --absolute-git-dir)
+    printf 'LANE=%s\nLANE_DEV_PORT=%s\nLANE_E2E_PORT=%s\nLANE_PREVIEW_PORT=%s\n' "$n" $((5200 + 10*n)) $((5201 + 10*n)) $((5202 + 10*n)) > "$gitdir/lane.env"
+    echo "lane $n: $dir on $branch"; cat "$gitdir/lane.env"
+    ;;
+  list)
+    git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt; do
+      env="$(git -C "$wt" rev-parse --absolute-git-dir)/lane.env"
+      ports=$([ -f "$env" ] && tr '\n' ' ' < "$env" || echo "LANE=0 (main checkout: dev 5173, e2e 5180, preview 4180)")
+      echo "$wt [$(git -C "$wt" branch --show-current)] $ports"
+    done
+    ;;
+  dev)
+    env="$(git rev-parse --absolute-git-dir)/lane.env"
+    [ -f "$env" ] || { echo "not inside a lane; use npm run dev in the main checkout"; exit 1; }
+    # shellcheck disable=SC1090
+    . "$env"
+    cd apps/client && exec npx vite --port "$LANE_DEV_PORT" --strictPort --bypass-lock
+    ;;
+  rm)
+    branch="${2:?branch required}"; dir="$lanes_root/$(slug_of "$branch")"
+    # Unlink the shared node_modules first so removing the worktree can never delete the main checkout's copy.
+    if command -v cmd.exe >/dev/null 2>&1; then cmd.exe //c "rmdir $(cygpath -w "$dir/node_modules")" 2>/dev/null || true; else rm -f "$dir/node_modules"; fi
+    git worktree remove "$dir"
+    ;;
+  *) echo "usage: tools/lane.sh new <branch> [base] | list | dev | rm <branch>"; exit 2 ;;
+esac

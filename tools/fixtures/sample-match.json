@@ -1,4 +1,0 @@
-{ "seed": 42, "players": ["alice", "bob"], "turns": [
-  { "alice": [{ "type": "claim", "tile": 1 }], "bob": [{ "type": "assign", "job": "woodcutter", "count": 2 }] },
-  { "alice": [{ "type": "assign", "job": "woodcutter", "count": 2 }], "bob": [{ "type": "claim", "tile": 34 }] }
-] }

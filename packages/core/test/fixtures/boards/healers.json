@@ -1,0 +1,42 @@
+{
+ "seed": 104,
+ "commands": [
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "buy",
+   "slot": 2,
+   "tile": 21
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "nextRound"
+  },
+  {
+   "type": "buy",
+   "slot": 0,
+   "tile": 22
+  },
+  {
+   "type": "buyKin"
+  },
+  {
+   "type": "staff",
+   "uid": 2
+  }
+ ]
+}

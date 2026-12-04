@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-# Review policy (see docs/PLAN.md, "Branch, PR and review flow"):
+# Review policy (see harness/README.md, "Branch, PR and review flow"):
 #   - Draft PRs are never reviewed. Open every PR as a draft and test locally first.
 #   - Marking the PR "Ready for review" triggers ONE full review.
 #   - Later pushes do NOT re-review automatically (auto_incremental_review: false).
@@ -69,4 +69,4 @@ knowledge_base:
     scope: local
   code_guidelines:
     enabled: true
-    filePatterns: ["AGENTS.md", "CLAUDE.md", "docs/PLAN.md"]
+    filePatterns: ["AGENTS.md", "CLAUDE.md", "docs/PLAN.md", "harness/README.md"]

@@ -1,0 +1,21 @@
+{
+ "seed": 102,
+ "commands": [
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "buy",
+   "slot": 1,
+   "tile": 21
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  },
+  {
+   "type": "staff",
+   "uid": 1
+  }
+ ]
+}
