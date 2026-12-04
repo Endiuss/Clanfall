@@ -147,3 +147,30 @@ export function resolveEffects(input: EffectInput): Resolved {
   }
   return { bonus, grants, income };
 }
+
+/** The settlement as it would be with a structure moved to `tile` (uid given) or a new one of `kind` placed there. */
+export function withPlacement(input: EffectInput, what: { uid: number } | { kind: StructureKind; level?: number }, tile: number): EffectInput {
+  if ("uid" in what) return { ...input, structures: input.structures.map((s) => (s.uid === what.uid ? { ...s, tile } : s)) };
+  const uid = Math.max(0, ...input.structures.map((s) => s.uid)) + 1;
+  return { ...input, structures: [...input.structures, { uid, kind: what.kind, tile, level: what.level ?? 1, kin: 0 }] };
+}
+
+/** What one structure gives and gets, in rules words, for the inspect panel and drag previews. */
+export function effectSummary(r: Resolved, uid: number, structures: readonly Structure[]): { gives: string[]; gets: string[] } {
+  const name = (u: number) => STRUCTURES[structures.find((s) => s.uid === u)!.kind].name;
+  const label = (stat: Stat | Currency, n: number) =>
+    stat === "silver" ? `${n} Silver a round` : stat === "insight" ? `${n} Insight a round` : stat === "crit" ? `+${n}% Crit` : `+${n} ${STAT_LABEL[stat]}`;
+  const gives: string[] = [];
+  const mine = r.grants.filter((g) => g.from === uid);
+  for (const g of mine.filter((x) => x.to === null)) gives.push(`Pays ${label(g.stat, g.amount)}`);
+  const byStat = new Map<string, number[]>();
+  for (const g of mine.filter((x) => x.to !== null && x.to !== uid)) byStat.set(`${g.stat}:${g.amount}`, [...(byStat.get(`${g.stat}:${g.amount}`) ?? []), g.to!]);
+  for (const [k, to] of byStat) {
+    const [stat, n] = k.split(":") as [Stat, string];
+    gives.push(`${label(stat, Number(n))} to ${to.length === 1 ? name(to[0]!) : `${to.length} neighbours`}`);
+  }
+  const gets = r.grants.filter((g) => g.to === uid).map((g) => `${label(g.stat, g.amount)} from ${g.from === uid ? "itself" : name(g.from)}`);
+  return { gives, gets };
+}
+
+const STAT_LABEL: Record<Stat, string> = { hp: "Health", damage: "Damage", armor: "Armor", crit: "Crit", regen: "Regen", mending: "Mending" };

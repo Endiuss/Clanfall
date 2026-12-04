@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import {
-  NO_BONUS, STATS, STRUCTURES, STRUCTURE_KINDS, applyCommand, boardNeighbors, createRun, effectText, effectValue, fights,
+  NO_BONUS, STATS, STRUCTURES, STRUCTURE_KINDS, applyCommand, boardNeighbors, createRun, effectSummary, effectText, effectValue, fights, withPlacement,
   generateBoard, incomeOf, resolveEffects, structureText,
   type Board, type Effect, type EffectInput, type Structure, type StructureKind,
 } from "../src/index.js";
@@ -230,5 +230,29 @@ describe("rules text from data (0.9.0 Q1)", () => {
     expect(effectText({ shape: "self", stat: "hp", amount: [1, 1, 1], per: { emptyHex: true } }, 1)).toBe("Its units get +1 Health per empty colonized hex.");
     expect(effectText({ shape: "self", stat: "hp", amount: [1, 1, 1], per: { silver: 5 } }, 1)).toBe("Its units get +1 Health per 5 Silver held.");
     expect(effectText({ shape: "income", currency: "silver", amount: [1, 1, 1], per: { kin: true, max: 2 } }, 1)).toBe("Pays 1 Silver each round per Kin working it (at most 2).");
+  });
+});
+
+describe("placement previews and summaries", () => {
+  it("a moved or new structure resolves as if it stood there", () => {
+    const b = board();
+    const [n1, n2] = ring(b);
+    const input = { board: b, structures: [put(1, "spear-camp", n1!), put(2, "field", b.tiles.find((t) => !ring(b).includes(t.id) && t.id !== centre(b))!.id)] };
+    expect(resolveEffects(input).bonus.get(1)?.hp ?? 0).toBe(0);
+    expect(resolveEffects(withPlacement(input, { uid: 2 }, centre(b))).bonus.get(1)!.hp).toBe(20);
+    const added = withPlacement(input, { kind: "shieldwall-camp", level: 2 }, n2!);
+    expect(added.structures.at(-1)).toEqual({ uid: 3, kind: "shieldwall-camp", tile: n2, level: 2, kin: 0 });
+    expect(resolveEffects(added).bonus.get(1)?.armor ?? 0).toBe(boardNeighbors(b, n2!).includes(n1!) ? 4 : 0);
+  });
+
+  it("summaries name what a structure gives and gets", () => {
+    const b = board();
+    const [n1, n2] = ring(b);
+    const st = [put(1, "field", centre(b)), put(2, "spear-camp", n1!), put(3, "sling-camp", n2!)];
+    const r = resolveEffects({ board: b, structures: st });
+    expect(effectSummary(r, 1, st)).toEqual({ gives: ["Pays 1 Silver a round", "+20 Health to 2 neighbours"], gets: [] });
+    expect(effectSummary(r, 2, st).gets).toContain("+20 Health from Field");
+    const solo = [put(1, "field", centre(b)), put(2, "spear-camp", n1!)];
+    expect(effectSummary(resolveEffects({ board: b, structures: solo }), 1, solo).gives).toEqual(["Pays 1 Silver a round", "+20 Health to Spear Camp"]);
   });
 });
