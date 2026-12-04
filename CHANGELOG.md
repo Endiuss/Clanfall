@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-04
+- Fix: The shop is a column on the right that shows all four cards, Reroll and Lock whole, with no scroll bar
+  - Symptom: TODO
+  - Cause: TODO
+  - Change: TODO
+  - Test: TODO
+  - Risk: TODO
+
 ## [0.8.0] - 2026-12-04
 - A complete run: every round ends with Fight against a bot settlement; a win earns a Trophy, a loss costs a Hearth; 9 Trophies win, and losing the last of 4 Hearths starts the Last Stand (win it once to get a Hearth back). The end screen shows the record, rounds and best structure, with New run. The run is saved in the browser and resumes after a reload.
 - Core: `fight` command and run phases in `game.ts` (`applyCommand`, `applyAll`, `fightOf`, `opponentOf`, `bestStructure`), simple bot `bots/simple.ts` (`botTurn`, `botRun`, `botSeed`), `advanceRound`, refusal `run-over`; rules v7 (`RULES.run`).
