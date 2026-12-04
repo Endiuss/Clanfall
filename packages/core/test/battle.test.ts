@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import {
-  CAMP_UNIT, RULES, STRUCTURES, UNITS, UNIT_KINDS, applyAll, battle, createBattle, createRun, hashString, hexToField, isqrt,
+  CAMP_UNIT, RULES, TRAINING_LOG, battleSeed, trainingSide, STRUCTURES, UNITS, UNIT_KINDS, applyAll, battle, createBattle, createRun, hashString, hexToField, isqrt,
   mostHurt, nearest, sideOf, stepToward, unitStats, type BattleResult, type BattleSide, type Command, type Unit,
 } from "../src/index.js";
 
@@ -385,4 +385,26 @@ describe("golden battles", () => {
       expect({ winner: r.winner, ticks: r.ticks, hash: r.hash }).toEqual({ winner: g.winner, ticks: g.ticks, hash: g.hash });
     });
   }
+});
+
+describe("training opponent and battle seeds", () => {
+  it("the training settlement is the mixed fixture, built without refusals", () => {
+    expect(TRAINING_LOG).toEqual(logs["mixed"]);
+    expect(trainingSide()).toEqual(side("mixed"));
+    expect(trainingSide().structures.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("battle seeds are fixed per run and round, differ between rounds and runs, and are unsigned 32-bit", () => {
+    expect(battleSeed(1234, 1)).toBe(battleSeed(1234, 1));
+    const seen = new Set<number>();
+    for (let run = 0; run < 20; run++) for (let round = 1; round <= 20; round++) {
+      const s = battleSeed(run, round);
+      expect(s).toBeGreaterThanOrEqual(0);
+      expect(s).toBeLessThan(2 ** 32);
+      expect(Number.isInteger(s)).toBe(true);
+      seen.add(s);
+    }
+    expect(seen.size).toBe(400);
+    expect(battleSeed(7, 3)).toMatchInlineSnapshot(`3222189113`);
+  });
 });

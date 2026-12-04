@@ -5,6 +5,7 @@ import type { CameraControl } from "./camera.ts";
 import type { ClanfallDebugApi, RunLog } from "./debug-api.ts";
 import { inspectInfo } from "./inspect.ts";
 import { Session } from "./session.ts";
+import type { BattleMode } from "./battle-mode.ts";
 
 export interface DebugHost {
   app: Application;
@@ -15,6 +16,8 @@ export interface DebugHost {
   select(id: number | null): void;
   fit(): void;
   apply(cmd: Command): { ok: true } | { ok: false; error: CommandError };
+  battleMode: BattleMode;
+  fight(): void;
 }
 
 const copy = <T>(v: T): T => structuredClone(v);
@@ -39,6 +42,12 @@ export function installDebugApi(host: DebugHost): ClanfallDebugApi {
     log: () => copy(s().log),
     newRun(seed) { host.setSession(new Session(seed)); },
     command: (cmd) => host.apply(cmd),
+    battleView: () => host.battleMode.state(),
+    previewBattle(seed, a, b) {
+      const side = (x: BattleSide | RunLog): BattleSide => ("board" in x ? x : sideOf(Session.fromLog(x).state));
+      host.view.world.visible = false;
+      host.battleMode.preview(seed, side(a), side(b));
+    },
     battle(seed, a, b) {
       const side = (x: BattleSide | RunLog): BattleSide => ("board" in x ? x : sideOf(Session.fromLog(x).state));
       const r = battle(seed, side(a), side(b));
@@ -68,6 +77,7 @@ export function installDebugApi(host: DebugHost): ClanfallDebugApi {
       frames,
       boardChildren: host.view.tileLayer.children.length,
       structureTokens: host.view.structureLayer.children.length,
+      battleUnits: host.battleMode.view.liveSprites(),
       renderer: host.app.renderer.name,
     }),
   };

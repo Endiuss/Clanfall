@@ -151,7 +151,7 @@ function roundPage(): string {
       `1. **Shop phase**: buy, place, move and sell structures; buy Kin; colonize hexes; staff camps. There is no timer.\n` +
       `2. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus ${inc.field} Silver per Field, ` +
       `${inc.woodshed} per Woodshed next to a Grove, and ${inc.quarry} per Quarry on Scree plus 1 per Kin working it.\n\n` +
-      `Battles are simulated from 0.5.0 (see [battle](battle.md)) and join the round with the battle viewer in 0.6.0.\n`,
+      `Press **Fight** to watch a battle against the training settlement (see [battle](battle.md)); from 0.8.0 every round ends in a battle.\n`,
   );
 }
 
@@ -173,7 +173,13 @@ function battlePage(): string {
       `- **[Rising Frost](rising-frost.md)** ends long fights.\n` +
       `- **Result**: the side with units left wins. Both sides wiped on the same tick, or both standing at the cap, is a ` +
       `**draw**: nobody gains a Trophy or loses a Hearth.\n\n` +
-      `Structures cannot be attacked. Effects other than spawning and tower shots arrive with adjacency effects (0.9.0).\n`,
+      `Structures cannot be attacked. Effects other than spawning and tower shots arrive with adjacency effects (0.9.0).\n\n` +
+      `## Watching a battle\n\nPress **Fight** in the settlement. Both boards appear front to front, yours (blue) at the bottom and ` +
+      `the opponent (red) at the top; until bots arrive (0.8.0) the opponent is a fixed training settlement. Press **Fight!** to ` +
+      `start. Play at **1x, 2x or 4x**, **pause**, or **skip** to the end; the game remembers your speed. **Numbers** turns ` +
+      `floating damage numbers on or off (on by default with a mouse, off on phones). The results show, for each of your ` +
+      `structures, damage dealt and taken, healing and kills; the best one is starred. The battle screen only replays what the ` +
+      `simulator computed.\n`,
   );
 }
 

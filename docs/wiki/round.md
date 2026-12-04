@@ -9,4 +9,4 @@ A run is a series of rounds. Round 1 starts with the Longhearth's income already
 1. **Shop phase**: buy, place, move and sell structures; buy Kin; colonize hexes; staff camps. There is no timer.
 2. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus 1 Silver per Field, 1 per Woodshed next to a Grove, and 2 per Quarry on Scree plus 1 per Kin working it.
 
-Battles are simulated from 0.5.0 (see [battle](battle.md)) and join the round with the battle viewer in 0.6.0.
+Press **Fight** to watch a battle against the training settlement (see [battle](battle.md)); from 0.8.0 every round ends in a battle.

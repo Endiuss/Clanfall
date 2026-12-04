@@ -10,3 +10,4 @@ export { applyCommand, applyAll, incomeOf, kinPrice, sellValue, structureAt, typ
 export * from "./battle/units.js";
 export { battle, createBattle, hexToField, isqrt, mostHurt, nearest, sideOf, stepToward, type BattleSim, type Unit, type Tower, type BattleSide, type BattleResult, type BattleEvent, type Side, type Source, type SourceStats } from "./battle/battle.js";
 export { hashString } from "./battle/hash.js";
+export { TRAINING_LOG, trainingSide, battleSeed } from "./battle/training.js";

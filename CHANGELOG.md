@@ -7,7 +7,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 ## [Unreleased]
 
 ## [0.6.0] - 2026-12-04
-- Battle viewer
+- Battle viewer: press Fight to see both boards front to front, then Fight! to watch the battle against the training settlement at 1x, 2x or 4x with pause and skip; results show each structure's damage, healing and kills with the best one starred.
+- Core: training opponent (`TRAINING_LOG`, `trainingSide`) and `battleSeed(runSeed, round)`.
+- Client: battlefield view (side-coloured units, health bars, shots, heals, floating numbers, fading dead), battle bar, results panel; speed and numbers remembered; pure state machine `battle-phase.ts`; touch controls ignore the ghost click on any control (Fight! no longer also pauses); debug `?battle=<n>`, `battleView`, `previewBattle`.
+- Wiki: watching a battle.
+- Tests: state machine and tick pacing units; viewer e2e on desktop and touch (every golden battle ends with the core's hash); battle visual baselines; perf with 44 units at 4x (60 FPS desktop, 36 FPS on a 4x-throttled phone).
 
 ## [0.5.0] - 2026-12-04
 - Battle simulator v1: battles between two settlements are computed headless, deterministic and fair.

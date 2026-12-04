@@ -36,3 +36,17 @@ test("settlement with structures and a staffed camp", async ({ game, page }) => 
   await expect(game.testId("inspect-title")).toHaveText("Spear Camp");
   await expect(page).toHaveScreenshot("settlement.png", shot(game));
 });
+
+test("battle preview of a golden fixture", async ({ game, page }) => {
+  await page.goto("./?debug=1&seed=1234&battle=0");
+  await page.waitForFunction(() => window.__game?.ready === true && window.__game.battleView().phase === "preview");
+  await expect(page).toHaveScreenshot("battle-preview.png", shot(game));
+});
+
+test("battle results", async ({ game, page }) => {
+  await page.goto("./?debug=1&seed=1234&battle=0");
+  await page.waitForFunction(() => window.__game?.ready === true && window.__game.battleView().phase === "preview");
+  await game.press("battle-skip");
+  await expect(game.testId("battle-results")).toBeVisible();
+  await expect(page).toHaveScreenshot("battle-results.png", shot(game));
+});

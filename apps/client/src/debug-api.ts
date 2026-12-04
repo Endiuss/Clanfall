@@ -23,6 +23,20 @@ export interface InspectInfo {
   actions: ("colonize" | "staff" | "unstaff" | "sell")[];
 }
 
+export type BattlePhase = "idle" | "preview" | "playing" | "paused" | "done";
+
+/** The battle screen as the debug API reports it. */
+export interface BattleModeState {
+  phase: BattlePhase;
+  tick: number;
+  speed: 1 | 2 | 4;
+  numbers: boolean;
+  /** Set once the simulation has ended. */
+  result: { winner: "a" | "b" | "draw"; ticks: number; hash: string } | null;
+  /** Living unit sprites. */
+  units: number;
+}
+
 export interface DebugStats {
   /** Pixi ticker FPS, smoothed. */
   fps: number;
@@ -32,6 +46,8 @@ export interface DebugStats {
   boardChildren: number;
   /** Structure tokens on the board. */
   structureTokens: number;
+  /** Living unit sprites on the battlefield. */
+  battleUnits: number;
   renderer: string;
 }
 
@@ -56,6 +72,10 @@ export interface ClanfallDebugApi {
   command(cmd: Command): { ok: true } | { ok: false; error: CommandError };
   /** Simulate a battle in the browser (headless until the viewer in 0.6.0). Same result as `tools/battle.ts`. */
   battle(seed: number, a: BattleSide | RunLog, b: BattleSide | RunLog): { winner: "a" | "b" | "draw"; ticks: number; hash: string };
+  /** The battle screen: phase, tick, speed, numbers on or off, and the result once it has ended. */
+  battleView(): BattleModeState;
+  /** Open the battle screen (preview) for any two sides, e.g. a big army for perf tests. */
+  previewBattle(seed: number, a: BattleSide | RunLog, b: BattleSide | RunLog): void;
   /** Start a fresh run from a seed. */
   newRun(seed: number): void;
   /** Start a new run from `log.seed` and apply every command in it. Returns the final state hash. */

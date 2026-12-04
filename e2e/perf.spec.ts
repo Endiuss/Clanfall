@@ -84,3 +84,41 @@ test("trace: Chrome Performance trace of taps, pans and zooms", async ({ game, p
   expect(statSync(path).size).toBeGreaterThan(10_000);
   await testInfo.attach("board-input.trace.json", { path, contentType: "application/json" });
 });
+
+/** Two armies of 22 units each (44 in all): seven camps with three Kin on both sides. */
+async function bigBattle(game: Game): Promise<void> {
+  await game.page.evaluate(() => {
+    const g = window.__game!;
+    const board = g.state().board;
+    const near = board.tiles.filter((t) => t.id !== board.hearth && !t.feature && Math.max(Math.abs(t.q), Math.abs(t.r), Math.abs(t.q + t.r)) <= 2).slice(0, 7);
+    const kinds = ["spear-camp", "sling-camp", "shieldwall-camp", "herb-hut"] as const;
+    const side = { board, structures: near.map((t, i) => ({ uid: i + 1, kind: kinds[i % 4]!, tile: t.id, level: 1, kin: 3 })) };
+    g.previewBattle(5, side, side);
+  });
+  await game.press("battle-start");
+  await game.press("speed-4");
+}
+
+test("desktop battle: 44 units at 4x hold 60 FPS", async ({ game, page }, testInfo) => {
+  await game.open();
+  await bigBattle(game);
+  await expect.poll(async () => (await game.call("battleView")).units).toBeGreaterThanOrEqual(40);
+  const fps = await measureFps(page, 2500);
+  await save("battle-desktop", { fps, battle: await game.call("battleView"), pixi: await game.call("stats") }, testInfo);
+  expect(fps.fps, "desktop battle FPS").toBeGreaterThanOrEqual(55);
+});
+
+test("throttled phone battle: 44 units at 4x hold 30 FPS", async ({ browser }, testInfo) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({ ...devices["Pixel 7"] });
+  const page = await context.newPage();
+  const s = await cdp(page);
+  const game = new Game(page, true);
+  await game.open();
+  await throttleCpu(s, 4);
+  await bigBattle(game);
+  const fps = await measureFps(page, 3000);
+  await save("battle-mobile-throttled", { cpuThrottle: 4, fps, battle: await game.call("battleView") }, testInfo);
+  await context.close();
+  expect(fps.fps, "throttled mobile battle FPS").toBeGreaterThanOrEqual(30);
+});

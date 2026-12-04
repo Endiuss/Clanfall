@@ -37,7 +37,7 @@ export function worldToHex(x: number, y: number): { q: number; r: number } {
   return { q: q + 0, r: r + 0 };
 }
 
-function hexPoints(cx: number, cy: number, size: number): number[] {
+export function hexPoints(cx: number, cy: number, size: number): number[] {
   const pts: number[] = [];
   for (let i = 0; i < 6; i++) {
     const a = (Math.PI / 180) * (60 * i - 30);
@@ -53,7 +53,7 @@ export interface Camera {
 }
 
 /** One structure token: a disc in its role colour, a two-letter mark, Kin pips and level pips. */
-class Token extends Container {
+export class Token extends Container {
   private readonly disc = new Graphics();
   private readonly mark = new Text({ text: "", style: { fill: 0x10141a, fontSize: 15, fontFamily: "system-ui", fontWeight: "700" } });
 

@@ -15,3 +15,7 @@ Each battle is fought automatically between two settlements. It is computed, not
 - **Result**: the side with units left wins. Both sides wiped on the same tick, or both standing at the cap, is a **draw**: nobody gains a Trophy or loses a Hearth.
 
 Structures cannot be attacked. Effects other than spawning and tower shots arrive with adjacency effects (0.9.0).
+
+## Watching a battle
+
+Press **Fight** in the settlement. Both boards appear front to front, yours (blue) at the bottom and the opponent (red) at the top; until bots arrive (0.8.0) the opponent is a fixed training settlement. Press **Fight!** to start. Play at **1x, 2x or 4x**, **pause**, or **skip** to the end; the game remembers your speed. **Numbers** turns floating damage numbers on or off (on by default with a mouse, off on phones). The results show, for each of your structures, damage dealt and taken, healing and kills; the best one is starred. The battle screen only replays what the simulator computed.

@@ -1,8 +1,9 @@
 import { Application } from "pixi.js";
 import {
-  STRUCTURES, STRUCTURE_KINDS, hexDistance, kinPrice, priceOf, structureAt,
+  STRUCTURES, STRUCTURE_KINDS, battleSeed, hexDistance, kinPrice, priceOf, sideOf, structureAt, trainingSide,
   type Command, type CommandError, type StructureKind,
 } from "@clanfall/core";
+import { BattleMode } from "./battle-mode.ts";
 import { BoardView, hexToWorld, HEX } from "./board-view.ts";
 import { CameraControl, attachPointerInput } from "./camera.ts";
 import { installDebugApi } from "./debug.ts";
@@ -56,6 +57,17 @@ const message = byTestId("hud-message");
 const sellZone = byTestId("sell-zone");
 const tray = byTestId("tray");
 byTestId("version").textContent = `Clanfall ${__APP_VERSION__}`;
+
+const battleMode = new BattleMode(app, () => { view.world.visible = true; render(); fit(); }, HUD_TOP);
+
+/** Leave the settlement for a battle against the training settlement (bots from 0.8.0). */
+function fight(): void {
+  placing = null;
+  select(null);
+  view.world.visible = false;
+  const st = session.state;
+  battleMode.preview(battleSeed(st.seed, st.round), sideOf(st), trainingSide());
+}
 
 /** The card tapped for tap-to-place, or null. */
 let placing: StructureKind | null = null;
@@ -194,6 +206,7 @@ function attachCardDrag(card: HTMLElement, kind: StructureKind): void {
 
 attachPointerInput(app.canvas, camera, {
   tap(sx, sy) {
+    if (battleMode.active) return;
     const w = camera.toWorld(sx, sy);
     const t = view.pick(w.x, w.y);
     if (placing && t) {
@@ -205,6 +218,7 @@ attachPointerInput(app.canvas, camera, {
     select(t && t.id !== view.selected ? t.id : null);
   },
   dragStart(sx, sy) {
+    if (battleMode.active) return true; // swallow drags: the battlefield does not pan in 0.6.0
     const w = camera.toWorld(sx, sy);
     const t = view.pick(w.x, w.y);
     const s = t ? structureAt(session.state, t.id) : undefined;
@@ -216,7 +230,7 @@ attachPointerInput(app.canvas, camera, {
   },
   dragMove(_sx, _sy, cx, cy) {
     const s = session.state.structures.find((x) => x.uid === view.dragging);
-    if (!s) return;
+    if (!s || battleMode.active) return;
     ghostAt(s.kind, cx, cy, s.kin, s.level);
     sellZone.dataset["hot"] = overSell(cx, cy) ? "1" : "0";
   },
@@ -240,6 +254,7 @@ attachPointerInput(app.canvas, camera, {
 
 onPress(byTestId("buy-kin"), () => apply({ type: "buyKin" }));
 onPress(byTestId("next-round"), () => apply({ type: "nextRound" }));
+onPress(byTestId("fight"), fight);
 window.addEventListener("keydown", (e) => { if (e.key === "Escape") setPlacing(null); });
 
 app.renderer.on("resize", fit);
@@ -257,7 +272,16 @@ if (import.meta.env.DEV || params.has("debug")) {
     select,
     fit,
     apply,
+    battleMode,
+    fight,
   });
+}
+const battleParam = params.get("battle");
+if (battleParam !== null && (import.meta.env.DEV || params.has("debug"))) {
+  const { goldenSides } = await import("./golden.ts");
+  const g = goldenSides(Number(battleParam));
+  view.world.visible = false;
+  battleMode.preview(g.seed, g.a, g.b);
 }
 // One frame after the first render, so screenshots and taps never hit an empty canvas.
 requestAnimationFrame(() => { document.body.dataset["ready"] = "1"; });
