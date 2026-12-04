@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-04
+- Shop, rerolls, lock and merging
+
 ## [0.6.0] - 2026-12-04
 - Battle viewer: press Fight to see both boards front to front, then Fight! to watch the battle against the training settlement at 1x, 2x or 4x with pause and skip; results show each structure's damage, healing and kills with the best one starred.
 - Core: training opponent (`TRAINING_LOG`, `trainingSide`) and `battleSeed(runSeed, round)`.
