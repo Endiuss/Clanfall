@@ -2,7 +2,7 @@
 
 # Spear Camp
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 Sends one Spearman per Kin. Neighbouring Melee units get +5 Crit.
 
@@ -15,5 +15,15 @@ Sends one Spearman per Kin. Neighbouring Melee units get +5 Crit.
 | Kin it holds | 3 |
 | Sells for | 1 Silver at level 1 |
 | Icon key | `structure.spear-camp` |
+
+## Levels
+
+Buy another copy from the [shop](shop.md) to merge it into this one.
+
+| Level | Copies bought | Income and unit strength |
+| --- | --- | --- |
+| 1 | 1 | x1 |
+| 2 | 2 | x2 |
+| 3 | 3 | x3 |
 
 Back to [all structures](structures.md).

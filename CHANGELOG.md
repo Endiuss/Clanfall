@@ -7,7 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 ## [Unreleased]
 
 ## [0.7.0] - 2026-12-04
-- Shop, rerolls, lock and merging
+- Shop: each round offers 4 random structures by rarity odds; reroll (1, 2, 4, 8, 12 Silver, resets each round), lock the offers for one round, and buy a copy of something you own to merge it to level 2 and 3 (income, sell value and unit strength x level).
+- Six Uncommon structures (6 Silver): Mead Hall, Smithy, Market Square, Hunting Blind, Boar Run (2 Boars, no Kin) and Rune Stone, with their incomes; their combat auras arrive with the effect language (0.9.0).
+- Core: `shop.ts` (own random stream, odds, fallback, reroll ladder, restock), `buy { slot, tile? }`, `reroll`, `lock`, `mergeTarget`; rules v6; fixtures and golden battles rebuilt through the shop.
+- Client: shop tray with Reroll, Lock, rarity frames, Merge badges and Sold slots; tap a Merge card to level up (the token pulses); rarity rims on tokens; debug `seedOffering`.
+- Wiki: shop page (odds, rerolls, lock, merging, rarities), level tables on every structure page, new incomes.
+- Tests: odds over 100k draws, reroll, lock, merge property, Uncommon incomes, Boar Run, balance smoke bot; e2e shop spec on desktop and touch, other specs moved to the shop with fair seeds.
 
 ## [0.6.0] - 2026-12-04
 - Battle viewer: press Fight to see both boards front to front, then Fight! to watch the battle against the training settlement at 1x, 2x or 4x with pause and skip; results show each structure's damage, healing and kills with the best one starred.

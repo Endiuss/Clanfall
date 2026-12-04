@@ -2,7 +2,7 @@
 
 # Watch Fire
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 Shoots a burning bolt every 2 seconds. +2 Damage per neighbouring Folk structure.
 
@@ -15,5 +15,15 @@ Shoots a burning bolt every 2 seconds. +2 Damage per neighbouring Folk structure
 | Kin it holds | none |
 | Sells for | 1 Silver at level 1 |
 | Icon key | `structure.watch-fire` |
+
+## Levels
+
+Buy another copy from the [shop](shop.md) to merge it into this one.
+
+| Level | Copies bought | Income and unit strength |
+| --- | --- | --- |
+| 1 | 1 | x1 |
+| 2 | 2 | x2 |
+| 3 | 3 | x3 |
 
 Back to [all structures](structures.md).

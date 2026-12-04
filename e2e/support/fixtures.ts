@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test as base, expect, type Page } from "@playwright/test";
+import type { StructureKind } from "@clanfall/core";
 import type { ClanfallDebugApi, RunLog } from "../../apps/client/src/debug-api.ts";
 
 type Api = ClanfallDebugApi;
@@ -14,10 +15,24 @@ type Method = { [K in keyof Api]: Api[K] extends (...a: never[]) => unknown ? K 
 export class Game {
   constructor(readonly page: Page, readonly touch: boolean) {}
 
-  /** Open a seeded run with the debug API on and wait for the first frame. */
-  async open({ seed = 1234 }: { seed?: number } = {}): Promise<void> {
+  /** Open a seeded run with the debug API on and wait for the first frame. With `offering`, the seed is the first one
+   *  at or after `seed` whose opening shop offers those structures (the shop is random; tests never rig it). Returns the seed. */
+  async open({ seed = 1234, offering }: { seed?: number; offering?: StructureKind[] } = {}): Promise<number> {
     await this.page.goto(`./?debug=1&seed=${seed}`);
     await this.page.waitForFunction(() => window.__game?.ready === true);
+    if (!offering) return seed;
+    const found = await this.call("seedOffering", offering, seed);
+    if (found === seed) return seed;
+    await this.page.goto(`./?debug=1&seed=${found}`);
+    await this.page.waitForFunction(() => window.__game?.ready === true);
+    return found;
+  }
+
+  /** The test id of the first shop card offering a structure. */
+  async card(kind: StructureKind): Promise<string> {
+    const slot = (await this.call("state")).shop.offers.indexOf(kind);
+    if (slot < 0) throw new Error(`the shop does not offer ${kind}`);
+    return `shop-${slot}`;
   }
 
   /** Call a `window.__game` method in the page. Arguments and result travel as JSON. */
@@ -72,9 +87,9 @@ export class Game {
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   }
 
-  /** Drag a build card from the tray onto a hex: mouse on desktop, one finger on touch. Scrolls the tray to the card first, as a player would. */
-  async dragCardToHex(kind: string, hex: number): Promise<void> {
-    await this.drag(await this.centerOf(`card-${kind}`), await this.call("hexCenter", hex), 12);
+  /** Drag a shop card onto a hex: mouse on desktop, one finger on touch. Scrolls the tray to the card first, as a player would. */
+  async dragCardToHex(kind: StructureKind, hex: number): Promise<void> {
+    await this.drag(await this.centerOf(await this.card(kind)), await this.call("hexCenter", hex), 12);
   }
 
   /** Drag whatever stands on one hex to another hex, or to a page point (the sell zone). */

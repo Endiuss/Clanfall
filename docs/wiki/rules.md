@@ -2,13 +2,13 @@
 
 # Rules
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 Every balance number, straight from `packages/core/src/rules.ts`.
 
 | Rule | Value |
 | --- | --- |
-| `rulesVersion` | 5 |
+| `rulesVersion` | 6 |
 | `board.radius` | 4 |
 | `board.startRadius` | 1 |
 | `board.tileWeights.meadow` | 55 |
@@ -30,6 +30,19 @@ Every balance number, straight from `packages/core/src/rules.ts`.
 | `income.field` | 1 |
 | `income.woodshed` | 1 |
 | `income.quarry` | 2 |
+| `income.marketSquare` | 2 |
+| `income.marketPerTrade` | 1 |
+| `income.huntingBlind` | 1 |
+| `income.huntingBlindThicket` | 2 |
+| `income.meadHallPerLevy` | 1 |
+| `income.runeStone` | 1 |
+| `shop.size` | 4 |
+| `shop.reroll` | 1, 2, 4, 8, 12 |
+| `shop.odds.thaw` | 80, 20, 0, 0, 0 |
+| `shop.odds.bloom` | 50, 35, 12, 3, 0 |
+| `shop.odds.harvest` | 25, 40, 25, 8, 2 |
+| `shop.odds.frostmoon` | 10, 25, 30, 23, 12 |
+| `maxLevel` | 3 |
 | `battle.ticksPerSecond` | 20 |
 | `battle.maxTicks` | 1200 |
 | `battle.hexUnits` | 100 |
@@ -72,6 +85,13 @@ Every balance number, straight from `packages/core/src/rules.ts`.
 | `battle.units.hearthwarden.speed` | 4 |
 | `battle.units.hearthwarden.attackTicks` | 20 |
 | `battle.units.hearthwarden.heal` | 0 |
+| `battle.units.boar.hp` | 70 |
+| `battle.units.boar.damage` | 9 |
+| `battle.units.boar.armor` | 1 |
+| `battle.units.boar.range` | 110 |
+| `battle.units.boar.speed` | 6 |
+| `battle.units.boar.attackTicks` | 18 |
+| `battle.units.boar.heal` | 0 |
 | `battle.towers.watch-fire.damage` | 10 |
 | `battle.towers.watch-fire.range` | 600 |
 | `battle.towers.watch-fire.attackTicks` | 40 |

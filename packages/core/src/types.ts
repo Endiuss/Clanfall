@@ -52,6 +52,18 @@ export interface RunState {
   readonly kinBought: number;
   readonly structures: readonly Structure[];
   readonly nextUid: number;
+  readonly shop: Shop;
+  /** The shop's own random stream, advanced by every draw. */
+  readonly shopRng: number;
+}
+
+/** This round's offers. A bought offer leaves its slot empty (null) until the shop is redrawn. */
+export interface Shop {
+  readonly offers: readonly (StructureKind | null)[];
+  /** Keep these offers through the next round start (once). */
+  readonly locked: boolean;
+  /** Rerolls bought this round (sets the next reroll price). */
+  readonly rerolls: number;
 }
 
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };

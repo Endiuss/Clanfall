@@ -2,7 +2,7 @@
 
 # Rising Frost
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 From second 40 of a battle, Rising Frost bites every unit once a second: 2% of its maximum Health the first time, 2% more each further second (at least 1 Health, Armor does not help). It ends stalemates long before the 60 second cap.
 

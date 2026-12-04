@@ -2,7 +2,7 @@
 // Both sides are resolved simultaneously from the state at the start of each tick, and ties are broken by each
 // side's own unit order, so swapping the sides mirrors the result exactly (the fairness property).
 import { RULES } from "../rules.js";
-import type { StructureKind } from "../structures.js";
+import { STRUCTURES, type StructureKind } from "../structures.js";
 import type { Board, RunState, Structure } from "../types.js";
 import { CAMP_UNIT, unitStats, type UnitKind } from "./units.js";
 import { hashString } from "./hash.js";
@@ -44,6 +44,8 @@ export interface Tower {
   readonly local: number;
   readonly source: number;
   readonly kind: StructureKind;
+  /** Damage scales x1 / x2 / x3 with the structure's level. */
+  readonly level: number;
   readonly x: number;
   readonly y: number;
   cooldown: number;
@@ -123,10 +125,11 @@ function deploy(side: Side, s: BattleSide, firstId: number): { units: Unit[]; to
     const t = s.board.tiles[st.tile];
     if (!t) continue;
     const kind = CAMP_UNIT[st.kind];
-    if (kind) for (let i = 0; i < st.kin; i++) add(kind, st.uid, t.q, t.r, st.level, i);
+    const count = STRUCTURES[st.kind].fixedUnits ?? st.kin;
+    if (kind) for (let i = 0; i < count; i++) add(kind, st.uid, t.q, t.r, st.level, i);
     if (st.kind === "watch-fire") {
       const p = hexToField(side, s.board, t.q, t.r);
-      towers.push({ side, local: towers.length, source: st.uid, kind: st.kind, x: p.x, y: p.y, cooldown: 0 });
+      towers.push({ side, local: towers.length, source: st.uid, kind: st.kind, level: st.level, x: p.x, y: p.y, cooldown: 0 });
     }
   }
   return { units, towers };
@@ -265,7 +268,7 @@ export function createBattle(seed: number, a: BattleSide, b: BattleSide): Battle
       const tw = B.towers["watch-fire"];
       const target = nearest(units, other(t.side), t);
       if (!target || dist2(t, target) > tw.range * tw.range) continue;
-      const dmg = Math.max(1, tw.damage - unitStats(target.kind).armor);
+      const dmg = Math.max(1, tw.damage * t.level - unitStats(target.kind).armor);
       hurt(target, dmg, { side: t.side, source: t.source });
       events.push({ t: tick, e: "bolt", tower: t.side, src: t.source, dst: target.id, dmg });
       t.cooldown = tw.attackTicks;

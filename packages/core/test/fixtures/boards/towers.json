@@ -2,23 +2,44 @@
  "seed": 105,
  "commands": [
   {
+   "type": "reroll"
+  },
+  {
    "type": "buy",
-   "kind": "watch-fire",
+   "slot": 2,
    "tile": 21
   },
   {
-   "type": "buy",
-   "kind": "watch-fire",
-   "tile": 22
+   "type": "reroll"
   },
   {
    "type": "buy",
-   "kind": "spear-camp",
+   "slot": 0,
+   "tile": 22
+  },
+  {
+   "type": "nextRound"
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "nextRound"
+  },
+  {
+   "type": "buy",
+   "slot": 0,
    "tile": 29
   },
   {
    "type": "staff",
-   "uid": 3
+   "uid": 2
   }
  ]
 }

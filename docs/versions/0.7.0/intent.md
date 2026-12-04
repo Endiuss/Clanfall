@@ -49,7 +49,7 @@ Randomness plus merging gives each run its shape and makes copies worth chasing.
 
 ## Wiki impact
 
-- Pages: shop.md, rarity.md, merging.md (new); structures/*.md (level tables)
+- Pages: shop.md (new, holds rarity and merging); structure pages (level tables); structures, round, board, currencies, units
 
 ## Assets
 
@@ -73,3 +73,4 @@ no specs are agreed and no plan is made while any remain.
 - 2026-12-04: intent rewritten for the Battlegrounds-style redesign (the territory-war draft of 2026-12-03 is discarded);
   questions asked in chat in one batch.
 - 2026-12-04: questions answered (Andrei accepted every proposal with "start implementing"); status agreed.
+- 2026-12-04: rarity and merging documented on shop.md instead of separate pages (one place for the shop rules); specs agreed, plan done.

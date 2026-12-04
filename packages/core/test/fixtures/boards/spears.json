@@ -2,8 +2,11 @@
  "seed": 102,
  "commands": [
   {
+   "type": "reroll"
+  },
+  {
    "type": "buy",
-   "kind": "spear-camp",
+   "slot": 1,
    "tile": 21
   },
   {

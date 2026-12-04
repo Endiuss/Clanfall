@@ -1,7 +1,8 @@
 // Builds the game wiki from the core catalog and RULES. Pure: returns file path -> markdown.
 // tools/wiki.ts writes it to docs/wiki/; tools/test/wiki.test.ts fails when the files on disk differ.
 import {
-  FEATURES, FEATURE_INFO, LONGHEARTH_INFO, RULES, STRUCTURES, STRUCTURE_KINDS, TILE_INFO, TILE_TYPES, UNITS, UNIT_KINDS, hexCount, kinPrice, priceOf,
+  FEATURES, FEATURE_INFO, LONGHEARTH_INFO, RARITIES, RULES, SEASONS, STRUCTURES, STRUCTURE_KINDS, TILE_INFO, TILE_TYPES, UNITS, UNIT_KINDS, hexCount, kinPrice, poolOf,
+  priceOf, rerollPrice,
   type StructureKind,
 } from "@clanfall/core";
 
@@ -12,6 +13,7 @@ export const NAV: readonly [string, string][] = [
   ["Home", "index.md"],
   ["Board", "board.md"],
   ["Tiles", "tiles.md"],
+  ["Shop", "shop.md"],
   ["Structures", "structures.md"],
   ["Kin", "kin.md"],
   ["Rounds", "round.md"],
@@ -42,6 +44,7 @@ function indexPage(): string {
       `This wiki is generated from the game's own data, so every number here is the number the game uses.\n\n` +
       `- [Board](board.md): your settlement board, colonized hexes and the front\n` +
       `- [Tiles](tiles.md): tile types and terrain features\n` +
+      `- [Shop](shop.md): offers, rarity odds, rerolls, lock and merging\n` +
       `- [Structures](structures.md): everything you can build, one page each\n` +
       `- [Kin](kin.md) and [currencies](currencies.md): your workers, Silver and Insight\n` +
       `- [Rounds](round.md): what happens each round\n` +
@@ -64,8 +67,9 @@ function boardPage(): string {
       `${TILE_INFO.loam.name}, ${TILE_INFO.scree.name} or ${TILE_INFO.thicket.name} hex.\n` +
       `- **Terrain features** (${FEATURES.map((f) => FEATURE_INFO[f].name).join(", ")}) appear only outside the start area.\n` +
       `- The top edge of the board is the **front**: in battle it faces the enemy.\n\n` +
-      `## Controls\n\nDrag to pan, scroll or pinch to zoom, tap a hex to inspect it. Drag a structure card onto a hex to build ` +
-      `(or tap the card, then the hex), drag a structure to move it, or drop it on the sell zone.\n`,
+      `## Controls\n\nDrag to pan, scroll or pinch to zoom, tap a hex to inspect it. Drag a [shop](shop.md) card onto a hex to build ` +
+      `(or tap the card, then the hex); tap a card marked **Merge** to level up the copy you own. Drag a structure to move it, ` +
+      `or drop it on the sell zone.\n`,
   );
 }
 
@@ -92,10 +96,12 @@ function structuresPage(): string {
   });
   return page(
     "Structures",
-    `Structures stand on colonized hexes, one per hex. Buy them with Silver, move them freely between battles, and sell ` +
+    `Structures stand on colonized hexes, one per hex. Buy them from the [shop](shop.md) with Silver, move them freely between battles, and sell ` +
       `them for ${RULES.economy.sellRefundPercent}% of what you paid (rounded down) plus every Kin inside.\n\n` +
       `- **Camps** send one unit into battle for each Kin staffing them (at most 3).\n` +
       `- **Towers** fight from their hex.\n- **Support** structures pay income or strengthen their neighbours.\n\n` +
+      `Buying a copy of a structure you own **merges** it: the copy levels up the one on the board, up to level ${RULES.maxLevel}. ` +
+      `Each level multiplies its income and the Health and Damage of the units or tower it fields (x2 at level 2, x3 at level 3).\n\n` +
       `Effects other than income become active with adjacency effects (0.9.0).\n\n` +
       table(["Structure", "Rarity", "Price", "Tags", "Does"], rows),
   );
@@ -112,9 +118,12 @@ function structurePage(k: StructureKind): string {
         ["Role", cap(s.role)],
         ["Tags", s.tags.map(cap).join(", ")],
         ["Kin it holds", s.kinCap === 0 ? "none" : String(s.kinCap)],
+        ...(s.fixedUnits ? [["Units it sends", `${s.fixedUnits}, no Kin needed`]] : []),
         ["Sells for", `${Math.floor((priceOf(k) * RULES.economy.sellRefundPercent) / 100)} Silver at level 1`],
         ["Icon key", `\`${s.icon}\``],
       ]) +
+      `\n## Levels\n\nBuy another copy from the [shop](shop.md) to merge it into this one.\n\n` +
+      table(["Level", "Copies bought", "Income and unit strength"], Array.from({ length: RULES.maxLevel }, (_, i) => [i + 1, i + 1, `x${i + 1}`])) +
       `\nBack to [all structures](structures.md).\n`,
   );
 }
@@ -137,7 +146,7 @@ function currenciesPage(): string {
   const h = RULES.hearth;
   return page(
     "Currencies",
-    `- **Silver** buys structures and Kin (and shop rerolls from 0.7.0).\n` +
+    `- **Silver** buys structures, Kin and [shop](shop.md) rerolls.\n` +
       `- **Insight** buys omens (from 0.12.0).\n\nBoth carry over from round to round.\n\n` +
       table(["Longhearth level", "Silver per round", "Insight per round"], h.silver.map((s, i) => [i + 1, s, h.insight[i] ?? 0])),
   );
@@ -148,9 +157,14 @@ function roundPage(): string {
   return page(
     "Rounds",
     `A run is a series of rounds. Round 1 starts with the Longhearth's income already paid.\n\n` +
-      `1. **Shop phase**: buy, place, move and sell structures; buy Kin; colonize hexes; staff camps. There is no timer.\n` +
+      `1. **Shop phase**: buy from the [shop](shop.md), place, move and sell structures; reroll or lock the shop; buy Kin; ` +
+      `colonize hexes; staff camps. There is no timer.\n` +
       `2. **Next round**: income is paid: the Longhearth (see [currencies](currencies.md)), plus ${inc.field} Silver per Field, ` +
-      `${inc.woodshed} per Woodshed next to a Grove, and ${inc.quarry} per Quarry on Scree plus 1 per Kin working it.\n\n` +
+      `${inc.woodshed} per Woodshed next to a Grove, ${inc.quarry} per Quarry on Scree plus 1 per Kin working it, ` +
+      `${inc.marketSquare} per Market Square plus ${inc.marketPerTrade} per neighbouring Trade structure, and ${inc.huntingBlind} per ` +
+      `Hunting Blind (${inc.huntingBlindThicket} on Thicket). Insight: ${inc.meadHallPerLevy} per Levy structure next to a Mead Hall, ` +
+      `and ${inc.runeStone} per Rune Stone next to a Crag. Every amount is multiplied by the structure's level.\n` +
+      `3. **New shop**: the shop is redrawn, unless you locked it.\n\n` +
       `Press **Fight** to watch a battle against the training settlement (see [battle](battle.md)); from 0.8.0 every round ends in a battle.\n`,
   );
 }
@@ -212,6 +226,30 @@ function frostPage(): string {
   );
 }
 
+function shopPage(): string {
+  const sh = RULES.shop;
+  const odds = table(["Season", ...RARITIES.map(cap)], SEASONS.map((x) => [cap(x), ...sh.odds[x].map((p) => `${p}%`)]));
+  const pool = table(["Rarity", "Price", "Structures"], RARITIES.map((r) => [cap(r), `${RULES.economy.price[r]} Silver`,
+    poolOf(r).map((k) => `[${STRUCTURES[k].name}](${structFile(k)})`).join(", ") || "none yet"]));
+  const rerolls = sh.reroll.map((_, i) => [String(i + 1), `${rerollPrice(i)} Silver`]);
+  rerolls.push([`${sh.reroll.length + 1} and later`, `${rerollPrice(sh.reroll.length)} Silver`]);
+  return page(
+    "Shop",
+    `Each round the shop offers ${sh.size} structures. Each offer rolls a rarity with the season's odds, then picks a structure ` +
+      `of that rarity at random (if that rarity has none yet, the next lower one). Offers are not used up: the same structure ` +
+      `can be offered again, even twice in one shop. The shop draws from its own random stream of the run seed, so the same ` +
+      `seed and the same choices always give the same shops.\n\n` +
+      `- **Buy**: drag a card onto a colonized hex, or tap it and then the hex. The slot then reads **Sold**.\n` +
+      `- **Merge**: a card for a structure you already own shows **Merge → Lv N**. Tapping it (or dropping it anywhere on the ` +
+      `board) levels up your copy instead of placing a new one. The highest copy below level ${RULES.maxLevel} is chosen; ` +
+      `a copy bought when every one you own is at level ${RULES.maxLevel} is placed as a new structure.\n` +
+      `- **Reroll**: redraw all ${sh.size} offers. The price climbs with each reroll in a round and resets at the next round.\n` +
+      `- **Lock**: keep the current offers (sold slots stay sold) through the next round start; then the lock lifts.\n\n` +
+      `## Reroll prices\n\n${table(["Reroll this round", "Price"], rerolls)}\n` +
+      `## Rarity odds\n\nSeasons arrive in 0.11.0; until then every round is Thaw.\n\n${odds}\n## Rarities\n\n${pool}`,
+  );
+}
+
 function rulesPage(): string {
   const rows: (string | number)[][] = [];
   const walk = (prefix: string, v: unknown): void => {
@@ -228,6 +266,7 @@ export function generateWiki(): ReadonlyMap<string, string> {
     ["index.md", indexPage()],
     ["board.md", boardPage()],
     ["tiles.md", tilesPage()],
+    ["shop.md", shopPage()],
     ["structures.md", structuresPage()],
     ...STRUCTURE_KINDS.map((k) => [structFile(k), structurePage(k)] as [string, string]),
     ["kin.md", kinPage()],

@@ -3,7 +3,7 @@
  "commands": [
   {
    "type": "buy",
-   "kind": "spear-camp",
+   "slot": 2,
    "tile": 21
   },
   {
@@ -15,8 +15,11 @@
    "uid": 1
   },
   {
+   "type": "reroll"
+  },
+  {
    "type": "buy",
-   "kind": "sling-camp",
+   "slot": 2,
    "tile": 22
   },
   {
@@ -37,8 +40,23 @@
    "uid": 2
   },
   {
+   "type": "reroll"
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "nextRound"
+  },
+  {
+   "type": "reroll"
+  },
+  {
+   "type": "reroll"
+  },
+  {
    "type": "buy",
-   "kind": "herb-hut",
+   "slot": 2,
    "tile": 29
   },
   {
@@ -53,12 +71,18 @@
   },
   {
    "type": "buy",
-   "kind": "watch-fire",
+   "slot": 0,
    "tile": 31
   },
   {
+   "type": "reroll"
+  },
+  {
+   "type": "reroll"
+  },
+  {
    "type": "buy",
-   "kind": "field",
+   "slot": 1,
    "tile": 38
   }
  ]

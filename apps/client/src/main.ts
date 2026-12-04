@@ -1,6 +1,6 @@
 import { Application } from "pixi.js";
 import {
-  STRUCTURES, STRUCTURE_KINDS, battleSeed, hexDistance, kinPrice, priceOf, sideOf, structureAt, trainingSide,
+  STRUCTURES, RULES, battleSeed, hexDistance, kinPrice, mergeTarget, priceOf, rerollPrice, sideOf, structureAt, trainingSide,
   type Command, type CommandError, type StructureKind,
 } from "@clanfall/core";
 import { BattleMode } from "./battle-mode.ts";
@@ -22,7 +22,7 @@ const DRAG_PX = 6;
 /** The refusal reason the HUD shows, in player words. */
 export const REFUSAL: Record<CommandError, string> = {
   "unknown-command": "That is not something you can do.",
-  "unknown-structure": "There is no such structure.",
+  "no-such-offer": "That shop slot is empty.",
   "no-such-structure": "That structure is gone.",
   "no-such-tile": "That is off the board.",
   "tile-not-colonized": "Build only on colonized hexes. Spend a Kin to colonize first.",
@@ -69,8 +69,8 @@ function fight(): void {
   battleMode.preview(battleSeed(st.seed, st.round), sideOf(st), trainingSide());
 }
 
-/** The card tapped for tap-to-place, or null. */
-let placing: StructureKind | null = null;
+/** The shop slot tapped for tap-to-place, or null. */
+let placing: number | null = null;
 
 function say(text: string): void {
   message.textContent = text;
@@ -107,24 +107,77 @@ function fit(): void {
   camera.fit({ x: -w / 2, y: top, width: w, height: hexToWorld(0, r).y + HEX - top }, HUD_TOP, FIT_MAX_ZOOM, TRAY_H);
 }
 
+/** The shop row: reroll and lock controls, then one card per offer slot. Card contents are filled by render(). */
 function buildTray(): void {
-  tray.replaceChildren(
-    ...STRUCTURE_KINDS.map((k) => {
-      const s = STRUCTURES[k];
-      const card = document.createElement("div");
-      card.className = "card";
-      card.dataset["testid"] = `card-${k}`;
-      card.setAttribute("role", "button");
-      card.setAttribute("aria-pressed", "false");
-      card.title = `${s.name}: ${s.text}`;
-      card.innerHTML = `<div class="name"></div><div class="meta"></div><div class="text"></div>`;
-      card.querySelector(".name")!.textContent = s.name;
-      card.querySelector(".meta")!.textContent = `${priceOf(k)} Silver · ${s.rarity} · ${s.tags.join(", ")}`;
-      card.querySelector(".text")!.textContent = s.text;
-      attachCardDrag(card, k);
-      return card;
-    }),
-  );
+  const controls = document.createElement("div");
+  controls.className = "shop-controls";
+  controls.innerHTML = `<button data-testid="reroll">Reroll <span data-testid="reroll-price"></span></button><button data-testid="lock" aria-pressed="false">Lock</button>`;
+  const cards = Array.from({ length: RULES.shop.size }, (_, slot) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset["testid"] = `shop-${slot}`;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-pressed", "false");
+    card.innerHTML = `<div class="name"></div><div class="meta"></div><div class="text"></div><div class="badge" data-testid="merge-badge-${slot}"></div>`;
+    attachCardDrag(card, slot);
+    return card;
+  });
+  tray.replaceChildren(controls, ...cards);
+  onPress(byTestId("reroll"), () => apply({ type: "reroll" }));
+  onPress(byTestId("lock"), () => apply({ type: "lock" }));
+}
+
+/** The structure a shop slot offers, or null once bought. */
+const offerAt = (slot: number): StructureKind | null => session.state.shop.offers[slot] ?? null;
+
+function renderShop(): void {
+  const st = session.state;
+  byTestId("reroll-price").textContent = String(rerollPrice(st.shop.rerolls));
+  byTestId("reroll").dataset["afford"] = st.silver >= rerollPrice(st.shop.rerolls) ? "1" : "0";
+  byTestId("lock").setAttribute("aria-pressed", String(st.shop.locked));
+  byTestId("lock").textContent = st.shop.locked ? "Locked" : "Lock";
+  st.shop.offers.forEach((k, slot) => {
+    const card = byTestId(`shop-${slot}`);
+    card.setAttribute("aria-pressed", String(placing === slot));
+    const badge = card.querySelector<HTMLElement>(".badge")!;
+    if (!k) {
+      card.dataset["kind"] = "";
+      card.dataset["rarity"] = "";
+      card.dataset["afford"] = "0";
+      card.dataset["sold"] = "1";
+      card.title = "Sold";
+      card.querySelector(".name")!.textContent = "Sold";
+      card.querySelector(".meta")!.textContent = "";
+      card.querySelector(".text")!.textContent = "";
+      badge.textContent = "";
+      return;
+    }
+    const info = STRUCTURES[k];
+    const target = mergeTarget(st, k);
+    card.dataset["kind"] = k;
+    card.dataset["rarity"] = info.rarity;
+    card.dataset["afford"] = st.silver >= priceOf(k) ? "1" : "0";
+    card.dataset["sold"] = "0";
+    card.title = `${info.name}: ${info.text}`;
+    card.querySelector(".name")!.textContent = info.name;
+    card.querySelector(".meta")!.textContent = `${priceOf(k)} Silver · ${info.rarity} · ${info.tags.join(", ")}`;
+    card.querySelector(".text")!.textContent = info.text;
+    badge.textContent = target ? `Merge → Lv ${target.level + 1}` : "";
+  });
+}
+
+/** Buy a slot. A copy of something you own merges into it (and pulses); otherwise it is placed on the tile. */
+function buy(slot: number, tile?: number): void {
+  const k = offerAt(slot);
+  const target = k ? mergeTarget(session.state, k) : undefined;
+  placing = null;
+  const r = apply(tile === undefined ? { type: "buy", slot } : { type: "buy", slot, tile });
+  if (!r.ok) return;
+  if (target) {
+    view.pulse(target.uid, app.ticker);
+    say(`${STRUCTURES[target.kind].name} is now level ${target.level + 1}.`);
+    select(target.tile);
+  } else if (tile !== undefined) select(tile);
 }
 
 function render(): void {
@@ -136,16 +189,13 @@ function render(): void {
   byTestId("hud-insight").textContent = String(st.insight);
   byTestId("hud-kin").textContent = String(st.kinFree);
   byTestId("kin-price").textContent = String(kinPrice(st.kinBought));
-  for (const k of STRUCTURE_KINDS) {
-    const card = byTestId(`card-${k}`);
-    card.dataset["afford"] = st.silver >= priceOf(k) ? "1" : "0";
-    card.setAttribute("aria-pressed", String(placing === k));
-  }
+  renderShop();
   select(view.selected);
 }
 
-function setPlacing(k: StructureKind | null): void {
-  placing = k;
+function setPlacing(slot: number | null): void {
+  const k = slot === null ? null : offerAt(slot);
+  placing = k ? slot : null;
   say(k ? `Tap a colonized hex to build ${STRUCTURES[k].name}.` : "");
   render();
 }
@@ -171,8 +221,8 @@ function ghostAt(kind: StructureKind, clientX: number, clientY: number, kin = 0,
   view.showGhost({ kind, kin, level }, w.x, w.y);
 }
 
-/** A card: tap to arm tap-to-place, or drag it onto a hex to build there. */
-function attachCardDrag(card: HTMLElement, kind: StructureKind): void {
+/** A shop card: tap to merge (or arm tap-to-place), or drag it onto a hex to build there. */
+function attachCardDrag(card: HTMLElement, slot: number): void {
   let start: { x: number; y: number } | null = null;
   let dragging = false;
   card.addEventListener("pointerdown", (e) => {
@@ -183,22 +233,28 @@ function attachCardDrag(card: HTMLElement, kind: StructureKind): void {
   card.addEventListener("pointermove", (e) => {
     if (!start) return;
     if (!dragging && Math.hypot(e.clientX - start.x, e.clientY - start.y) > DRAG_PX) dragging = true;
-    if (dragging) ghostAt(kind, e.clientX, e.clientY);
+    const kind = offerAt(slot);
+    if (dragging && kind) {
+      const target = mergeTarget(session.state, kind);
+      ghostAt(kind, e.clientX, e.clientY, 0, target ? target.level + 1 : 1);
+    }
   });
   const end = (e: PointerEvent) => {
     if (!start) return;
     start = null;
     view.showGhost(null);
+    const kind = offerAt(slot);
     if (!dragging) {
-      if (e.type === "pointerup") setPlacing(placing === kind ? null : kind);
+      if (e.type !== "pointerup" || !kind) return;
+      if (mergeTarget(session.state, kind)) buy(slot);
+      else setPlacing(placing === slot ? null : slot);
       return;
     }
     dragging = false;
     if (e.type !== "pointerup" || overTray(e.clientY)) return;
     const id = hexUnder(e.clientX, e.clientY);
-    if (id === null) return;
-    placing = null;
-    if (apply({ type: "buy", kind, tile: id }).ok) select(id);
+    if (id === null || !kind) return;
+    buy(slot, id);
   };
   card.addEventListener("pointerup", end);
   card.addEventListener("pointercancel", end);
@@ -209,10 +265,8 @@ attachPointerInput(app.canvas, camera, {
     if (battleMode.active) return;
     const w = camera.toWorld(sx, sy);
     const t = view.pick(w.x, w.y);
-    if (placing && t) {
-      const kind = placing;
-      placing = null;
-      if (apply({ type: "buy", kind, tile: t.id }).ok) select(t.id);
+    if (placing !== null && t) {
+      buy(placing, t.id);
       return;
     }
     select(t && t.id !== view.selected ? t.id : null);

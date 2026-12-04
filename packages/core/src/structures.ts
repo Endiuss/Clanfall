@@ -17,7 +17,8 @@ export const TAGS: readonly Tag[] = [
 export type Role = "camp" | "tower" | "support";
 
 export type StructureKind =
-  | "spear-camp" | "sling-camp" | "shieldwall-camp" | "herb-hut" | "field" | "woodshed" | "quarry" | "watch-fire";
+  | "spear-camp" | "sling-camp" | "shieldwall-camp" | "herb-hut" | "field" | "woodshed" | "quarry" | "watch-fire"
+  | "mead-hall" | "smithy" | "market-square" | "hunting-blind" | "boar-run" | "rune-stone";
 
 export interface StructureInfo {
   readonly kind: StructureKind;
@@ -27,6 +28,8 @@ export interface StructureInfo {
   readonly role: Role;
   /** Most Kin it can hold: camps send one unit per Kin; a Quarry pays per Kin working. 0 = takes no Kin. */
   readonly kinCap: number;
+  /** Camps that send a fixed number of units whatever their Kin (Boar Run). */
+  readonly fixedUnits?: number;
   readonly icon: string;
   /** Rules text at level 1, shown on cards and in the wiki. */
   readonly text: string;
@@ -64,6 +67,30 @@ export const STRUCTURES: Readonly<Record<StructureKind, StructureInfo>> = {
   "watch-fire": {
     kind: "watch-fire", name: "Watch Fire", rarity: "common", tags: ["tower", "ranged"], role: "tower", kinCap: 0,
     icon: "structure.watch-fire", text: "Shoots a burning bolt every 2 seconds. +2 Damage per neighbouring Folk structure.",
+  },
+  "mead-hall": {
+    kind: "mead-hall", name: "Mead Hall", rarity: "uncommon", tags: ["folk", "scholar", "support"], role: "support", kinCap: 0,
+    icon: "structure.mead-hall", text: "Pays 1 Insight each round per neighbouring Levy structure. Neighbouring units get +1 Regen.",
+  },
+  smithy: {
+    kind: "smithy", name: "Smithy", rarity: "uncommon", tags: ["folk", "support"], role: "support", kinCap: 0,
+    icon: "structure.smithy", text: "Neighbouring units get +10 Armor per Melee structure you own; on Scree, 8 more.",
+  },
+  "market-square": {
+    kind: "market-square", name: "Market Square", rarity: "uncommon", tags: ["trade", "folk"], role: "support", kinCap: 0,
+    icon: "structure.market-square", text: "Pays 2 Silver each round, plus 1 per neighbouring Trade structure.",
+  },
+  "hunting-blind": {
+    kind: "hunting-blind", name: "Hunting Blind", rarity: "uncommon", tags: ["folk", "trade", "support"], role: "support", kinCap: 0,
+    icon: "structure.hunting-blind", text: "Pays 1 Silver each round, 2 on Thicket. Neighbouring units get +5 Damage.",
+  },
+  "boar-run": {
+    kind: "boar-run", name: "Boar Run", rarity: "uncommon", tags: ["beast", "melee", "unit"], role: "camp", kinCap: 0, fixedUnits: 2,
+    icon: "structure.boar-run", text: "Sends 2 Boars, no Kin needed. Boars get +4 Damage per neighbouring Beast structure.",
+  },
+  "rune-stone": {
+    kind: "rune-stone", name: "Rune Stone", rarity: "uncommon", tags: ["sacred", "scholar"], role: "support", kinCap: 0,
+    icon: "structure.rune-stone", text: "Next to a Crag: pays 1 Insight each round. Neighbouring Healers get +4 Mending.",
   },
 };
 

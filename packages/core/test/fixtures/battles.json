@@ -19,9 +19,9 @@
   "seed": 9,
   "a": "healers",
   "b": "towers",
-  "winner": "a",
-  "ticks": 476,
-  "hash": "ff104ddb05ea6000"
+  "winner": "b",
+  "ticks": 804,
+  "hash": "3711c45679f8673d"
  },
  {
   "seed": 10,
@@ -36,7 +36,7 @@
   "a": "towers",
   "b": "bare",
   "winner": "a",
-  "ticks": 257,
-  "hash": "f1969db6934f686f"
+  "ticks": 251,
+  "hash": "84ff61b95b21b222"
  }
 ]

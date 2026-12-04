@@ -3,17 +3,19 @@
  "commands": [
   {
    "type": "buy",
-   "kind": "spear-camp",
+   "slot": 0,
    "tile": 21
   },
   {
-   "type": "staff",
-   "uid": 1
+   "type": "buy",
+   "slot": 1,
+   "tile": 22
   },
   {
-   "type": "buy",
-   "kind": "field",
-   "tile": 22
+   "type": "reroll"
+  },
+  {
+   "type": "lock"
   },
   {
    "type": "nextRound"

@@ -1,10 +1,14 @@
 import { boardNeighbors } from "./board.js";
 import { RULES } from "./rules.js";
+import { restock, rerollPrice } from "./shop.js";
 import { STRUCTURES, priceOf, type StructureKind } from "./structures.js";
 import type { Board, Result, RunState, Structure } from "./types.js";
 
 export type Command =
-  | { type: "buy"; kind: StructureKind; tile: number }
+  /** Buy the offer in a shop slot: a copy of a structure you own merges into it (no tile needed), else it is placed on `tile`. */
+  | { type: "buy"; slot: number; tile?: number }
+  | { type: "reroll" }
+  | { type: "lock" }
   | { type: "move"; uid: number; tile: number }
   | { type: "sell"; uid: number }
   | { type: "buyKin" }
@@ -15,7 +19,7 @@ export type Command =
 
 export type CommandError =
   | "unknown-command"
-  | "unknown-structure"
+  | "no-such-offer"
   | "no-such-structure"
   | "no-such-tile"
   | "tile-not-colonized"
@@ -40,6 +44,19 @@ export function kinPrice(bought: number): number {
 /** Silver back for selling a structure of this level: half of what its copies cost, rounded down. */
 export function sellValue(s: Structure): number {
   return Math.floor((priceOf(s.kind) * s.level * RULES.economy.sellRefundPercent) / 100);
+}
+
+/**
+ * The structure a bought copy merges into: the highest-level copy of that kind below the max level, ties to the
+ * lowest uid. None when every copy is at max level, so the copy is placed as a new level-1 structure (0.7.0 Q4).
+ */
+export function mergeTarget(state: RunState, kind: StructureKind): Structure | undefined {
+  let best: Structure | undefined;
+  for (const s of state.structures) {
+    if (s.kind !== kind || s.level >= RULES.maxLevel) continue;
+    if (!best || s.level > best.level) best = s;
+  }
+  return best;
 }
 
 export function structureAt(state: RunState, tile: number): Structure | undefined {
@@ -70,13 +87,26 @@ function colonized(board: Board, tile: number): Board {
 export function incomeOf(state: RunState): { silver: number; insight: number; lines: { source: string; silver: number; insight: number }[] } {
   const lvl = state.hearthLevel - 1;
   const lines = [{ source: "Longhearth", silver: RULES.hearth.silver[lvl] ?? 0, insight: RULES.hearth.insight[lvl] ?? 0 }];
+  const inc = RULES.income;
+  const neighbours = (s: Structure) => boardNeighbors(state.board, s.tile);
+  const builtNext = (s: Structure, tag: string) =>
+    neighbours(s).filter((n) => { const o = structureAt(state, n); return o !== undefined && (STRUCTURES[o.kind].tags as readonly string[]).includes(tag); }).length;
+  const featureNext = (s: Structure, f: string) => neighbours(s).some((n) => state.board.tiles[n]?.feature === f);
   for (const s of state.structures) {
     const tile = state.board.tiles[s.tile]!;
     let silver = 0;
-    if (s.kind === "field") silver = RULES.income.field;
-    if (s.kind === "woodshed" && boardNeighbors(state.board, s.tile).some((n) => state.board.tiles[n]?.feature === "grove")) silver = RULES.income.woodshed;
-    if (s.kind === "quarry" && tile.type === "scree") silver = RULES.income.quarry + Math.min(s.kin, STRUCTURES.quarry.kinCap);
-    if (silver > 0) lines.push({ source: STRUCTURES[s.kind].name, silver, insight: 0 });
+    let insight = 0;
+    if (s.kind === "field") silver = inc.field;
+    if (s.kind === "woodshed" && featureNext(s, "grove")) silver = inc.woodshed;
+    if (s.kind === "quarry" && tile.type === "scree") silver = inc.quarry + Math.min(s.kin, STRUCTURES.quarry.kinCap);
+    if (s.kind === "market-square") silver = inc.marketSquare + inc.marketPerTrade * builtNext(s, "trade");
+    if (s.kind === "hunting-blind") silver = tile.type === "thicket" ? inc.huntingBlindThicket : inc.huntingBlind;
+    if (s.kind === "mead-hall") insight = inc.meadHallPerLevy * builtNext(s, "levy");
+    if (s.kind === "rune-stone" && featureNext(s, "crag")) insight = inc.runeStone;
+    // Level 2 and 3 pay x2 and x3 (the a/b/c table of the effect language replaces this in 0.9.0).
+    silver *= s.level;
+    insight *= s.level;
+    if (silver > 0 || insight > 0) lines.push({ source: STRUCTURES[s.kind].name, silver, insight });
   }
   return {
     silver: lines.reduce((n, l) => n + l.silver, 0),
@@ -89,15 +119,28 @@ export function incomeOf(state: RunState): { silver: number; insight: number; li
 export function applyCommand(state: RunState, cmd: Command): Result<RunState, CommandError> {
   switch (cmd.type) {
     case "buy": {
-      const info = STRUCTURES[cmd.kind];
-      if (!info) return fail("unknown-structure");
-      const err = placeError(state, cmd.tile);
-      if (err) return fail(err);
-      const price = priceOf(cmd.kind);
+      const kind = Number.isInteger(cmd.slot) ? state.shop.offers[cmd.slot] : undefined;
+      if (!kind) return fail("no-such-offer");
+      const price = priceOf(kind);
+      const target = mergeTarget(state, kind);
+      if (!target) {
+        const err = placeError(state, cmd.tile ?? -1);
+        if (err) return fail(err);
+      }
       if (state.silver < price) return fail("not-enough-silver");
-      const s: Structure = { uid: state.nextUid, kind: cmd.kind, tile: cmd.tile, level: 1, kin: 0 };
-      return ok({ ...state, silver: state.silver - price, structures: [...state.structures, s], nextUid: state.nextUid + 1 });
+      const offers = state.shop.offers.map((o, i) => (i === cmd.slot ? null : o));
+      const paid = { ...state, silver: state.silver - price, shop: { ...state.shop, offers } };
+      if (target) return ok(withStructure(paid, { ...target, level: target.level + 1 }));
+      const s: Structure = { uid: state.nextUid, kind, tile: cmd.tile!, level: 1, kin: 0 };
+      return ok({ ...paid, structures: [...state.structures, s], nextUid: state.nextUid + 1 });
     }
+    case "reroll": {
+      const price = rerollPrice(state.shop.rerolls);
+      if (state.silver < price) return fail("not-enough-silver");
+      return ok(restock({ ...state, silver: state.silver - price }, { rerolls: state.shop.rerolls + 1 }));
+    }
+    case "lock":
+      return ok({ ...state, shop: { ...state.shop, locked: !state.shop.locked } });
     case "move": {
       const s = state.structures.find((x) => x.uid === cmd.uid);
       if (!s) return fail("no-such-structure");
@@ -146,7 +189,10 @@ export function applyCommand(state: RunState, cmd: Command): Result<RunState, Co
     }
     case "nextRound": {
       const income = incomeOf(state);
-      return ok({ ...state, round: state.round + 1, silver: state.silver + income.silver, insight: state.insight + income.insight });
+      const next = { ...state, round: state.round + 1, silver: state.silver + income.silver, insight: state.insight + income.insight };
+      // A locked shop survives exactly one round start (0.7.0); otherwise the shop is redrawn.
+      if (state.shop.locked) return ok({ ...next, shop: { ...state.shop, locked: false, rerolls: 0 } });
+      return ok(restock(next));
     }
     default:
       return fail("unknown-command");

@@ -1,7 +1,7 @@
 // Every balance number lives here so it can be tuned in one file, and the mutation tests catch any untested change.
 // `rulesVersion` goes up with every change to a rule; a run keeps the rules it started with (from 0.15.0).
 export const RULES = {
-  rulesVersion: 5,
+  rulesVersion: 6,
   board: {
     /** Hexes from the centre to the edge: radius 4 is 61 hexes. */
     radius: 4,
@@ -25,8 +25,23 @@ export const RULES = {
     /** Percent of the price paid that selling refunds (rounded down). */
     sellRefundPercent: 50,
   },
-  /** Silver per round from income structures (the effect language replaces these in 0.9.0). */
-  income: { field: 1, woodshed: 1, quarry: 2 },
+  /** Income per round at level 1; level 2 and 3 pay x2 and x3 (the effect language replaces these in 0.9.0). */
+  income: { field: 1, woodshed: 1, quarry: 2, marketSquare: 2, marketPerTrade: 1, huntingBlind: 1, huntingBlindThicket: 2, meadHallPerLevy: 1, runeStone: 1 },
+  shop: {
+    /** Offers per round. */
+    size: 4,
+    /** Silver for the 1st, 2nd, ... reroll in a round; the last price repeats. */
+    reroll: [1, 2, 4, 8, 12],
+    /** Percent chance of each rarity (common, uncommon, rare, epic, legendary) by season; seasons arrive in 0.11.0. */
+    odds: {
+      thaw: [80, 20, 0, 0, 0],
+      bloom: [50, 35, 12, 3, 0],
+      harvest: [25, 40, 25, 8, 2],
+      frostmoon: [10, 25, 30, 23, 12],
+    },
+  },
+  /** Copies that make a structure level 2 and 3. */
+  maxLevel: 3,
   battle: {
     ticksPerSecond: 20,
     /** 60 seconds. */
@@ -46,6 +61,7 @@ export const RULES = {
       shieldbearer: { hp: 90, damage: 5, armor: 6, range: 120, speed: 4, attackTicks: 24, heal: 0 },
       herbwife: { hp: 40, damage: 0, armor: 0, range: 500, speed: 4, attackTicks: 30, heal: 8 },
       hearthwarden: { hp: 150, damage: 9, armor: 3, range: 120, speed: 4, attackTicks: 20, heal: 0 },
+      boar: { hp: 70, damage: 9, armor: 1, range: 110, speed: 6, attackTicks: 18, heal: 0 },
     },
     towers: { "watch-fire": { damage: 10, range: 600, attackTicks: 40 } },
   },

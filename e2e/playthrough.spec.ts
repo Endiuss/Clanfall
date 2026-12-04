@@ -28,21 +28,29 @@ for (const seed of SEEDS) {
   });
 }
 
-// Acceptance 3 of 0.4.0: build a 6-structure settlement over three rounds with real input, then replay it in Node.
-test("settlement: six structures over three rounds, staffed camp, colonized hex, replay matches", async ({ game }, testInfo) => {
+// Acceptance 3 of 0.4.0 (0.7.0: through the shop): build over three rounds with real input, then replay it in Node.
+test("settlement: structures over three rounds from the shop, staffed camp, colonized hex, replay matches", async ({ game }, testInfo) => {
   test.setTimeout(120_000);
-  await game.open({ seed: 1234 });
+  await game.open({ seed: 1234, offering: ["spear-camp", "sling-camp", "field"] });
   const b = (await game.call("state")).board;
   const ring = b.tiles.filter((t) => t.colonized && t.id !== b.hearth).sort((x, y) => x.r - y.r || x.q - y.q).map((t) => t.id);
-  const plan = ["spear-camp", "sling-camp", "field", "quarry", "woodshed", "herb-hut"] as const;
+  const first = ["spear-camp", "sling-camp", "field"] as const;
 
-  for (const [i, kind] of plan.slice(0, 3).entries()) await game.dragCardToHex(kind, ring[i]!);
+  for (const [i, kind] of first.entries()) await game.dragCardToHex(kind, ring[i]!);
   await expect(game.testId("hud-silver")).toHaveText("1");
   await game.press("next-round");
   await expect(game.testId("hud-round")).toHaveText("2");
-  for (const [i, kind] of plan.slice(3).entries()) {
-    await game.press(`card-${kind}`);
-    await game.tapHex(ring[i + 3]!);
+  // Round 2: buy every offer we can afford, left to right: tap to merge, or tap then tap a free hex to place.
+  let free = 3;
+  for (let slot = 0; slot < 4; slot++) {
+    const st = await game.call("state");
+    const kind = st.shop.offers[slot];
+    const card = game.testId(`shop-${slot}`);
+    if (!kind || (await card.getAttribute("data-afford")) !== "1" || free >= ring.length) continue;
+    const merges = ((await card.textContent()) ?? "").includes("Merge");
+    await game.press(`shop-${slot}`);
+    if (!merges) await game.tapHex(ring[free++]!);
+    await expect(card).toHaveText("Sold");
   }
   await game.tapHex(ring[0]!);
   await game.press("action-staff");
@@ -59,12 +67,15 @@ test("settlement: six structures over three rounds, staffed camp, colonized hex,
 
   const st = await game.call("state");
   expect(st.round).toBe(3);
-  expect(st.structures.map((s) => s.kind).sort()).toEqual([...plan].sort());
-  expect(new Set(st.structures.map((s) => s.tile)).size).toBe(6);
+  const bought = (await game.call("log")).commands.filter((c) => c.type === "buy").length;
+  expect(bought).toBeGreaterThanOrEqual(4);
+  expect(st.structures.reduce((n, s) => n + s.level, 0), "every buy is a structure or a level").toBe(bought);
+  for (const kind of first) expect(st.structures.some((s) => s.kind === kind)).toBe(true);
+  expect(new Set(st.structures.map((s) => s.tile)).size).toBe(st.structures.length);
   expect(st.board.tiles.filter((t) => t.colonized)).toHaveLength(8);
   expect(st.silver).toBeGreaterThanOrEqual(0);
   const log = await game.call("log");
-  expect(log.commands.length).toBeGreaterThanOrEqual(12);
+  expect(log.commands.length).toBeGreaterThanOrEqual(10);
   expect(await game.call("hash"), "browser hash == tools/replay.ts hash").toBe(replayInNode(log, testInfo.outputPath("settlement.json")));
   await testInfo.attach("settlement.png", { body: await game.page.screenshot(), contentType: "image/png" });
 });

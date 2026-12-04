@@ -10,7 +10,7 @@ async function openBattle(game: Game, n: number): Promise<void> {
 }
 
 test("Fight opens the preview of both boards; Fight! plays; the battle ends with results and Back returns", async ({ game }) => {
-  await game.open({ seed: 1234 });
+  await game.open({ seed: 1234, offering: ["spear-camp"] });
   const st = await game.call("state");
   const ring = st.board.tiles.filter((t) => t.colonized && t.id !== st.board.hearth).sort((x, y) => x.r - y.r || x.q - y.q).map((t) => t.id);
   await game.dragCardToHex("spear-camp", ring[0]!);

@@ -2,7 +2,7 @@
 
 # Units
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 Numbers at level 1. Range in hexes, speed in hexes per second, a hit (or a mend) every so many seconds.
 
@@ -12,6 +12,7 @@ Numbers at level 1. Range in hexes, speed in hexes per second, a hit (or a mend)
 | **Slinger** | [Sling Camp](structure-sling-camp.md) | 35 | 6 | 0 | 5.0 | 0.8 | 1.2 | Throws stones from far behind the line. |
 | **Shieldbearer** | [Shieldwall Camp](structure-shieldwall-camp.md) | 90 | 5 | 6 | 1.2 | 0.8 | 1.2 | Slow, heavily armored, holds the line. |
 | **Herbwife** | [Herb Hut](structure-herb-hut.md) | 40 | heals 8 | 0 | 5.0 | 0.8 | 1.5 | Mends the most hurt ally in range; never attacks. |
+| **Boar** | [Boar Run](structure-boar-run.md) | 70 | 9 | 1 | 1.1 | 1.2 | 0.9 | Fast, tough tusker that charges the nearest enemy. |
 | **Hearthwarden** | Longhearth | 150 | 9 | 3 | 1.2 | 0.8 | 1.0 | Neutral guardian every Longhearth sends into battle until clans arrive. |
 
 ## Towers

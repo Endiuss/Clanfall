@@ -1,5 +1,5 @@
 import type { Application } from "pixi.js";
-import { battle, sideOf, type BattleSide, type Command, type CommandError, type RunState } from "@clanfall/core";
+import { battle, createRun, sideOf, type BattleSide, type Command, type CommandError, type RunState } from "@clanfall/core";
 import { hexToWorld, type BoardView } from "./board-view.ts";
 import type { CameraControl } from "./camera.ts";
 import type { ClanfallDebugApi, RunLog } from "./debug-api.ts";
@@ -40,6 +40,13 @@ export function installDebugApi(host: DebugHost): ClanfallDebugApi {
     state: () => copy(s().state),
     hash: () => sha256(s().state),
     log: () => copy(s().log),
+    seedOffering(kinds, from = 1) {
+      for (let seed = from; seed < from + 100_000; seed++) {
+        const offers: (string | null)[] = [...createRun(seed).shop.offers];
+        if (kinds.every((k) => { const i = offers.indexOf(k); if (i < 0) return false; offers[i] = null; return true; })) return seed;
+      }
+      throw new Error(`no seed offers ${kinds.join(", ")}`);
+    },
     newRun(seed) { host.setSession(new Session(seed)); },
     command: (cmd) => host.apply(cmd),
     battleView: () => host.battleMode.state(),

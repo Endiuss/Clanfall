@@ -2,8 +2,8 @@
 import { RULES } from "../rules.js";
 import type { StructureKind } from "../structures.js";
 
-export type UnitKind = "spearman" | "slinger" | "shieldbearer" | "herbwife" | "hearthwarden";
-export const UNIT_KINDS: readonly UnitKind[] = ["spearman", "slinger", "shieldbearer", "herbwife", "hearthwarden"];
+export type UnitKind = "spearman" | "slinger" | "shieldbearer" | "herbwife" | "boar" | "hearthwarden";
+export const UNIT_KINDS: readonly UnitKind[] = ["spearman", "slinger", "shieldbearer", "herbwife", "boar", "hearthwarden"];
 
 export interface UnitInfo {
   readonly kind: UnitKind;
@@ -18,6 +18,7 @@ export const UNITS: Readonly<Record<UnitKind, UnitInfo>> = {
   slinger: { kind: "slinger", name: "Slinger", from: "sling-camp", summary: "Throws stones from far behind the line." },
   shieldbearer: { kind: "shieldbearer", name: "Shieldbearer", from: "shieldwall-camp", summary: "Slow, heavily armored, holds the line." },
   herbwife: { kind: "herbwife", name: "Herbwife", from: "herb-hut", summary: "Mends the most hurt ally in range; never attacks." },
+  boar: { kind: "boar", name: "Boar", from: "boar-run", summary: "Fast, tough tusker that charges the nearest enemy." },
   hearthwarden: { kind: "hearthwarden", name: "Hearthwarden", from: null, summary: "Neutral guardian every Longhearth sends into battle until clans arrive." },
 };
 
@@ -27,6 +28,7 @@ export const CAMP_UNIT: Partial<Record<StructureKind, UnitKind>> = {
   "sling-camp": "slinger",
   "shieldwall-camp": "shieldbearer",
   "herb-hut": "herbwife",
+  "boar-run": "boar",
 };
 
 export type UnitStats = (typeof RULES.battle.units)[UnitKind];

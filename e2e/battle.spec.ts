@@ -26,7 +26,7 @@ test("golden battles: browser, Node CLI and the committed table agree", async ({
 });
 
 test("a settlement built with real input fights the same battle in the browser and in Node", async ({ game }) => {
-  await game.open({ seed: 4321 });
+  await game.open({ seed: 4321, offering: ["spear-camp"] });
   const b = (await game.call("state")).board;
   const ring = b.tiles.filter((t) => t.colonized && t.id !== b.hearth).sort((x, y) => x.r - y.r || x.q - y.q).map((t) => t.id);
   await game.dragCardToHex("spear-camp", ring[0]!);

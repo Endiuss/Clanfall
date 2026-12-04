@@ -2,8 +2,14 @@
  "seed": 103,
  "commands": [
   {
+   "type": "reroll"
+  },
+  {
+   "type": "reroll"
+  },
+  {
    "type": "buy",
-   "kind": "shieldwall-camp",
+   "slot": 3,
    "tile": 21
   },
   {
@@ -16,8 +22,11 @@
   },
   {
    "type": "buy",
-   "kind": "spear-camp",
+   "slot": 0,
    "tile": 22
+  },
+  {
+   "type": "nextRound"
   },
   {
    "type": "buyKin"

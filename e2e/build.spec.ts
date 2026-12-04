@@ -1,4 +1,4 @@
-// 0.4.0 build loop through real input: cards dragged or tapped onto hexes, structures dragged to move or sell,
+// 0.4.0 build loop through real input (0.7.0: cards come from the shop): cards dragged or tapped onto hexes, structures dragged to move or sell,
 // Kin bought, hexes colonized, camps staffed, rounds advanced. Mouse on desktop, touch on mobile.
 import { expect, test, type Game } from "./support/fixtures.ts";
 
@@ -8,17 +8,21 @@ async function ring(game: Game): Promise<number[]> {
   return b.tiles.filter((t) => t.colonized && t.id !== b.hearth).sort((a, c) => a.r - c.r || a.q - c.q).map((t) => t.id);
 }
 
-test("run start: HUD shows round 1, 10 Silver, 4 Insight, 2 Kin, and 8 cards", async ({ game }) => {
-  await game.open({ seed: 1234 });
+test("run start: HUD shows round 1, 10 Silver, 4 Insight, 2 Kin, and a shop of 4 cards", async ({ game }) => {
+  await game.open({ seed: 1234, offering: ["spear-camp"] });
   await expect.poll(() => game.hud()).toEqual({ round: 1, silver: 10, insight: 4, kin: 2 });
   await expect(game.testId("kin-price")).toHaveText("3");
-  await expect(game.page.locator("[data-testid^=card-]")).toHaveCount(8);
-  await expect(game.testId("card-spear-camp")).toContainText("Spear Camp");
-  await expect(game.testId("card-spear-camp")).toContainText("3 Silver");
+  await expect(game.page.locator("[data-testid^=shop-]")).toHaveCount(4);
+  const card = game.testId(await game.card("spear-camp"));
+  await expect(card).toContainText("Spear Camp");
+  await expect(card).toContainText("3 Silver");
+  await expect(card).toHaveAttribute("data-rarity", "common");
+  await expect(game.testId("reroll-price")).toHaveText("1");
+  await expect(game.testId("lock")).toHaveAttribute("aria-pressed", "false");
 });
 
 test("drag a card onto a colonized hex builds it; tap-to-place builds too", async ({ game }) => {
-  await game.open({ seed: 1234 });
+  await game.open({ seed: 1234, offering: ["spear-camp", "field"] });
   const [a, b] = await ring(game);
   await game.dragCardToHex("spear-camp", a!);
   await expect.poll(async () => (await game.call("state")).structures).toHaveLength(1);
@@ -27,17 +31,19 @@ test("drag a card onto a colonized hex builds it; tap-to-place builds too", asyn
   await expect(game.testId("inspect-title")).toHaveText("Spear Camp");
   await game.expectInspectMatches(a!);
 
-  await game.press("card-field");
-  await expect(game.testId("card-field")).toHaveAttribute("aria-pressed", "true");
+  const field = await game.card("field");
+  await game.press(field);
+  await expect(game.testId(field)).toHaveAttribute("aria-pressed", "true");
   await game.tapHex(b!);
   await expect(game.testId("hud-silver")).toHaveText("4");
   expect((await game.call("state")).structures.map((s) => s.kind)).toEqual(["spear-camp", "field"]);
   expect((await game.call("stats")).structureTokens).toBe(2);
   await expect(game.testId("hud-message")).toHaveText("");
+  await expect(game.testId(field)).toHaveText("Sold");
 });
 
 test("refusals show their reason and change nothing", async ({ game }) => {
-  await game.open({ seed: 1234 });
+  await game.open({ seed: 1234, offering: ["field"] });
   const st = await game.call("state");
   const outside = st.board.tiles.find((t) => !t.colonized && !t.feature && Math.abs(t.q) + Math.abs(t.r) === 2)!;
   await game.dragCardToHex("field", outside.id);
@@ -51,7 +57,7 @@ test("refusals show their reason and change nothing", async ({ game }) => {
 });
 
 test("drag a structure to move it, then onto the sell zone to sell it", async ({ game }) => {
-  await game.open({ seed: 1234 });
+  await game.open({ seed: 1234, offering: ["quarry"] });
   const [a, b] = await ring(game);
   await game.dragCardToHex("quarry", a!);
   await expect(game.testId("hud-silver")).toHaveText("7");
@@ -65,7 +71,7 @@ test("drag a structure to move it, then onto the sell zone to sell it", async ({
 });
 
 test("buy Kin, colonize a hex, staff and unstaff a camp, sell it with its Kin", async ({ game }) => {
-  await game.open({ seed: 1234 });
+  await game.open({ seed: 1234, offering: ["sling-camp"] });
   const st = await game.call("state");
   const [a] = await ring(game);
   await game.press("buy-kin");
@@ -97,12 +103,14 @@ test("buy Kin, colonize a hex, staff and unstaff a camp, sell it with its Kin", 
   await expect(game.testId("inspect-structure")).toHaveText("nothing");
 });
 
-test("next round pays the Longhearth and every Field", async ({ game }) => {
-  await game.open({ seed: 1234 });
+test("next round pays the Longhearth and every Field level: a second Field merges into the first and pays double", async ({ game }) => {
+  await game.open({ seed: 1234, offering: ["field", "field"] });
   const [a, b] = await ring(game);
   await game.dragCardToHex("field", a!);
+  await expect(game.testId(await game.card("field"))).toContainText("Merge → Lv 2");
   await game.dragCardToHex("field", b!);
   await expect(game.testId("hud-silver")).toHaveText("4");
+  expect((await game.call("state")).structures).toMatchObject([{ kind: "field", tile: a, level: 2 }]);
   await game.press("next-round");
   await expect.poll(() => game.hud()).toEqual({ round: 2, silver: 16, insight: 8, kin: 2 });
 });

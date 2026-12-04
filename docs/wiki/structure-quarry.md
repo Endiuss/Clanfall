@@ -2,7 +2,7 @@
 
 # Quarry
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
 On Scree: pays 2 Silver each round, plus 1 for each Kin working it (at most 2).
 
@@ -15,5 +15,15 @@ On Scree: pays 2 Silver each round, plus 1 for each Kin working it (at most 2).
 | Kin it holds | 2 |
 | Sells for | 1 Silver at level 1 |
 | Icon key | `structure.quarry` |
+
+## Levels
+
+Buy another copy from the [shop](shop.md) to merge it into this one.
+
+| Level | Copies bought | Income and unit strength |
+| --- | --- | --- |
+| 1 | 1 | x1 |
+| 2 | 2 | x2 |
+| 3 | 3 | x3 |
 
 Back to [all structures](structures.md).

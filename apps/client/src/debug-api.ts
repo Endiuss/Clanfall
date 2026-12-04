@@ -1,6 +1,6 @@
 // Contract of `window.__game`, the debug API that e2e tests and agents use to drive and inspect the game.
 // Types only: the e2e project imports this file, so it must not pull in Pixi or the DOM.
-import type { BattleSide, Command, CommandError, RunState } from "@clanfall/core";
+import type { BattleSide, Command, CommandError, RunState, StructureKind } from "@clanfall/core";
 import type { RunLog } from "./session.ts";
 
 export type { RunLog };
@@ -76,6 +76,8 @@ export interface ClanfallDebugApi {
   battleView(): BattleModeState;
   /** Open the battle screen (preview) for any two sides, e.g. a big army for perf tests. */
   previewBattle(seed: number, a: BattleSide | RunLog, b: BattleSide | RunLog): void;
+  /** The first run seed at or after `from` whose opening shop offers every kind listed (repeats count). Tests use it to pick a fair seed instead of rigging the shop. */
+  seedOffering(kinds: StructureKind[], from?: number): number;
   /** Start a fresh run from a seed. */
   newRun(seed: number): void;
   /** Start a new run from `log.seed` and apply every command in it. Returns the final state hash. */

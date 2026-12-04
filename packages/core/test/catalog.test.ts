@@ -28,9 +28,11 @@ describe("catalog", () => {
 });
 
 describe("structure catalog", () => {
-  it("has 8 Commons, each keyed by its kind, with known tags, a role and a price from RULES", async () => {
+  it("has 8 Commons and 6 Uncommons, each keyed by its kind, with known tags, a role and a price from RULES", async () => {
     const { STRUCTURES, STRUCTURE_KINDS, TAGS, RARITIES, priceOf } = await import("../src/index.js");
-    expect(STRUCTURE_KINDS).toHaveLength(8);
+    expect(STRUCTURE_KINDS).toHaveLength(14);
+    expect(STRUCTURE_KINDS.filter((k) => STRUCTURES[k].rarity === "common")).toHaveLength(8);
+    expect(STRUCTURE_KINDS.filter((k) => STRUCTURES[k].rarity === "uncommon")).toHaveLength(6);
     for (const k of STRUCTURE_KINDS) {
       const s = STRUCTURES[k];
       expect(s.kind).toBe(k);
@@ -40,9 +42,11 @@ describe("structure catalog", () => {
       expect(priceOf(k)).toBe(RULES.economy.price[s.rarity]);
       expect(s.icon).toBe(`structure.${k}`);
       expect(s.text.length).toBeGreaterThan(20);
-      if (s.role === "camp") expect([s.kinCap, s.tags.includes("unit")]).toEqual([3, true]);
+      if (s.role === "camp") expect([s.fixedUnits ? 0 : s.kinCap, s.tags.includes("unit")]).toEqual([s.fixedUnits ? 0 : 3, true]);
     }
-    expect(new Set(STRUCTURE_KINDS.map((k) => STRUCTURES[k].name)).size).toBe(8);
+    expect(new Set(STRUCTURE_KINDS.map((k) => STRUCTURES[k].name)).size).toBe(14);
+    expect(STRUCTURES["boar-run"].fixedUnits).toBe(2);
+    expect(priceOf("smithy")).toBe(6);
     expect(priceOf("field")).toBe(3);
     expect(STRUCTURES.quarry.kinCap).toBe(2);
     expect(STRUCTURES.field.kinCap).toBe(0);

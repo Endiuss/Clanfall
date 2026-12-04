@@ -26,7 +26,18 @@
       #inspect-close { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; padding: 0; font-size: 16px; }
       #tray { position: fixed; left: 0; right: 0; bottom: 0; height: 104px; display: flex; gap: 6px; padding: 6px 8px; box-sizing: border-box; overflow-x: auto; background: #161c24f2; border-top: 1px solid #2c3642; touch-action: pan-x; }
       .card { flex: 0 0 112px; padding: 6px 7px; box-sizing: border-box; border-radius: 8px; background: #26303c; color: #e8dcc0; font: 12px system-ui, sans-serif; user-select: none; touch-action: pan-x; cursor: grab; border: 2px solid transparent; }
+      .card[data-rarity="uncommon"] { border-color: #4fb06a; }
+      .card[data-rarity="rare"] { border-color: #4f8fd8; }
+      .card[data-rarity="epic"] { border-color: #a66be0; }
+      .card[data-rarity="legendary"] { border-color: #f2a33a; }
       .card[aria-pressed="true"] { border-color: #f2c14e; }
+      .card[data-sold="1"] { opacity: 0.35; cursor: default; display: flex; align-items: center; justify-content: center; }
+      .card .badge { display: inline-block; margin-top: 2px; padding: 0 5px; border-radius: 6px; background: #f2c14e; color: #10141a; font: 600 11px system-ui; }
+      .card .badge:empty { display: none; }
+      .shop-controls { flex: 0 0 76px; display: flex; flex-direction: column; gap: 6px; }
+      .shop-controls button { flex: 1; border-radius: 8px; border: 1px solid #3a4654; background: #26303c; color: #e8dcc0; font: 600 12px system-ui; touch-action: manipulation; }
+      .shop-controls button[aria-pressed="true"] { background: #f2c14e; color: #10141a; }
+      .shop-controls button[data-afford="0"] { opacity: 0.55; }
       .card[data-afford="0"] { opacity: 0.55; }
       .card .name { font: 600 13px system-ui; }
       .card .meta { opacity: 0.75; }
@@ -83,7 +94,7 @@
       </div>
     </section>
     <div id="sell-zone" data-testid="sell-zone">Sell: drop here</div>
-    <nav id="tray" data-testid="tray" aria-label="Build list"></nav>
+    <nav id="tray" data-testid="tray" aria-label="Shop"></nav>
     <div id="battle-bar" data-testid="battle-bar" hidden>
       <span class="clock" data-testid="battle-clock">0.0 s</span>
       <button data-testid="battle-start" class="fight">Fight!</button>

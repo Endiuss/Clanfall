@@ -10,11 +10,14 @@ export const ZOOM_MAX = 3;
 export const TILE_COLOR: Record<TileType, number> = { meadow: 0x8fae5b, loam: 0x6b4f3a, scree: 0x8f8c84, thicket: 0x3c6b3a };
 const FEATURE_COLOR: Record<Feature, number> = { grove: 0x1f4a2a, crag: 0x5d5a55 };
 const ROLE_COLOR = { camp: 0xe07b39, tower: 0xb5483b, support: 0x4f7aa8 } as const;
+/** Token rim by rarity, matching the shop card frames. */
+export const RARITY_COLOR = { common: 0x10141a, uncommon: 0x4fb06a, rare: 0x4f8fd8, epic: 0xa66be0, legendary: 0xf2a33a } as const;
 
 /** Two-letter marks on structure tokens until painted art exists (0.24.0). */
 export const STRUCTURE_MARK: Record<StructureKind, string> = {
   "spear-camp": "SP", "sling-camp": "SL", "shieldwall-camp": "SW", "herb-hut": "HH",
   field: "FI", woodshed: "WS", quarry: "QU", "watch-fire": "WF",
+  "mead-hall": "MH", smithy: "SM", "market-square": "MS", "hunting-blind": "HB", "boar-run": "BR", "rune-stone": "RS",
 };
 
 export function hexToWorld(q: number, r: number): { x: number; y: number } {
@@ -66,7 +69,7 @@ export class Token extends Container {
 
   draw(s: Pick<Structure, "kind" | "kin" | "level">, ghost = false): void {
     const info = STRUCTURES[s.kind];
-    this.disc.clear().circle(0, 0, 22).fill({ color: ROLE_COLOR[info.role], alpha: ghost ? 0.6 : 1 }).stroke({ width: 2, color: 0x10141a });
+    this.disc.clear().circle(0, 0, 22).fill({ color: ROLE_COLOR[info.role], alpha: ghost ? 0.6 : 1 }).stroke({ width: info.rarity === "common" ? 2 : 3, color: RARITY_COLOR[info.rarity] });
     for (let i = 0; i < info.kinCap; i++) {
       const x = (i - (info.kinCap - 1) / 2) * 9;
       this.disc.circle(x, 14, 3.2).fill(i < s.kin ? 0xf2e6c8 : 0x2b2f36);
@@ -135,6 +138,23 @@ export class BoardView {
       tok.position.set(p.x, p.y);
       tok.alpha = this.dragging === s.uid ? 0.35 : 1;
     }
+  }
+
+  /** A short grow-and-settle on a structure's token, for a merge. Returns false if the token is gone. */
+  pulse(uid: number, ticker: { add(fn: () => void): unknown; remove(fn: () => void): unknown }): boolean {
+    const tok = this.tokens.get(uid);
+    if (!tok) return false;
+    let f = 0;
+    const step = (): void => {
+      f++;
+      tok.scale.set(1 + 0.35 * Math.sin((Math.PI * Math.min(f, 18)) / 18));
+      if (f >= 18 || tok.destroyed) {
+        if (!tok.destroyed) tok.scale.set(1);
+        ticker.remove(step);
+      }
+    };
+    ticker.add(step);
+    return true;
   }
 
   /** Show a structure following the pointer (world units), or hide it with null. */

@@ -2,13 +2,15 @@
 
 # Structures
 
-[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
+[Home](index.md) · [Board](board.md) · [Tiles](tiles.md) · [Shop](shop.md) · [Structures](structures.md) · [Kin](kin.md) · [Rounds](round.md) · [Battle](battle.md) · [Units](units.md) · [Rules](rules.md)
 
-Structures stand on colonized hexes, one per hex. Buy them with Silver, move them freely between battles, and sell them for 50% of what you paid (rounded down) plus every Kin inside.
+Structures stand on colonized hexes, one per hex. Buy them from the [shop](shop.md) with Silver, move them freely between battles, and sell them for 50% of what you paid (rounded down) plus every Kin inside.
 
 - **Camps** send one unit into battle for each Kin staffing them (at most 3).
 - **Towers** fight from their hex.
 - **Support** structures pay income or strengthen their neighbours.
+
+Buying a copy of a structure you own **merges** it: the copy levels up the one on the board, up to level 3. Each level multiplies its income and the Health and Damage of the units or tower it fields (x2 at level 2, x3 at level 3).
 
 Effects other than income become active with adjacency effects (0.9.0).
 
@@ -22,3 +24,9 @@ Effects other than income become active with adjacency effects (0.9.0).
 | [Woodshed](structure-woodshed.md) | Common | 3 | Folk, Trade, Support | Next to a Grove: pays 1 Silver each round. Neighbouring Ranged units get +3 Damage. |
 | [Quarry](structure-quarry.md) | Common | 3 | Folk, Trade | On Scree: pays 2 Silver each round, plus 1 for each Kin working it (at most 2). |
 | [Watch Fire](structure-watch-fire.md) | Common | 3 | Tower, Ranged | Shoots a burning bolt every 2 seconds. +2 Damage per neighbouring Folk structure. |
+| [Mead Hall](structure-mead-hall.md) | Uncommon | 6 | Folk, Scholar, Support | Pays 1 Insight each round per neighbouring Levy structure. Neighbouring units get +1 Regen. |
+| [Smithy](structure-smithy.md) | Uncommon | 6 | Folk, Support | Neighbouring units get +10 Armor per Melee structure you own; on Scree, 8 more. |
+| [Market Square](structure-market-square.md) | Uncommon | 6 | Trade, Folk | Pays 2 Silver each round, plus 1 per neighbouring Trade structure. |
+| [Hunting Blind](structure-hunting-blind.md) | Uncommon | 6 | Folk, Trade, Support | Pays 1 Silver each round, 2 on Thicket. Neighbouring units get +5 Damage. |
+| [Boar Run](structure-boar-run.md) | Uncommon | 6 | Beast, Melee, Unit | Sends 2 Boars, no Kin needed. Boars get +4 Damage per neighbouring Beast structure. |
+| [Rune Stone](structure-rune-stone.md) | Uncommon | 6 | Sacred, Scholar | Next to a Crag: pays 1 Insight each round. Neighbouring Healers get +4 Mending. |
