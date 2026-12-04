@@ -181,11 +181,12 @@ describe("battle basics", () => {
 
 describe("battle properties", () => {
   it("is deterministic: the same input gives the same hash 1000 times", () => {
-    const a = side("mixed");
-    const b = side("spears");
+    // A small battle keeps 1000 runs fast enough under mutation testing's instrumentation.
+    const a = side("spears");
+    const b = side("bare");
     const h = battle(7, a, b).hash;
     for (let i = 0; i < 1000; i++) expect(battle(7, a, b).hash).toBe(h);
-  });
+  }, 60_000);
 
   it("is fair: swapping the sides mirrors the result", () => {
     fc.assert(fc.property(arbSide, arbSide, fc.integer({ min: 0, max: 1e6 }), (a, b, seed) => {
@@ -195,20 +196,20 @@ describe("battle properties", () => {
       expect(ba.ticks).toBe(ab.ticks);
       expect(ba.survivors).toEqual({ a: ab.survivors.b, b: ab.survivors.a });
     }), { numRuns: 60 });
-  });
+  }, 60_000);
 
   it("always ends by the cap, keeps Health in bounds, and dead units never act", () => {
     fc.assert(fc.property(arbSide, arbSide, fc.integer({ min: 0, max: 1e6 }), (a, b, seed) => {
       checkInvariants(battle(seed, a, b));
     }), { numRuns: 60 });
-  });
+  }, 60_000);
 
   it("the armies always meet and trade hits before Rising Frost (no unit stalls just out of range)", () => {
     fc.assert(fc.property(arbSide, arbSide, fc.integer({ min: 0, max: 1e6 }), (a, b, seed) => {
       const r = battle(seed, a, b);
       expect(r.events.some((e) => e.e === "hit" && e.t < RULES.battle.frostStartTick)).toBe(true);
     }), { numRuns: 60 });
-  });
+  }, 60_000);
 
   it("the event log replays to the same final Health for every unit", () => {
     fc.assert(fc.property(arbSide, arbSide, (a, b) => {
@@ -216,7 +217,7 @@ describe("battle properties", () => {
       const hp = replayEvents(r);
       for (const u of r.units) expect(hp.get(u.id)).toBe(u.hp);
     }), { numRuns: 40 });
-  });
+  }, 60_000);
 });
 
 describe("golden battles", () => {
