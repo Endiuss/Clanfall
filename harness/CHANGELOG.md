@@ -5,6 +5,20 @@ semver, tags `harness-vX.Y.Z`. Game changes are in the root `CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-04
+- The whole Claude Code setup lives in the repo, and the working directory is `D:\Clanfall` for every session and subagent.
+- `.claude/settings.json` (project scope): permissions for routine CI commands, the `chrome-devtools` MCP server enabled, and two hooks.
+  SessionStart (`.claude/hooks/session-start.mjs`) states the working directory, branch and versions, says STOP when a session runs outside `D:\Clanfall` (or a lane inside it), and installs `.githooks`.
+  PreToolUse (`.claude/hooks/guard.mjs`, rules in `rules.mjs`) refuses paths in `D:\Any-Project-Pipeline` or `D:\Clanfall-lanes`, pushes to `main`, PR merges and raw `git worktree remove`.
+- `.claude/agents/`: one subagent per role (core-sim, economy-design, client-rendering, asset-pipeline, pvp-backend, qa-mutation, release-devops, review-liaison), each preloading its skill and stating the working directory.
+- Lanes move inside the repo folder: `tools/lane.sh` creates them in `.claude/worktrees/` (git-ignored by `.claude/.gitignore`, skipped by Stryker), never in `../Clanfall-lanes`.
+- Lane `node_modules` (`scripts/lane-modules.mjs`): installed packages link to the main checkout, but `@clanfall/*` link to the lane's own workspaces. A single junction to the main `node_modules` made lanes test the main checkout's `@clanfall/core` (another branch's code). `tools/lane.sh rm` removes only the links.
+- `scripts/check-harness.mjs` and `scripts/test/hooks.test.mjs` (node --test) run in `scripts/local-ci.sh`: the setup is complete and points nowhere outside the repo.
+- `scripts/verify-fresh-clone.sh [--claude]`: clones a branch into an empty folder and runs `npm ci`, the self-check, the hooks and local CI there; `--claude` adds a headless Claude Code run that must load every agent and skill, run SessionStart and be refused by the guard.
+- `scripts/check-version.mjs` takes as base `main` or the `release/*` branch the work stacks on (whichever shares more history, local or any remote), so it works in a fresh GitHub clone while a release PR is open.
+- `scripts/github-pr.mjs` (create, ready, view; no merge) for PRs without the `gh` CLI; `tools/pr-draft.sh` (`PR_BASE`, `PR_ASSIGNEE`), `pr-ready.sh` and `release.sh` use it and push to the `github` remote when there is one.
+- `CLAUDE.md`, `AGENTS.md`, `harness/README.md` (new section 3), `harness/TOOLS.md` (what stays outside the repo) and `ship-feature` updated.
+
 ## [1.6.0] - 2026-12-03
 - Intent + specs -> plan -> code: every game version has `intent.md`, `specs.md` and `plan.md` in `docs/versions/<version>/`. New templates `harness/templates/specs.md` and `plan.md`; `scripts/new-version-docs.mjs` (was `new-intent.mjs`) creates all three from `tools/new-feature.sh` and `tools/new-fix.sh`.
 - Intent questions move to a **Questions** section: asked to the producer in chat, answers recorded in the intent with their date.

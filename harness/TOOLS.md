@@ -20,12 +20,28 @@ a decision. Keys go in `.env.local` (git-ignored) or the OS credential store, ne
 | Web search (agent side) | available | design research |
 | pstack skills, CodeRabbit plugin skills | installed in Claude Code | testing and review workflow |
 
+## Outside the repo on purpose (per machine or per account)
+
+The Claude Code setup itself is in the repo (`CLAUDE.md`, `harness/README.md` section 3) and
+`scripts/verify-fresh-clone.sh --claude` proves a fresh clone needs nothing else. These stay outside:
+
+| What | Where | Without it |
+| --- | --- | --- |
+| Node 24, Git for Windows (bash), Claude Code CLI | installed on the PC | nothing runs |
+| `node_modules` | `npm ci` in `D:\Clanfall` | nothing builds |
+| Playwright Chromium 1243 | `%LOCALAPPDATA%\ms-playwright` (`npx playwright install chromium`) | no e2e, no test link |
+| GitHub credential | git credential manager (or `gh auth login`) | no push, no PR |
+| pstack and CodeRabbit skills | Andrei's Claude account plugins (`/plugin`), CodeRabbit connector via `/mcp` | `/tdd`, `/blast-radius`, `/interrogate`, `coderabbit:*` unavailable; role skills still work |
+| Claude project memory | `~/.claude/projects/<folder>/memory` | lessons are re-learned; anything durable belongs in this repo instead |
+| `.claude/settings.local.json`, `.env.local` | the checkout, git-ignored | personal overrides and keys only |
+| Remote names | `D:\Clanfall` has `github` (GitHub) and `origin` (old bundle); a fresh clone has only `origin` (GitHub) | scripts pick `github` first, else `origin` |
+
 ## Needed from Andrei
 
 | # | What | Why | Needed by | Cost |
 | --- | --- | --- | --- | --- |
-| 1 | **GitHub repository owner/name** (e.g. `endiuss/clanfall`) and push permission for the agents | Draft PRs, CodeRabbit, tags. Today `origin` is a local bundle file. | next PR (0.2.0) | free |
-| 2 | **GitHub CLI** (`winget install GitHub.cli`, then `gh auth login`) | `tools/pr-draft.sh`, `pr-ready.sh` | 0.2.0 PR | free |
+| 1 | ~~GitHub repository~~ done 2026-12-04: https://github.com/Endiuss/Clanfall (remote `github` in `D:\Clanfall`; `origin` there is still the local bundle, so scripts prefer `github`) | Draft PRs, CodeRabbit, tags | done | free |
+| 2 | **GitHub CLI** (`winget install GitHub.cli`, then `gh auth login`), optional since harness 1.7.0 | `tools/pr-draft.sh`, `pr-ready.sh` use it when present, else `scripts/github-pr.mjs` with git's stored credential | optional | free |
 | 3 | **CodeRabbit**: install the GitHub app on the repo, and sign in to the CodeRabbit connector in Claude Code (`/mcp`) | Reviews on ready PRs, local `coderabbit:code-review` | 0.2.0 PR | free tier for public repos, paid for private |
 | 4 | **nektos/act** (`winget install nektos.act`) | Debug the Actions workflow locally | optional | free |
 | 5 | **Hosting**: Cloudflare Pages or Netlify (client previews) and Fly.io or Render (server + Postgres) accounts, linked to the repo | PR previews, staging | 0.14.0 | free tiers to start |

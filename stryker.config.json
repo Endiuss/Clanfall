@@ -5,6 +5,7 @@
   "plugins": ["@stryker-mutator/vitest-runner"],
   "vitest": { "configFile": "vitest.config.ts" },
   "mutate": ["packages/core/src/**/*.ts", "apps/server/src/matches.ts", "!**/index.ts"],
+  "ignorePatterns": [".claude/worktrees"],
   "coverageAnalysis": "perTest",
   "incremental": true,
   "incrementalFile": "reports/stryker-incremental.json",
