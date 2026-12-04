@@ -8,5 +8,5 @@ export * from "./catalog.js";
 export * from "./structures.js";
 export { applyCommand, applyAll, incomeOf, kinPrice, sellValue, structureAt, type Command, type CommandError } from "./commands.js";
 export * from "./battle/units.js";
-export { battle, hexToField, isqrt, sideOf, type BattleSide, type BattleResult, type BattleEvent, type Side, type Source, type SourceStats } from "./battle/battle.js";
+export { battle, createBattle, hexToField, isqrt, mostHurt, nearest, sideOf, stepToward, type BattleSim, type Unit, type Tower, type BattleSide, type BattleResult, type BattleEvent, type Side, type Source, type SourceStats } from "./battle/battle.js";
 export { hashString } from "./battle/hash.js";

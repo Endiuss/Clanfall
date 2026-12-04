@@ -35,6 +35,8 @@ All five intent questions are answered (proposals accepted, 2026-12-04). Every n
   with pct = 2 + 2 x seconds since 40; ignores Armor; nobody is credited.
 - Kills go to the last non-frost hit in decision order (units by id, then towers).
 - End: when a side has no living unit or at tick 1200. Winner the side with units; both or neither: draw (Q3).
+- `createBattle(seed, a, b)` returns a stepper (`units`, `towers`, `tick`, `done`, `step()`, `result()`); `battle` runs it
+  to the end. The result lists every unit's final Health and position, so the hash covers movement too.
 - Hash: 64-bit FNV-1a (two lanes) of the JSON result body, synchronous and identical in Node and the browser.
 
 ## 3. Client
@@ -64,7 +66,8 @@ None.
   Health bounds, dead units never act; the event log replays to every unit's final Health.
 - Golden: five fixtures with winner, ticks and hash.
 - e2e: the browser's `battle` hash equals `tools/battle.ts` for every golden fixture.
-- Mutation: the battle module is in the Stryker scope; target 90 (intent), global break threshold stays 80.
+- Mutation: the battle module is in the Stryker scope; target 90 (intent), reached 97.7 (2026-12-04); global break
+  threshold stays 80.
 
 ## 8. Files touched, by lane
 

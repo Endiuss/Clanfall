@@ -5,7 +5,7 @@
   "b": "spears",
   "winner": "a",
   "ticks": 290,
-  "hash": "1963a97577beaa0d"
+  "hash": "831888181da210e3"
  },
  {
   "seed": 8,
@@ -13,7 +13,7 @@
   "b": "spears",
   "winner": "a",
   "ticks": 597,
-  "hash": "5dcf470d74969d6e"
+  "hash": "291c806d45f96f52"
  },
  {
   "seed": 9,
@@ -21,7 +21,7 @@
   "b": "towers",
   "winner": "a",
   "ticks": 476,
-  "hash": "9a4f15f8ed94b9ed"
+  "hash": "ff104ddb05ea6000"
  },
  {
   "seed": 10,
@@ -29,7 +29,7 @@
   "b": "mixed",
   "winner": "draw",
   "ticks": 980,
-  "hash": "fe0dc32459d764b3"
+  "hash": "46718b337a5d886d"
  },
  {
   "seed": 11,
@@ -37,6 +37,6 @@
   "b": "bare",
   "winner": "a",
   "ticks": 257,
-  "hash": "70a7391b467d61b5"
+  "hash": "f1969db6934f686f"
  }
 ]

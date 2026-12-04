@@ -72,7 +72,8 @@ export interface BattleResult {
   readonly ticks: number;
   /** Units alive at the end, per side. */
   readonly survivors: { a: number; b: number };
-  readonly units: readonly { id: number; side: Side; kind: UnitKind; source: Source; maxHp: number; hp: number }[];
+  /** Every unit at the end, with its final position. */
+  readonly units: readonly { id: number; side: Side; kind: UnitKind; source: Source; maxHp: number; hp: number; x: number; y: number }[];
   readonly stats: readonly SourceStats[];
   readonly events: readonly BattleEvent[];
   readonly hash: string;
@@ -80,13 +81,12 @@ export interface BattleResult {
 
 const B = RULES.battle;
 
-/** Integer square root (floor), exact for every safe integer the battlefield produces. */
+/**
+ * Integer square root (floor) of a non-negative integer. Math.sqrt is correctly rounded, so flooring it is exact
+ * for every n below 2^52; battlefield squared distances stay far below that (under 2^26).
+ */
 export function isqrt(n: number): number {
-  if (n <= 0) return 0;
-  let x = Math.floor(Math.sqrt(n));
-  while (x * x > n) x--;
-  while ((x + 1) * (x + 1) <= n) x++;
-  return x;
+  return Math.floor(Math.sqrt(n));
 }
 
 /** Battlefield position of a hex. Side a sits below the centre line with its front up; side b is a's point mirror. */
@@ -132,20 +132,20 @@ function deploy(side: Side, s: BattleSide, firstId: number): { units: Unit[]; to
   return { units, towers };
 }
 
-/** Nearest living unit of `side` to point p; ties go to the lower local index. */
-function nearest(units: readonly Unit[], side: Side, p: { x: number; y: number }): Unit | undefined {
+/** Nearest living unit of `side` to point p. Units are scanned in local order, so ties go to the lower local index. */
+export function nearest(units: readonly Unit[], side: Side, p: { x: number; y: number }): Unit | undefined {
   let best: Unit | undefined;
   let bd = Infinity;
   for (const u of units) {
     if (u.side !== side || u.hp <= 0) continue;
     const d = dist2(u, p);
-    if (d < bd || (d === bd && best && u.local < best.local)) { best = u; bd = d; }
+    if (d < bd) { best = u; bd = d; }
   }
   return best;
 }
 
-/** Most hurt living ally (largest missing Health), ties to the nearer one, then the lower local index. */
-function mostHurt(units: readonly Unit[], healer: Unit, withinRange: number | null): Unit | undefined {
+/** Most hurt living ally (largest missing Health), ties to the nearer one, then (scan order) the lower local index. */
+export function mostHurt(units: readonly Unit[], healer: Unit, withinRange: number | null): Unit | undefined {
   let best: Unit | undefined;
   let bm = 0;
   let bd = Infinity;
@@ -154,7 +154,7 @@ function mostHurt(units: readonly Unit[], healer: Unit, withinRange: number | nu
     const d = dist2(u, healer);
     if (withinRange !== null && d > withinRange * withinRange) continue;
     const m = u.maxHp - u.hp;
-    if (m > bm || (m === bm && (d < bd || (d === bd && best && u.local < best.local)))) { best = u; bm = m; bd = d; }
+    if (m > bm || (m === bm && d < bd)) { best = u; bm = m; bd = d; }
   }
   return best;
 }
@@ -164,7 +164,7 @@ function mostHurt(units: readonly Unit[], healer: Unit, withinRange: number | nu
  * `dist2 <= range^2`, so the step aims one unit past the floor distance: a unit can never stall just outside range.
  * Truncation toward zero keeps the step mirror-exact for side b.
  */
-function stepToward(u: Unit, p: { x: number; y: number }, speed: number, range: number): { x: number; y: number } {
+export function stepToward(u: Unit, p: { x: number; y: number }, speed: number, range: number): { x: number; y: number } {
   const dx = p.x - u.x;
   const dy = p.y - u.y;
   const d2 = dx * dx + dy * dy;
@@ -176,8 +176,27 @@ function stepToward(u: Unit, p: { x: number; y: number }, speed: number, range: 
 
 const other = (s: Side): Side => (s === "a" ? "b" : "a");
 
-/** Simulate a battle. Pure: the same seed and sides always give the same result, in Node and in the browser. */
+/** A battle in progress: step it tick by tick (the viewer) or run it to the end (`battle`). */
+export interface BattleSim {
+  readonly units: readonly Readonly<Unit>[];
+  readonly towers: readonly Readonly<Tower>[];
+  /** Ticks simulated so far. */
+  readonly tick: number;
+  readonly done: boolean;
+  /** Simulate one tick and return its events; nothing once done. */
+  step(): BattleEvent[];
+  /** The result; complete once `done`. */
+  result(): BattleResult;
+}
+
+/** Simulate a battle to the end. Pure: the same seed and sides always give the same result, in Node and the browser. */
 export function battle(seed: number, a: BattleSide, b: BattleSide): BattleResult {
+  const sim = createBattle(seed, a, b);
+  while (!sim.done) sim.step();
+  return sim.result();
+}
+
+export function createBattle(seed: number, a: BattleSide, b: BattleSide): BattleSim {
   const da = deploy("a", a, 0);
   const db = deploy("b", b, da.units.length);
   const units = [...da.units, ...db.units];
@@ -195,7 +214,10 @@ export function battle(seed: number, a: BattleSide, b: BattleSide): BattleResult
 
   const alive = (side: Side) => units.some((u) => u.side === side && u.hp > 0);
   let tick = 0;
-  while (tick < B.maxTicks && alive("a") && alive("b")) {
+  const done = () => tick >= B.maxTicks || !alive("a") || !alive("b");
+  function step(): BattleEvent[] {
+    if (done()) return [];
+    const from = events.length;
     tick++;
     // 1. Decide every action from the state at the start of the tick.
     // `from` is null for Rising Frost, which nobody gets credit for.
@@ -261,7 +283,6 @@ export function battle(seed: number, a: BattleSide, b: BattleSide): BattleResult
     // 2. Apply everything at once.
     for (const m of moves) { m.u.x = m.x; m.u.y = m.y; }
     for (const u of units) {
-      if (u.hp <= 0) continue;
       const hits = damage.get(u.id) ?? [];
       const taken = hits.reduce((s, h) => s + h.amount, 0);
       const before = u.hp;
@@ -275,18 +296,26 @@ export function battle(seed: number, a: BattleSide, b: BattleSide): BattleResult
         if (killer) statOf(killer.side, killer.source).kills++;
       }
     }
+    return events.slice(from);
   }
-  const aliveA = alive("a");
-  const aliveB = alive("b");
-  const winner: Side | "draw" = aliveA === aliveB ? "draw" : aliveA ? "a" : "b";
-  const body = {
-    seed,
-    winner,
-    ticks: tick,
-    survivors: { a: units.filter((u) => u.side === "a" && u.hp > 0).length, b: units.filter((u) => u.side === "b" && u.hp > 0).length },
-    units: units.map((u) => ({ id: u.id, side: u.side, kind: u.kind, source: u.source, maxHp: u.maxHp, hp: u.hp })),
-    stats: [...stats.values()],
-    events,
+  function result(): BattleResult {
+    const aliveA = alive("a");
+    const aliveB = alive("b");
+    const winner: Side | "draw" = aliveA === aliveB ? "draw" : aliveA ? "a" : "b";
+    const body = {
+      seed,
+      winner,
+      ticks: tick,
+      survivors: { a: units.filter((u) => u.side === "a" && u.hp > 0).length, b: units.filter((u) => u.side === "b" && u.hp > 0).length },
+      units: units.map((u) => ({ id: u.id, side: u.side, kind: u.kind, source: u.source, maxHp: u.maxHp, hp: u.hp, x: u.x, y: u.y })),
+      stats: [...stats.values()],
+      events,
+    };
+    return { ...body, hash: hashString(JSON.stringify(body)) };
+  }
+  return {
+    units, towers, step, result,
+    get tick() { return tick; },
+    get done() { return done(); },
   };
-  return { ...body, hash: hashString(JSON.stringify(body)) };
 }

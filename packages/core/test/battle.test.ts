@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import {
-  RULES, applyAll, battle, createRun, hexToField, isqrt, sideOf, unitStats, type BattleResult, type BattleSide, type Command,
+  CAMP_UNIT, RULES, STRUCTURES, UNITS, UNIT_KINDS, applyAll, battle, createBattle, createRun, hashString, hexToField, isqrt,
+  mostHurt, nearest, sideOf, stepToward, unitStats, type BattleResult, type BattleSide, type Command, type Unit,
 } from "../src/index.js";
 
 const FIX = join(import.meta.dirname, "fixtures");
@@ -80,14 +81,170 @@ function replayEvents(r: BattleResult): Map<number, number> {
   return hp;
 }
 
+const unit = (o: Partial<Unit> & Pick<Unit, "local" | "side" | "x" | "y">): Unit => ({
+  id: o.local, kind: "spearman", source: 1, level: 1, maxHp: 60, hp: 60, cooldown: 0, ...o,
+});
+
+describe("unit catalog", () => {
+  it("names every unit, keyed by its kind, and each camp sends a unit that names that camp", () => {
+    expect(Object.keys(UNITS)).toEqual([...UNIT_KINDS]);
+    const names = new Set<string>();
+    for (const k of UNIT_KINDS) {
+      const u = UNITS[k];
+      expect(u.kind).toBe(k);
+      expect(u.name.length).toBeGreaterThan(2);
+      expect(u.summary.length).toBeGreaterThan(10);
+      names.add(u.name);
+      expect(unitStats(k)).toBe(RULES.battle.units[k]);
+    }
+    expect(names.size).toBe(UNIT_KINDS.length);
+    for (const [camp, k] of Object.entries(CAMP_UNIT)) {
+      expect(UNITS[k!].from).toBe(camp);
+      expect(STRUCTURES[camp as keyof typeof STRUCTURES].role).toBe("camp");
+    }
+    expect(UNITS.hearthwarden.from).toBeNull();
+    expect(UNITS.spearman.name).toBe("Spearman");
+    expect(UNITS.herbwife.name).toBe("Herbwife");
+  });
+});
+
+describe("hash", () => {
+  it("is a fixed 16-hex-digit fingerprint", () => {
+    expect(hashString("")).toBe("811c9dc5" + hashString("").slice(8));
+    expect(hashString("")).toMatch(/^[0-9a-f]{16}$/);
+    expect(hashString("a")).not.toBe(hashString("b"));
+    expect(hashString("ab")).not.toBe(hashString("ba"));
+    expect(hashString("clanfall")).toBe(hashString("clanfall"));
+    expect(hashString("\u0001")).toMatch(/^0/);
+  });
+});
+
+describe("targeting and movement helpers", () => {
+  it("nearest picks the closest living enemy, the lower local index on a tie", () => {
+    const us = [unit({ local: 0, side: "b", x: 10, y: 0 }), unit({ local: 1, side: "b", x: -10, y: 0 }), unit({ local: 2, side: "b", x: 5, y: 0, hp: 0 }), unit({ local: 3, side: "a", x: 1, y: 0 })];
+    expect(nearest(us, "b", { x: 0, y: 0 })?.local).toBe(0);
+    expect(nearest(us, "b", { x: -4, y: 0 })?.local).toBe(1);
+    expect(nearest(us, "a", { x: 100, y: 0 })?.local).toBe(3);
+    expect(nearest([], "a", { x: 0, y: 0 })).toBeUndefined();
+  });
+
+  it("mostHurt picks the largest missing Health, then the nearer, then the lower local index, within range", () => {
+    const healer = unit({ local: 0, side: "a", x: 0, y: 0, kind: "herbwife" });
+    const us = [
+      healer,
+      unit({ local: 1, side: "a", x: 300, y: 0, hp: 40 }),
+      unit({ local: 2, side: "a", x: 100, y: 0, hp: 40 }),
+      unit({ local: 3, side: "a", x: -100, y: 0, hp: 40 }),
+      unit({ local: 4, side: "a", x: 50, y: 0, hp: 59 }),
+      unit({ local: 5, side: "b", x: 10, y: 0, hp: 1 }),
+      unit({ local: 6, side: "a", x: 20, y: 0, hp: 0 }),
+    ];
+    expect(mostHurt(us, healer, null)?.local).toBe(2);
+    expect(mostHurt(us, healer, 100)?.local).toBe(2);
+    expect(mostHurt(us, healer, 99)?.local).toBe(4);
+    expect(mostHurt(us, healer, 49)).toBeUndefined();
+    expect(mostHurt([healer], healer, null)).toBeUndefined();
+  });
+
+  // Ranges in the game are 120 and up; below ~3 units, truncation could leave a unit one unit to the side.
+  it("stepToward moves at most speed, stops inside range, never stalls just outside it", () => {
+    const u = unit({ local: 0, side: "a", x: 0, y: 0 });
+    expect(stepToward(u, { x: 0, y: -1000 }, 5, 120)).toEqual({ x: 0, y: -5 });
+    expect(stepToward(u, { x: 300, y: 400 }, 5, 120)).toEqual({ x: 3, y: 4 });
+    expect(stepToward(u, { x: 0, y: 120 }, 5, 120)).toEqual({ x: 0, y: 0 });
+    expect(stepToward(u, { x: 0, y: 121 }, 5, 120)).toEqual({ x: 0, y: 3 });
+    expect(stepToward(u, { x: 0, y: -121 }, 5, 120)).toEqual({ x: 0, y: -3 });
+    fc.assert(fc.property(fc.integer({ min: -2000, max: 2000 }), fc.integer({ min: -2000, max: 2000 }), fc.integer({ min: 10, max: 600 }), (x, y, range) => {
+      let p = { x: 0, y: 0 };
+      for (let i = 0; i < 2000; i++) {
+        const n = stepToward(unit({ local: 0, side: "a", ...p }), { x, y }, 5, range);
+        if (n.x === p.x && n.y === p.y) break;
+        p = n;
+      }
+      expect((x - p.x) ** 2 + (y - p.y) ** 2).toBeLessThanOrEqual(range * range);
+    }), { numRuns: 200 });
+  });
+});
+
 describe("battle basics", () => {
+  it("createBattle steps tick by tick to the same result as battle, then stops", () => {
+    const sim = createBattle(7, side("mixed"), side("spears"));
+    let n = 0;
+    const seen: unknown[] = [];
+    while (!sim.done) { seen.push(...sim.step()); n++; }
+    expect(sim.tick).toBe(n);
+    expect(sim.step()).toEqual([]);
+    expect(sim.tick).toBe(n);
+    const r = sim.result();
+    expect(r).toEqual(battle(7, side("mixed"), side("spears")));
+    expect(seen).toEqual(r.events);
+  });
+
+  it("spreads a camp's units sideways, mirrored for side b", () => {
+    const base = side("bare");
+    const ring = base.board.tiles.find((t) => t.colonized && t.id !== base.board.hearth)!;
+    const s: BattleSide = { ...base, structures: [{ uid: 1, kind: "spear-camp", tile: ring.id, level: 1, kin: 3 }] };
+    const sim = createBattle(1, s, s);
+    const at = (side: string) => sim.units.filter((u) => u.side === side && u.kind === "spearman").map((u) => u.x);
+    const home = hexToField("a", base.board, ring.q, ring.r).x;
+    const spread = (RULES.battle.hexUnits * 3) / 10;
+    expect(at("a")).toEqual([home, home - spread, home + spread]);
+    expect(at("b")).toEqual(at("a").map((x) => -x));
+  });
+
+  it("deploys camps in uid order whatever order the snapshot lists them", () => {
+    const m = side("mixed");
+    const shuffled: BattleSide = { ...m, structures: [...m.structures].reverse() };
+    expect(battle(4, shuffled, side("spears")).hash).toBe(battle(4, m, side("spears")).hash);
+    expect(createBattle(4, shuffled, m).units.filter((u) => u.side === "a").map((u) => u.source)).toEqual(createBattle(4, m, m).units.filter((u) => u.side === "a").map((u) => u.source));
+  });
+
+  it("a Quarry with Kin sends nobody; only camps send units", () => {
+    const base = side("bare");
+    const r = battle(1, { ...base, structures: [{ uid: 1, kind: "quarry", tile: base.board.hearth - 1, level: 1, kin: 2 }] }, base);
+    expect(r.units).toHaveLength(2);
+  });
+
+  it("without Rising Frost a stalemate runs to the cap and is a draw", () => {
+    const b = RULES.battle as { frostStartTick: number };
+    const saved = b.frostStartTick;
+    b.frostStartTick = 10 ** 9;
+    try {
+      const base = side("bare");
+      const ring = base.board.tiles.filter((t) => t.colonized && t.id !== base.board.hearth);
+      const healers: BattleSide = { ...base, structures: ring.slice(0, 2).map((t, i) => ({ uid: i + 1, kind: "herb-hut" as const, tile: t.id, level: 1, kin: 3 })) };
+      const r = battle(1, healers, healers);
+      expect(r.ticks).toBe(RULES.battle.maxTicks);
+      expect(r.winner).toBe("draw");
+      expect(r.survivors.a).toBeGreaterThan(0);
+    } finally {
+      b.frostStartTick = saved;
+    }
+  });
+
+  it("a Herbwife whose patient is in range waits for her cooldown instead of walking", () => {
+    const sim = createBattle(9, side("healers"), side("spears"));
+    const wife = sim.units.find((u) => u.kind === "herbwife")!;
+    let firstHeal = -1;
+    while (!sim.done && firstHeal < 0) {
+      if (sim.step().some((e) => e.e === "heal" && e.src === wife.id)) firstHeal = sim.tick;
+    }
+    expect(firstHeal).toBeGreaterThan(0);
+    const pos = { x: wife.x, y: wife.y };
+    for (let i = 0; i < RULES.battle.units.herbwife.attackTicks - 2 && !sim.done; i++) {
+      sim.step();
+      const hurtInRange = sim.units.some((u) => u.side === "a" && u.hp > 0 && u.hp < u.maxHp && (u.x - wife.x) ** 2 + (u.y - wife.y) ** 2 <= RULES.battle.units.herbwife.range ** 2);
+      if (hurtInRange && wife.hp > 0) expect({ x: wife.x, y: wife.y }).toEqual(pos);
+      else break;
+    }
+  });
+
   it("isqrt is the floor square root", () => {
     fc.assert(fc.property(fc.integer({ min: 0, max: 2 ** 40 }), (n) => {
       const r = isqrt(n);
       expect(r * r).toBeLessThanOrEqual(n);
       expect((r + 1) * (r + 1)).toBeGreaterThan(n);
     }));
-    expect(isqrt(-5)).toBe(0);
   });
 
   it("places side b as the point mirror of side a, fronts facing", () => {
