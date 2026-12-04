@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.M
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+- Structures, Kin and Silver: 8 Common structures with tags, buy from a build list, place, move, sell; Kin colonize hexes and staff camps; rounds pay Longhearth and structure income.
+
 ## [0.3.0] - 2026-12-04
 - Settlement board: private hex board from the seed (radius 4, tile types, Grove and Crag, 7 colonized start hexes around the Longhearth), pan, zoom and inspect; the prototype jobs economy is retired.
 - Core: `hex.ts` (axial hex math), `generateBoard(seed)` (own rng stream, tile weights and features in `RULES.board`, guaranteed special start hex), `createRun(seed)`; the square grid, jobs, resources, turns and claims are removed. Server keeps only health and analytics until stored runs (0.15.0).
