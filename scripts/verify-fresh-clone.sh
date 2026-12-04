@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
 # Proves the harness needs nothing outside the repo: clone a branch into an empty temporary folder, install from the
 # lockfile, and check that the Claude Code setup, its hooks and local CI all work from the clone alone.
-# Usage: scripts/verify-fresh-clone.sh [--branch B] [--source URL] [--claude] [--keep]
+# Usage: scripts/verify-fresh-clone.sh [--branch B] [--source URL] [--claude] [--full] [--keep]
 #   --branch  branch to clone (default: the current branch; it must be pushed when the source is GitHub)
 #   --source  repo to clone (default: the "github" remote, else "origin")
 #   --claude  also start headless Claude Code in the clone (project settings only) and check that it loads the
 #             agents and skills, runs the SessionStart hook, states the working directory, and that the guard hook
 #             refuses a forbidden folder. Needs the claude CLI signed in; costs a few cents.
+#   --full    run the full local CI (adds Stryker and the Playwright e2e suite) instead of the quick one, on ports of
+#             its own (lane 9: preview 5292) so it never collides with a dev server or another checkout's e2e run
 #   --keep    keep the clone afterwards (printed path)
 # The clone lives in the system temp folder only for this check; Clanfall work itself stays in D:\Clanfall.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-branch=$(git rev-parse --abbrev-ref HEAD); source=""; with_claude=0; keep=0
+branch=$(git rev-parse --abbrev-ref HEAD); source=""; with_claude=0; full=0; keep=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --branch) branch="$2"; shift ;;
     --source) source="$2"; shift ;;
     --claude) with_claude=1 ;;
+    --full) full=1 ;;
     --keep) keep=1 ;;
     *) echo "unknown flag $1"; exit 2 ;;
   esac
@@ -97,7 +100,17 @@ console.log("SessionStart: " + o.hookSpecificOutput.additionalContext.split("\n"
 echo '{"tool_name":"Bash","tool_input":{"command":"git push origin main"}}' | node .claude/hooks/guard.mjs | grep -q '"deny"' || fail "guard allowed a push to main"
 echo "PreToolUse guard: denies a push to main"
 
-step "local CI from the clone (gate, harness, typecheck, tests, build, bundle budget)"
-bash scripts/local-ci.sh
+if [ "$full" = 1 ]; then
+  printf 'LANE=9
+LANE_DEV_PORT=5290
+LANE_E2E_PORT=5291
+LANE_PREVIEW_PORT=5292
+' > "$(git rev-parse --absolute-git-dir)/lane.env"
+  step "full local CI from the clone (gate, harness, typecheck, tests, build, bundle budget, e2e on :5292, mutation)"
+  bash scripts/local-ci.sh --mutation --e2e
+else
+  step "local CI from the clone (gate, harness, typecheck, tests, build, bundle budget)"
+  bash scripts/local-ci.sh
+fi
 
 printf '\n\033[1;32mfresh clone of %s works with nothing outside the repo\033[0m\n' "$branch"
